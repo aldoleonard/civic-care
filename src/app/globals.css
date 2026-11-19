@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 98%;
+    --foreground: 240 10% 3.9%;
+  }
+
+  body {
+    @apply bg-zinc-50 text-zinc-950 antialiased selection:bg-blue-600 selection:text-white;
+  }
+}
+
+.civiccare-status-pin {
+  background: transparent;
+  border: none;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 0.5rem;
+  border: 1px solid #e4e4e7;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
