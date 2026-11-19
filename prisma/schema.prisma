@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  WARGA
+  PETUGAS
+  ADMIN
+}
+
+enum ReportStatus {
+  SUBMITTED
+  VERIFIED
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+model User {
+  id             String     @id @default(cuid())
+  name           String
+  email          String     @unique
+  passwordHash   String
+  role           Role       @default(WARGA)
+  phone          String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  reportsCreated Report[]   @relation("ReporterReports")
+  reportsHandled Report[]   @relation("OfficerReports")
+  auditLogs      AuditLog[]
+
+  @@index([role])
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  icon        String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reports     Report[]
+}
+
+model District {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  code      String   @unique
+  centerLat Float
+  centerLng Float
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  reports   Report[]
+}
+
+model Report {
+  id                 String       @id @default(cuid())
+  ticketNumber       String       @unique
+  title              String
+  description        String       @db.Text
+  status             ReportStatus @default(SUBMITTED)
+  latitude           Float
+  longitude          Float
+  addressDetail      String?
+  evidenceImageUrl   String
+  resolutionImageUrl String?
+  resolutionNote     String?      @db.Text
+  rejectionReason    String?      @db.Text
+
+  reporterId         String
+  reporter           User         @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Restrict)
+
+  assignedOfficerId  String?
+  assignedOfficer    User?        @relation("OfficerReports", fields: [assignedOfficerId], references: [id], onDelete: SetNull)
+
+  categoryId         String
+  category           Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  districtId         String
+  district           District     @relation(fields: [districtId], references: [id], onDelete: Restrict)
+
+  verifiedAt         DateTime?
+  inProgressAt       DateTime?
+  resolvedAt         DateTime?
+  rejectedAt         DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  auditLogs          AuditLog[]
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([districtId])
+  @@index([reporterId])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id             String        @id @default(cuid())
+  reportId       String
+  report         Report        @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  actorId        String
+  actor          User          @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action         String
+  previousStatus ReportStatus?
+  newStatus      ReportStatus
+  note           String        @db.Text
+  createdAt      DateTime      @default(now())
+
+  @@index([reportId, createdAt])
+  @@index([actorId])
+}
