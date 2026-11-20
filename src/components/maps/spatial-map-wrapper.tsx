@@ -2,32 +2,54 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import type { ReportStatus } from "@prisma/client";
+import type { CategoryDomain, PriorityLevel, ReportStatus } from "@prisma/client";
 import { MapPin, RotateCcw } from "lucide-react";
-import type { SpatialSurveillancePoint } from "@/lib/analytics";
-import { REPORT_STATUS_CONFIG } from "@/lib/status-config";
+import type { SpatialMapRecord } from "@/components/maps/spatial-surveillance-map";
+import {
+  REPORT_STATUS_CONFIG,
+  PRIORITY_LEVEL_CONFIG,
+  CATEGORY_DOMAIN_CONFIG,
+} from "@/lib/status-meta";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const SpatialMapClient = dynamic(() => import("./spatial-map-client"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-[410px] w-full flex-col items-center justify-center rounded-md border border-zinc-200 bg-zinc-100/80 text-center">
-      <MapPin className="mb-2 h-5 w-5 animate-pulse text-zinc-400" />
-      <p className="font-mono text-xs text-zinc-500">
-        Memuat layer peta surveillance OpenStreetMap...
-      </p>
-    </div>
-  ),
-});
+const SpatialSurveillanceMap = dynamic(
+  () => import("./spatial-surveillance-map"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="relative h-[380px] w-full overflow-hidden rounded-2xl border border-zinc-200 sm:h-[460px] lg:h-[540px]">
+        <Skeleton className="h-full w-full rounded-none" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-zinc-500">
+          <MapPin className="h-6 w-6 text-zinc-400" />
+          <span className="font-mono text-sm">
+            Memuat peta surveilans Kabupaten Cirebon...
+          </span>
+        </div>
+      </div>
+    ),
+  }
+);
 
 export interface SpatialMapWrapperProps {
-  reports: SpatialSurveillancePoint[];
-  categories: Array<{ id: string; name: string }>;
+  reports: SpatialMapRecord[];
+  categories: Array<{ id: string; name: string; domain?: CategoryDomain }>;
   districts: Array<{ id: string; name: string }>;
-  detailBasePath?: string;
+  allowedStatuses?: ReportStatus[];
+  detailBasePath?: string | null;
   heightClass?: string;
 }
 
-const ALL_STATUSES: ReportStatus[] = [
+const DEFAULT_STATUSES: ReportStatus[] = [
   "SUBMITTED",
   "VERIFIED",
   "IN_PROGRESS",
@@ -35,117 +57,227 @@ const ALL_STATUSES: ReportStatus[] = [
   "REJECTED",
 ];
 
+const ALL_PRIORITIES: PriorityLevel[] = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
+
+const DOMAIN_TABS: Array<{ key: "ALL" | CategoryDomain; label: string }> = [
+  { key: "ALL", label: "Semua Domain" },
+  {
+    key: "INFRASTRUCTURE",
+    label: CATEGORY_DOMAIN_CONFIG.INFRASTRUCTURE.filterLabel,
+  },
+  {
+    key: "HEALTH_SANITATION",
+    label: CATEGORY_DOMAIN_CONFIG.HEALTH_SANITATION.filterLabel,
+  },
+];
+
 export function SpatialMapWrapper({
   reports,
   categories,
   districts,
-  detailBasePath = "/petugas/laporan",
-  heightClass = "h-[410px]",
+  allowedStatuses = DEFAULT_STATUSES,
+  detailBasePath = null,
+  heightClass = "h-[380px] sm:h-[460px] lg:h-[540px]",
 }: SpatialMapWrapperProps) {
+  const [domainFilter, setDomainFilter] = React.useState<"ALL" | CategoryDomain>(
+    "ALL"
+  );
   const [statusFilter, setStatusFilter] = React.useState<"ALL" | ReportStatus>(
     "ALL"
   );
+  const [priorityFilter, setPriorityFilter] = React.useState<
+    "ALL" | PriorityLevel
+  >("ALL");
   const [categoryFilter, setCategoryFilter] = React.useState<string>("");
   const [districtFilter, setDistrictFilter] = React.useState<string>("");
 
+  const visibleCategories = React.useMemo(() => {
+    if (domainFilter === "ALL") return categories;
+    return categories.filter((c) => !c.domain || c.domain === domainFilter);
+  }, [categories, domainFilter]);
+
+  const handleDomainChange = (nextDomain: "ALL" | CategoryDomain) => {
+    setDomainFilter(nextDomain);
+    if (nextDomain !== "ALL" && categoryFilter) {
+      const cat = categories.find((c) => c.id === categoryFilter);
+      if (cat?.domain && cat.domain !== nextDomain) {
+        setCategoryFilter("");
+      }
+    }
+  };
+
   const filteredReports = React.useMemo(() => {
     return reports.filter((r) => {
+      if (domainFilter !== "ALL" && r.categoryDomain !== domainFilter) {
+        return false;
+      }
       if (statusFilter !== "ALL" && r.status !== statusFilter) return false;
+      if (priorityFilter !== "ALL" && r.priority !== priorityFilter) {
+        return false;
+      }
       if (categoryFilter && r.categoryId !== categoryFilter) return false;
       if (districtFilter && r.districtId !== districtFilter) return false;
       return true;
     });
-  }, [reports, statusFilter, categoryFilter, districtFilter]);
+  }, [
+    reports,
+    domainFilter,
+    statusFilter,
+    priorityFilter,
+    categoryFilter,
+    districtFilter,
+  ]);
 
   const hasFilter =
-    statusFilter !== "ALL" || Boolean(categoryFilter) || Boolean(districtFilter);
+    domainFilter !== "ALL" ||
+    statusFilter !== "ALL" ||
+    priorityFilter !== "ALL" ||
+    Boolean(categoryFilter) ||
+    Boolean(districtFilter);
 
   return (
-    <div className="space-y-3">
-      {/* Recessed Spatial Filter Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200/80 bg-zinc-50/80 p-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Filter Status Peta"
-            value={statusFilter}
-            onChange={(e) =>
-              setStatusFilter(e.target.value as "ALL" | ReportStatus)
+    <div className="space-y-4">
+      {/* Row 1: Official shadcn/ui Tabs for Hybrid Domain + Live Counter Badge */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs
+          value={domainFilter}
+          onValueChange={(val) =>
+            handleDomainChange(val as "ALL" | CategoryDomain)
+          }
+        >
+          <TabsList className="overflow-x-auto">
+            {DOMAIN_TABS.map((tab) => (
+              <TabsTrigger key={tab.key} value={tab.key}>
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+
+        <Badge
+          variant="secondary"
+          className="px-3.5 py-1.5 font-mono text-xs font-semibold tabular-nums"
+        >
+          Menampilkan {filteredReports.length} dari {reports.length} titik
+        </Badge>
+      </div>
+
+      {/* Row 2: Official shadcn/ui Select Dropdowns */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200/90 bg-[#F4F6F3] p-3.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+          <Select
+            value={categoryFilter || "ALL"}
+            onValueChange={(val) =>
+              setCategoryFilter(val === "ALL" ? "" : val)
             }
-            className="h-8 rounded-md border border-zinc-200 bg-white px-2 text-xs text-zinc-800 focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
           >
-            <option value="ALL">Semua Status ({reports.length})</option>
-            {ALL_STATUSES.map((st) => (
-              <option key={st} value={st}>
-                {REPORT_STATUS_CONFIG[st].label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="w-full lg:w-[225px]">
+              <SelectValue placeholder="Semua Kategori" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua Kategori</SelectItem>
+              {visibleCategories.map((cat) => (
+                <SelectItem key={cat.id} value={cat.id}>
+                  {cat.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-          <select
-            aria-label="Filter Kategori Peta"
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="h-8 rounded-md border border-zinc-200 bg-white px-2 text-xs text-zinc-800 focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
+          <Select
+            value={districtFilter || "ALL"}
+            onValueChange={(val) =>
+              setDistrictFilter(val === "ALL" ? "" : val)
+            }
           >
-            <option value="">Semua Kategori</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="w-full lg:w-[195px]">
+              <SelectValue placeholder="Semua Kecamatan" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua Kecamatan</SelectItem>
+              {districts.map((dist) => (
+                <SelectItem key={dist.id} value={dist.id}>
+                  {dist.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-          <select
-            aria-label="Filter Wilayah Peta"
-            value={districtFilter}
-            onChange={(e) => setDistrictFilter(e.target.value)}
-            className="h-8 rounded-md border border-zinc-200 bg-white px-2 text-xs text-zinc-800 focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
+          <Select
+            value={statusFilter}
+            onValueChange={(val) =>
+              setStatusFilter(val as "ALL" | ReportStatus)
+            }
           >
-            <option value="">Semua Wilayah</option>
-            {districts.map((dist) => (
-              <option key={dist.id} value={dist.id}>
-                {dist.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="w-full lg:w-[195px]">
+              <SelectValue placeholder="Semua Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua Status</SelectItem>
+              {allowedStatuses.map((st) => (
+                <SelectItem key={st} value={st}>
+                  {REPORT_STATUS_CONFIG[st].label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select
+            value={priorityFilter}
+            onValueChange={(val) =>
+              setPriorityFilter(val as "ALL" | PriorityLevel)
+            }
+          >
+            <SelectTrigger className="w-full lg:w-[180px]">
+              <SelectValue placeholder="Semua Prioritas" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua Prioritas</SelectItem>
+              {ALL_PRIORITIES.map((prio) => (
+                <SelectItem key={prio} value={prio}>
+                  Prioritas {PRIORITY_LEVEL_CONFIG[prio].label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
           {hasFilter && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="default"
               onClick={() => {
+                setDomainFilter("ALL");
                 setStatusFilter("ALL");
+                setPriorityFilter("ALL");
                 setCategoryFilter("");
                 setDistrictFilter("");
               }}
-              className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-950"
             >
-              <RotateCcw className="h-3 w-3" />
-              <span>Reset</span>
-            </button>
+              <RotateCcw className="h-4 w-4" />
+              <span>Reset Filter</span>
+            </Button>
           )}
         </div>
-
-        <span className="font-mono text-[11px] font-medium tabular-nums text-zinc-500">
-          {filteredReports.length} / {reports.length} titik aktif
-        </span>
       </div>
 
-      {/* SSR-Safe Leaflet Canvas */}
-      <SpatialMapClient
+      {/* SSR-Safe Kabupaten Cirebon Map Canvas */}
+      <SpatialSurveillanceMap
         reports={filteredReports}
         detailBasePath={detailBasePath}
         heightClass={heightClass}
       />
 
-      {/* Compact Semantic Pin Legend */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-zinc-500">
-        {ALL_STATUSES.map((st) => (
-          <span key={st} className="inline-flex items-center gap-1.5">
+      {/* Semantic Pin Legend */}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-medium text-zinc-600 sm:text-sm">
+        <span className="font-semibold text-zinc-800">Keterangan Pin Peta:</span>
+        {allowedStatuses.map((st) => (
+          <span key={st} className="inline-flex items-center gap-2">
             <span
-              className="h-2 w-2 rounded-full"
+              className="h-3 w-3 rounded-full border border-white shadow-sm"
               style={{ backgroundColor: REPORT_STATUS_CONFIG[st].hex }}
             />
-            {REPORT_STATUS_CONFIG[st].shortLabel}
+            {REPORT_STATUS_CONFIG[st].label}
           </span>
         ))}
       </div>

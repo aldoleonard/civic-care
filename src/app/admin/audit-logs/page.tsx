@@ -1,7 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Prisma, ReportStatus, Role } from "@prisma/client";
+import { AuditEntityType, Prisma, Role } from "@prisma/client";
 import {
   ArrowRight,
   ChevronLeft,
@@ -12,41 +12,50 @@ import {
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
 import {
-  REPORT_STATUS_CONFIG,
+  AUDIT_ENTITY_CONFIG,
   ROLE_BADGE_CONFIG,
+  getAuditStateDisplay,
   formatDateTimeWIB,
-} from "@/lib/status-config";
+} from "@/lib/status-meta";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { AuditLogFilters } from "@/components/admin/audit-log-filters";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Global Immutable Audit Log | CivicCare Admin",
+  title: "Buku Besar Audit Keamanan | CivicCare Kabupaten Cirebon",
   description:
-    "Buku besar catatan audit global CivicCare yang bersifat read-only dan transaksional.",
+    "Buku besar catatan audit keamanan CivicCare yang bersifat read-only dan dicatat secara transaksional untuk laporan, buletin, dan data master.",
 };
 
 const PAGE_SIZE = 15;
-const VALID_STATUSES = new Set<string>(Object.values(ReportStatus));
+const VALID_ENTITY_TYPES = new Set<string>(Object.values(AuditEntityType));
 const VALID_ROLES = new Set<string>(Object.values(Role));
 
 interface AdminAuditLogsPageProps {
   searchParams: Promise<{
     q?: string;
-    status?: string;
+    entityType?: string;
     role?: string;
     page?: string;
   }>;
 }
 
 function buildPageHref(
-  params: { q: string; status: string; role: string },
+  params: { q: string; entityType: string; role: string },
   page: number
 ): string {
   const sp = new URLSearchParams();
   if (params.q) sp.set("q", params.q);
-  if (params.status) sp.set("status", params.status);
+  if (params.entityType) sp.set("entityType", params.entityType);
   if (params.role) sp.set("role", params.role);
   if (page > 1) sp.set("page", String(page));
   const qs = sp.toString();
@@ -60,9 +69,9 @@ export default async function AdminAuditLogsPage({
   const resolved = await searchParams;
 
   const activeSearch = resolved.q?.trim() ?? "";
-  const activeStatus =
-    resolved.status && VALID_STATUSES.has(resolved.status)
-      ? resolved.status
+  const activeEntityType =
+    resolved.entityType && VALID_ENTITY_TYPES.has(resolved.entityType)
+      ? resolved.entityType
       : "";
   const activeRole =
     resolved.role && VALID_ROLES.has(resolved.role) ? resolved.role : "";
@@ -71,8 +80,8 @@ export default async function AdminAuditLogsPage({
     Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
   const whereClause: Prisma.AuditLogWhereInput = {};
-  if (activeStatus) {
-    whereClause.newStatus = activeStatus as ReportStatus;
+  if (activeEntityType) {
+    whereClause.entityType = activeEntityType as AuditEntityType;
   }
   if (activeRole) {
     whereClause.actor = { role: activeRole as Role };
@@ -80,9 +89,15 @@ export default async function AdminAuditLogsPage({
   if (activeSearch) {
     whereClause.OR = [
       { note: { contains: activeSearch, mode: "insensitive" } },
+      { action: { contains: activeSearch, mode: "insensitive" } },
       {
         report: {
           ticketNumber: { contains: activeSearch, mode: "insensitive" },
+        },
+      },
+      {
+        blogPost: {
+          slug: { contains: activeSearch, mode: "insensitive" },
         },
       },
     ];
@@ -98,6 +113,7 @@ export default async function AdminAuditLogsPage({
       include: {
         actor: { select: { name: true, role: true } },
         report: { select: { id: true, ticketNumber: true, title: true } },
+        blogPost: { select: { id: true, slug: true, title: true } },
       },
     }),
   ]);
@@ -112,12 +128,13 @@ export default async function AdminAuditLogsPage({
         user={user}
         breadcrumbs={[
           { label: "Surveillance", href: "/admin/dashboard" },
-          { label: "Audit Log Global" },
+          { label: "Audit Log Keamanan" },
         ]}
         headerAction={
           <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-700">
             <Lock className="h-3 w-3 text-zinc-500" />
-            IMMUTABLE LEDGER • READ-ONLY
+            <span className="hidden sm:inline">IMMUTABLE LEDGER • READ-ONLY</span>
+            <span className="sm:hidden">READ-ONLY</span>
           </span>
         }
       >
@@ -131,11 +148,12 @@ export default async function AdminAuditLogsPage({
               </span>
             </div>
             <h1 className="text-xl font-semibold tracking-tight text-zinc-950 sm:text-2xl">
-              Buku Besar Audit Sistem (Audit Trail)
+              Buku Besar Audit Keamanan (Audit Trail)
             </h1>
             <p className="mt-1 text-sm text-zinc-600">
-              Catatan kronologis permanen seluruh pembuatan tiket dan transisi
-              status FSM untuk transparansi dan tata kelola layanan publik.
+              Catatan kronologis permanen seluruh transisi kasus penyakit,
+              publikasi buletin kesehatan, dan pembaruan data master Kabupaten
+              Cirebon.
             </p>
           </div>
           <p className="font-mono text-xs tabular-nums text-zinc-500">
@@ -147,7 +165,7 @@ export default async function AdminAuditLogsPage({
           <CardContent className="space-y-4 p-4 sm:p-5">
             <AuditLogFilters
               activeSearch={activeSearch}
-              activeStatus={activeStatus}
+              activeEntityType={activeEntityType}
               activeRole={activeRole}
             />
 
@@ -160,7 +178,7 @@ export default async function AdminAuditLogsPage({
                   Tidak Ada Catatan Audit yang Cocok
                 </h3>
                 <p className="mt-1 max-w-sm text-xs text-zinc-500">
-                  Coba ubah filter status, peran aktor, atau kata kunci
+                  Coba ubah filter tipe entitas, peran aktor, atau kata kunci
                   pencarian untuk melihat catatan audit lainnya.
                 </p>
                 <Link href="/admin/audit-logs" className="mt-4">
@@ -171,49 +189,79 @@ export default async function AdminAuditLogsPage({
               </div>
             ) : (
               <>
-                <div className="overflow-x-auto rounded-lg border border-zinc-200/80">
-                  <table className="w-full border-collapse text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-zinc-200/80 bg-zinc-50/80 text-zinc-500">
-                        <th className="px-4 py-3 font-medium">Waktu</th>
-                        <th className="px-4 py-3 font-medium">Nomor Tiket</th>
-                        <th className="px-4 py-3 font-medium">
-                          Aktor &amp; Role
-                        </th>
-                        <th className="px-4 py-3 font-medium">
+                {/* Desktop Official shadcn/ui Table */}
+                <div className="hidden overflow-hidden rounded-lg border border-zinc-200/80 md:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-zinc-50/80 hover:bg-zinc-50/80">
+                        <TableHead className="px-4 text-xs">Waktu</TableHead>
+                        <TableHead className="px-4 text-xs">
+                          Entitas &amp; Referensi
+                        </TableHead>
+                        <TableHead className="px-4 text-xs">
+                          Aktor &amp; Peran
+                        </TableHead>
+                        <TableHead className="px-4 text-xs">
                           Transisi Status
-                        </th>
-                        <th className="px-4 py-3 font-medium">Catatan Resmi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-200/70 bg-white">
+                        </TableHead>
+                        <TableHead className="px-4 text-xs">
+                          Catatan Resmi
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {logs.map((log) => {
-                        const prevCfg = log.previousStatus
-                          ? REPORT_STATUS_CONFIG[log.previousStatus]
+                        const prevCfg = log.previousState
+                          ? getAuditStateDisplay(log.previousState)
                           : null;
-                        const nextCfg = REPORT_STATUS_CONFIG[log.newStatus];
+                        const nextCfg = getAuditStateDisplay(log.newState);
                         const roleCfg = ROLE_BADGE_CONFIG[log.actor.role];
+                        const entityCfg = AUDIT_ENTITY_CONFIG[log.entityType];
 
                         return (
-                          <tr
-                            key={log.id}
-                            className="transition-colors hover:bg-zinc-50/70"
-                          >
-                            <td className="whitespace-nowrap px-4 py-3.5 align-top font-mono text-[11px] tabular-nums text-zinc-500">
+                          <TableRow key={log.id} className="text-xs">
+                            <TableCell className="whitespace-nowrap px-4 py-3.5 align-top font-mono text-[11px] tabular-nums text-zinc-500">
                               {formatDateTimeWIB(log.createdAt)}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3.5 align-top">
-                              <Link
-                                href={`/petugas/laporan/${log.report.id}`}
-                                className="font-mono font-semibold tabular-nums text-blue-600 hover:underline"
-                              >
-                                {log.report.ticketNumber}
-                              </Link>
-                              <p className="mt-0.5 max-w-[180px] truncate text-[11px] text-zinc-500">
-                                {log.report.title}
-                              </p>
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3.5 align-top">
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap px-4 py-3.5 align-top">
+                              <div className="mb-1">
+                                <span
+                                  className={`inline-flex rounded-full border px-2 py-0 text-[10px] font-medium ${entityCfg.badgeClass}`}
+                                >
+                                  {entityCfg.label}
+                                </span>
+                              </div>
+                              {log.report ? (
+                                <>
+                                  <Link
+                                    href={`/petugas/laporan/${log.report.id}`}
+                                    className="font-mono font-semibold tabular-nums text-teal-700 hover:underline"
+                                  >
+                                    {log.report.ticketNumber}
+                                  </Link>
+                                  <p className="mt-0.5 max-w-[190px] truncate text-[11px] text-zinc-500">
+                                    {log.report.title}
+                                  </p>
+                                </>
+                              ) : log.blogPost ? (
+                                <>
+                                  <Link
+                                    href={`/admin/blog/${log.blogPost.id}/edit`}
+                                    className="font-mono text-[11px] font-semibold text-teal-700 hover:underline"
+                                  >
+                                    /{log.blogPost.slug.slice(0, 22)}
+                                  </Link>
+                                  <p className="mt-0.5 max-w-[190px] truncate text-[11px] text-zinc-500">
+                                    {log.blogPost.title}
+                                  </p>
+                                </>
+                              ) : (
+                                <span className="font-mono text-[11px] font-medium text-zinc-600">
+                                  MASTER_DATA
+                                </span>
+                              )}
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap px-4 py-3.5 align-top">
                               <div className="flex items-center gap-2">
                                 <span className="font-medium text-zinc-900">
                                   {log.actor.name}
@@ -224,8 +272,8 @@ export default async function AdminAuditLogsPage({
                                   {roleCfg.label}
                                 </span>
                               </div>
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-3.5 align-top">
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap px-4 py-3.5 align-top">
                               <div className="flex items-center gap-1.5">
                                 {prevCfg ? (
                                   <>
@@ -247,15 +295,114 @@ export default async function AdminAuditLogsPage({
                                   {nextCfg.label}
                                 </span>
                               </div>
-                            </td>
-                            <td className="max-w-md px-4 py-3.5 align-top text-zinc-700 leading-relaxed">
+                            </TableCell>
+                            <TableCell className="max-w-md px-4 py-3.5 align-top leading-relaxed text-zinc-700">
                               {log.note}
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         );
                       })}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Mobile Stacked Cards */}
+                <div className="space-y-3 md:hidden">
+                  {logs.map((log) => {
+                    const prevCfg = log.previousState
+                      ? getAuditStateDisplay(log.previousState)
+                      : null;
+                    const nextCfg = getAuditStateDisplay(log.newState);
+                    const roleCfg = ROLE_BADGE_CONFIG[log.actor.role];
+                    const entityCfg = AUDIT_ENTITY_CONFIG[log.entityType];
+
+                    return (
+                      <div
+                        key={log.id}
+                        className="space-y-2.5 rounded-lg border border-zinc-200 bg-white p-3.5 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ${entityCfg.badgeClass}`}
+                          >
+                            {entityCfg.label}
+                          </span>
+                          <span className="font-mono text-[11px] tabular-nums text-zinc-500">
+                            {formatDateTimeWIB(log.createdAt)}
+                          </span>
+                        </div>
+
+                        <div>
+                          {log.report ? (
+                            <>
+                              <Link
+                                href={`/petugas/laporan/${log.report.id}`}
+                                className="font-mono font-semibold text-teal-700 hover:underline"
+                              >
+                                {log.report.ticketNumber}
+                              </Link>
+                              <p className="mt-0.5 text-[11px] text-zinc-600">
+                                {log.report.title}
+                              </p>
+                            </>
+                          ) : log.blogPost ? (
+                            <>
+                              <Link
+                                href={`/admin/blog/${log.blogPost.id}/edit`}
+                                className="font-mono font-semibold text-teal-700 hover:underline"
+                              >
+                                /{log.blogPost.slug}
+                              </Link>
+                              <p className="mt-0.5 text-[11px] text-zinc-600">
+                                {log.blogPost.title}
+                              </p>
+                            </>
+                          ) : (
+                            <span className="font-mono font-semibold text-zinc-700">
+                              MASTER_DATA
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {prevCfg ? (
+                            <>
+                              <span
+                                className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ${prevCfg.badgeClass}`}
+                              >
+                                {prevCfg.shortLabel}
+                              </span>
+                              <ArrowRight className="h-3 w-3 text-zinc-400" />
+                            </>
+                          ) : (
+                            <span className="font-mono text-[10px] text-zinc-400">
+                              NEW →
+                            </span>
+                          )}
+                          <span
+                            className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ${nextCfg.badgeClass}`}
+                          >
+                            {nextCfg.label}
+                          </span>
+                        </div>
+
+                        <p className="leading-relaxed text-zinc-700">
+                          {log.note}
+                        </p>
+
+                        <div className="flex items-center gap-2 border-t border-zinc-200/80 pt-2 text-[11px] text-zinc-500">
+                          <span className="font-medium text-zinc-900">
+                            {log.actor.name}
+                          </span>
+                          <span
+                            className={`inline-flex rounded-full border px-1.5 py-0 text-[10px] font-medium ${roleCfg.badgeClass}`}
+                          >
+                            {roleCfg.label}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
 
                 {/* Server-Side Pagination Footer */}
@@ -270,7 +417,7 @@ export default async function AdminAuditLogsPage({
                         href={buildPageHref(
                           {
                             q: activeSearch,
-                            status: activeStatus,
+                            entityType: activeEntityType,
                             role: activeRole,
                           },
                           currentPage - 1
@@ -293,7 +440,7 @@ export default async function AdminAuditLogsPage({
                         href={buildPageHref(
                           {
                             q: activeSearch,
-                            status: activeStatus,
+                            entityType: activeEntityType,
                             role: activeRole,
                           },
                           currentPage + 1

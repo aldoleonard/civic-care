@@ -4,15 +4,16 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { CategoryDomain } from "@prisma/client";
 import {
   Construction,
   Lightbulb,
   CloudRain,
-  Trash2,
-  Trees,
-  ShieldAlert,
+  Bug,
+  Wind,
   Droplets,
-  Wrench,
+  ShieldAlert,
+  Trash2,
   Plus,
   Pencil,
   Loader2,
@@ -30,12 +31,31 @@ import {
   updateCategoryAction,
   toggleCategoryStatusAction,
 } from "@/actions/master-data-actions";
+import { CATEGORY_DOMAIN_CONFIG } from "@/lib/status-meta";
+import { cn } from "@/lib/utils";
+import { DomainBadge } from "@/components/reports/domain-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   Dialog,
   DialogContent,
@@ -49,6 +69,7 @@ export interface CategoryRecordItem {
   id: string;
   name: string;
   slug: string;
+  domain: CategoryDomain;
   description: string | null;
   icon: string;
   isActive: boolean;
@@ -62,16 +83,15 @@ const ICON_MAP: Record<
   Construction,
   Lightbulb,
   CloudRain,
-  Trash2,
-  Trees,
-  ShieldAlert,
+  Bug,
+  Wind,
   Droplets,
-  Wrench,
+  ShieldAlert,
+  Trash2,
 };
 
 function renderCivicIcon(iconName: string, className = "h-4 w-4") {
-  const IconComp =
-    ICON_MAP[iconName as CuratedCivicIcon] ?? ShieldAlert;
+  const IconComp = ICON_MAP[iconName as CuratedCivicIcon] ?? ShieldAlert;
   return <IconComp className={className} />;
 }
 
@@ -81,8 +101,24 @@ function slugify(value: string): string {
     .trim()
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 }
+
+const DOMAIN_FILTER_OPTIONS: Array<{
+  key: "ALL" | CategoryDomain;
+  label: string;
+}> = [
+  { key: "ALL", label: "Semua Domain" },
+  {
+    key: "INFRASTRUCTURE",
+    label: CATEGORY_DOMAIN_CONFIG.INFRASTRUCTURE.filterLabel,
+  },
+  {
+    key: "HEALTH_SANITATION",
+    label: CATEGORY_DOMAIN_CONFIG.HEALTH_SANITATION.filterLabel,
+  },
+];
 
 export function CategoryManager({
   categories,
@@ -90,6 +126,9 @@ export function CategoryManager({
   categories: CategoryRecordItem[];
 }) {
   const router = useRouter();
+  const [domainFilter, setDomainFilter] = React.useState<"ALL" | CategoryDomain>(
+    "ALL"
+  );
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingItem, setEditingItem] =
     React.useState<CategoryRecordItem | null>(null);
@@ -100,6 +139,11 @@ export function CategoryManager({
   } | null>(null);
   const [dialogError, setDialogError] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();
+
+  const visibleCategories = React.useMemo(() => {
+    if (domainFilter === "ALL") return categories;
+    return categories.filter((c) => c.domain === domainFilter);
+  }, [categories, domainFilter]);
 
   const {
     register,
@@ -113,6 +157,7 @@ export function CategoryManager({
     defaultValues: {
       name: "",
       slug: "",
+      domain: "INFRASTRUCTURE",
       description: "",
       icon: "Construction",
       isActive: true,
@@ -134,8 +179,9 @@ export function CategoryManager({
     reset({
       name: "",
       slug: "",
+      domain: domainFilter === "HEALTH_SANITATION" ? "HEALTH_SANITATION" : "INFRASTRUCTURE",
       description: "",
-      icon: "Construction",
+      icon: domainFilter === "HEALTH_SANITATION" ? "Bug" : "Construction",
       isActive: true,
     });
     setDialogOpen(true);
@@ -153,6 +199,7 @@ export function CategoryManager({
     reset({
       name: item.name,
       slug: item.slug,
+      domain: item.domain,
       description: item.description ?? "",
       icon: validIcon,
       isActive: item.isActive,
@@ -207,10 +254,21 @@ export function CategoryManager({
   return (
     <div className="space-y-4">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="text-xs text-zinc-500">
-          Nonaktifkan kategori dengan sakelar status alih-alih menghapus fisik
-          agar integritas riwayat laporan tetap terjaga.
-        </p>
+        <Tabs
+          value={domainFilter}
+          onValueChange={(val) =>
+            setDomainFilter(val as "ALL" | CategoryDomain)
+          }
+        >
+          <TabsList aria-label="Filter Domain Kategori">
+            {DOMAIN_FILTER_OPTIONS.map((opt) => (
+              <TabsTrigger key={opt.key} value={opt.key}>
+                {opt.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+
         <Button variant="primary" size="sm" onClick={openCreateDialog}>
           <Plus className="h-4 w-4" />
           <span>Tambah Kategori</span>
@@ -230,26 +288,27 @@ export function CategoryManager({
         </Alert>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-zinc-200/80 bg-white">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead>
-            <tr className="border-b border-zinc-200/80 bg-zinc-50/80 text-xs text-zinc-500">
-              <th className="px-4 py-3 font-medium">Ikon &amp; Nama Kategori</th>
-              <th className="px-4 py-3 font-medium">Slug</th>
-              <th className="px-4 py-3 font-medium">Total Laporan</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 text-right font-medium">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-200/70">
-            {categories.map((cat) => (
-              <tr
-                key={cat.id}
-                className="transition-colors hover:bg-zinc-50/70"
-              >
-                <td className="px-4 py-3.5">
+      {/* Desktop Official shadcn/ui Table */}
+      <div className="hidden overflow-hidden rounded-lg border border-zinc-200/80 bg-white md:block">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-zinc-50/80 hover:bg-zinc-50/80">
+              <TableHead className="px-4 text-xs">
+                Ikon &amp; Nama Kategori
+              </TableHead>
+              <TableHead className="px-4 text-xs">Domain</TableHead>
+              <TableHead className="px-4 text-xs">Slug</TableHead>
+              <TableHead className="px-4 text-xs">Total Laporan</TableHead>
+              <TableHead className="px-4 text-xs">Status</TableHead>
+              <TableHead className="px-4 text-right text-xs">Aksi</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {visibleCategories.map((cat) => (
+              <TableRow key={cat.id}>
+                <TableCell className="px-4 py-3.5">
                   <div className="flex items-start gap-3">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 text-zinc-700">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 text-teal-700">
                       {renderCivicIcon(cat.icon)}
                     </div>
                     <div>
@@ -261,14 +320,17 @@ export function CategoryManager({
                       )}
                     </div>
                   </div>
-                </td>
-                <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-zinc-600">
+                </TableCell>
+                <TableCell className="whitespace-nowrap px-4 py-3.5">
+                  <DomainBadge domain={cat.domain} />
+                </TableCell>
+                <TableCell className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-zinc-600">
                   {cat.slug}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold tabular-nums text-zinc-900">
+                </TableCell>
+                <TableCell className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold tabular-nums text-zinc-900">
                   {cat.reportCount} tiket
-                </td>
-                <td className="whitespace-nowrap px-4 py-3.5">
+                </TableCell>
+                <TableCell className="whitespace-nowrap px-4 py-3.5">
                   <div className="flex items-center gap-2.5">
                     <Switch
                       checked={cat.isActive}
@@ -286,8 +348,8 @@ export function CategoryManager({
                       {cat.isActive ? "Aktif" : "Nonaktif"}
                     </span>
                   </div>
-                </td>
-                <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                </TableCell>
+                <TableCell className="whitespace-nowrap px-4 py-3.5 text-right">
                   <Button
                     variant="outline"
                     size="sm"
@@ -296,11 +358,79 @@ export function CategoryManager({
                     <Pencil className="h-3.5 w-3.5" />
                     <span>Edit</span>
                   </Button>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Mobile Stacked Cards */}
+      <div className="space-y-3 md:hidden">
+        {visibleCategories.map((cat) => (
+          <div
+            key={cat.id}
+            className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 text-teal-700">
+                  {renderCivicIcon(cat.icon)}
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-zinc-950">
+                    {cat.name}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <DomainBadge domain={cat.domain} />
+                    <span className="font-mono text-[11px] text-zinc-500">
+                      {cat.slug}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-zinc-700">
+                {cat.reportCount} tiket
+              </span>
+            </div>
+
+            {cat.description && (
+              <p className="text-xs leading-relaxed text-zinc-600">
+                {cat.description}
+              </p>
+            )}
+
+            <div className="flex items-center justify-between gap-2 border-t border-zinc-200/80 pt-3">
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={cat.isActive}
+                  disabled={togglingId === cat.id}
+                  label={`Toggle status ${cat.name}`}
+                  onCheckedChange={(checked) => handleToggle(cat, checked)}
+                />
+                <span
+                  className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                    cat.isActive
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                      : "border-zinc-200 bg-zinc-100 text-zinc-500"
+                  }`}
+                >
+                  {cat.isActive ? "Aktif" : "Nonaktif"}
+                </span>
+              </div>
+
+              <Button
+                variant="outline"
+                size="sm"
+                className="min-h-10"
+                onClick={() => openEditDialog(cat)}
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                <span>Edit</span>
+              </Button>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Create / Edit Dialog */}
@@ -311,11 +441,13 @@ export function CategoryManager({
         <DialogContent onClose={() => !isPending && setDialogOpen(false)}>
           <DialogHeader>
             <DialogTitle>
-              {editingItem ? "Edit Kategori Infrastruktur" : "Tambah Kategori Baru"}
+              {editingItem
+                ? "Edit Kategori Layanan"
+                : "Tambah Kategori Layanan Baru"}
             </DialogTitle>
             <DialogDescription>
-              Kategori yang aktif akan langsung muncul sebagai pilihan pada
-              formulir pelaporan warga.
+              Kategori aktif langsung tersedia pada formulir pelaporan warga,
+              filter peta, antrean petugas, dan klasifikasi buletin resmi.
             </DialogDescription>
           </DialogHeader>
 
@@ -332,13 +464,49 @@ export function CategoryManager({
             noValidate
           >
             <div className="space-y-1.5">
-              <Label htmlFor="catName" className="text-xs font-medium text-zinc-700">
+              <Label
+                htmlFor="catDomain"
+                className="text-xs font-medium text-zinc-700"
+              >
+                Domain Layanan <span className="text-rose-600">*</span>
+              </Label>
+              <Select
+                value={watch("domain")}
+                disabled={isPending}
+                onValueChange={(val) =>
+                  setValue("domain", val as CategoryDomain, {
+                    shouldValidate: true,
+                  })
+                }
+              >
+                <SelectTrigger id="catDomain" aria-label="Domain Layanan">
+                  <SelectValue placeholder="Pilih Domain Layanan" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="INFRASTRUCTURE">
+                    Infrastruktur Publik (INFRASTRUCTURE)
+                  </SelectItem>
+                  <SelectItem value="HEALTH_SANITATION">
+                    Kesehatan &amp; Sanitasi (HEALTH_SANITATION)
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.domain && (
+                <p className="text-xs text-rose-600">{errors.domain.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="catName"
+                className="text-xs font-medium text-zinc-700"
+              >
                 Nama Kategori <span className="text-rose-600">*</span>
               </Label>
               <Input
                 id="catName"
                 disabled={isPending}
-                placeholder="Contoh: Saluran Air & Pipa PDAM"
+                placeholder="Contoh: Drainase & Mitigasi Banjir"
                 {...register("name")}
               />
               {errors.name && (
@@ -347,14 +515,17 @@ export function CategoryManager({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="catSlug" className="text-xs font-medium text-zinc-700">
+              <Label
+                htmlFor="catSlug"
+                className="text-xs font-medium text-zinc-700"
+              >
                 Slug URL (Unik) <span className="text-rose-600">*</span>
               </Label>
               <Input
                 id="catSlug"
                 disabled={isPending}
                 className="font-mono text-xs"
-                placeholder="saluran-air-pdam"
+                placeholder="drainase-mitigasi-banjir"
                 {...register("slug")}
               />
               {errors.slug && (
@@ -364,7 +535,7 @@ export function CategoryManager({
 
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-zinc-700">
-                Pilih Ikon Civic (Lucide) <span className="text-rose-600">*</span>
+                Pilih Ikon (Lucide) <span className="text-rose-600">*</span>
               </Label>
               <div className="grid grid-cols-4 gap-2">
                 {CURATED_CIVIC_ICONS.map((iconName) => {
@@ -377,7 +548,7 @@ export function CategoryManager({
                       onClick={() => setValue("icon", iconName)}
                       className={`flex flex-col items-center justify-center gap-1 rounded-md border p-2 text-[11px] transition-colors ${
                         active
-                          ? "border-blue-600 bg-blue-50 font-medium text-blue-700"
+                          ? "border-teal-700 bg-teal-50 font-medium text-teal-800"
                           : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
                       }`}
                     >
@@ -405,7 +576,7 @@ export function CategoryManager({
                 id="catDescription"
                 rows={3}
                 disabled={isPending}
-                placeholder="Penjelasan cakupan laporan untuk kategori ini..."
+                placeholder="Penjelasan cakupan laporan infrastruktur atau surveilans kesehatan untuk kategori ini..."
                 {...register("description")}
               />
               {errors.description && (
@@ -431,7 +602,9 @@ export function CategoryManager({
                     <span>Menyimpan...</span>
                   </>
                 ) : (
-                  <span>{editingItem ? "Simpan Perubahan" : "Buat Kategori"}</span>
+                  <span>
+                    {editingItem ? "Simpan Perubahan" : "Buat Kategori"}
+                  </span>
                 )}
               </Button>
             </DialogFooter>

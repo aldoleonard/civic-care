@@ -83,27 +83,27 @@ export function RejectReportDialog({
     <Dialog open={open} onOpenChange={(next) => !isPending && onOpenChange(next)}>
       <DialogContent onClose={() => !isPending && onOpenChange(false)}>
         <DialogHeader>
-          <div className="mb-1 flex items-center gap-2">
+          <div className="mb-1 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 font-mono text-[11px] font-medium text-rose-700">
               {ticketNumber}
             </span>
-            <span className="font-mono text-[11px] text-zinc-400">
+            <span className="font-mono text-[11px] text-zinc-500">
               SUBMITTED → REJECTED
             </span>
           </div>
-          <DialogTitle>Tolak Laporan Warga</DialogTitle>
+          <DialogTitle>Tolak Laporan Kasus</DialogTitle>
           <DialogDescription>
-            Berikan alasan penolakan yang jelas dan objektif. Catatan ini akan
-            tampil pada lini masa warga dan tercatat permanen di Audit Log.
+            Berikan alasan penolakan yang jelas dan objektif. Catatan ini tampil
+            di lini masa warga dan tercatat permanen di Audit Log.
           </DialogDescription>
         </DialogHeader>
 
         <div className="mt-4 flex items-start gap-2.5 rounded-md border border-rose-200 bg-rose-50/70 p-3 text-xs text-rose-800">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
           <p>
-            <strong>Perhatian Status Final:</strong> Tiket yang sudah ditolak (
-            <span className="font-mono">REJECTED</span>) bersifat permanen dan
-            tidak dapat dibuka kembali atau diubah statusnya.
+            <strong>Perhatian Status Final:</strong> Tiket berstatus{" "}
+            <span className="font-mono">REJECTED</span> bersifat permanen dan
+            tidak dapat dibuka kembali.
           </p>
         </div>
 
@@ -114,17 +114,24 @@ export function RejectReportDialog({
           </Alert>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-4 space-y-3" noValidate>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="mt-4 space-y-3"
+          noValidate
+        >
           <input type="hidden" {...register("reportId")} />
 
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="rejectionReason" className="text-xs font-medium text-zinc-700">
+            <div className="flex items-center justify-between gap-2">
+              <Label
+                htmlFor="rejectionReason"
+                className="text-xs font-medium text-zinc-700"
+              >
                 Alasan Penolakan <span className="text-rose-600">*</span>
               </Label>
               <span
                 className={`font-mono text-[11px] tabular-nums ${
-                  charCount >= 15 ? "text-emerald-600" : "text-zinc-400"
+                  charCount >= 15 ? "text-emerald-600" : "text-zinc-500"
                 }`}
               >
                 {charCount} / min 15 karakter
@@ -134,7 +141,7 @@ export function RejectReportDialog({
               id="rejectionReason"
               rows={4}
               disabled={isPending}
-              placeholder="Contoh: Laporan merupakan properti privat atau duplikat dari tiket #CC-... yang telah selesai ditangani."
+              placeholder="Contoh: Laporan merupakan properti privat atau duplikat dari tiket #CC-... yang sudah ditangani tim surveilans."
               {...register("rejectionReason")}
             />
             {errors.rejectionReason && (
@@ -150,10 +157,16 @@ export function RejectReportDialog({
               variant="outline"
               disabled={isPending}
               onClick={() => onOpenChange(false)}
+              className="min-h-11 sm:min-h-9"
             >
               Batal
             </Button>
-            <Button type="submit" variant="destructive" disabled={isPending}>
+            <Button
+              type="submit"
+              variant="destructive"
+              disabled={isPending}
+              className="min-h-11 sm:min-h-9"
+            >
               {isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />

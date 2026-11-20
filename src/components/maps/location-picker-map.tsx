@@ -1,76 +1,108 @@
 "use client";
 
 import * as React from "react";
-import dynamic from "next/dynamic";
-import { Crosshair, MapPin } from "lucide-react";
-import { formatCoordinates } from "@/lib/status-config";
+import L from "leaflet";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import {
+  KABUPATEN_CIREBON_CENTER,
+  KABUPATEN_CIREBON_DEFAULT_ZOOM,
+  KABUPATEN_CIREBON_FLY_TO_ZOOM,
+  createPickerPinIcon,
+} from "@/components/maps/map-icons";
 
-const LocationPickerClient = dynamic(() => import("./location-picker-client"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-[270px] w-full flex-col items-center justify-center rounded-md border border-zinc-200 bg-zinc-100/80">
-      <MapPin className="mb-2 h-5 w-5 animate-pulse text-zinc-400" />
-      <p className="font-mono text-xs text-zinc-500">
-        Memuat peta interaktif pemilih koordinat...
-      </p>
-    </div>
-  ),
-});
-
-export interface LocationPickerMapProps {
+export interface LocationPickerInnerProps {
   latitude: number;
   longitude: number;
-  onChange: (lat: number, lng: number) => void;
+  flyToTrigger: number;
+  onSelect: (lat: number, lng: number) => void;
 }
 
-export function LocationPickerMap({
+function ClickListener({
+  onSelect,
+}: {
+  onSelect: (lat: number, lng: number) => void;
+}) {
+  useMapEvents({
+    click(event) {
+      onSelect(event.latlng.lat, event.latlng.lng);
+    },
+  });
+  return null;
+}
+
+function DistrictFlyController({
   latitude,
   longitude,
-  onChange,
-}: LocationPickerMapProps) {
-  const [locating, setLocating] = React.useState(false);
+  flyToTrigger,
+}: {
+  latitude: number;
+  longitude: number;
+  flyToTrigger: number;
+}) {
+  const map = useMap();
+  const prevTrigger = React.useRef(flyToTrigger);
 
-  const handleUseGps = () => {
-    if (!("geolocation" in navigator)) return;
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        onChange(pos.coords.latitude, pos.coords.longitude);
-        setLocating(false);
-      },
-      () => {
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
-  };
+  React.useEffect(() => {
+    if (flyToTrigger !== prevTrigger.current) {
+      prevTrigger.current = flyToTrigger;
+      map.flyTo([latitude, longitude], KABUPATEN_CIREBON_FLY_TO_ZOOM, {
+        duration: 0.65,
+      });
+    }
+  }, [flyToTrigger, latitude, longitude, map]);
+
+  return null;
+}
+
+export default function LocationPickerLeafletMap({
+  latitude,
+  longitude,
+  flyToTrigger,
+  onSelect,
+}: LocationPickerInnerProps) {
+  const pickerIcon = React.useMemo(() => createPickerPinIcon(), []);
+  const initialCenter: [number, number] =
+    Number.isFinite(latitude) && Number.isFinite(longitude)
+      ? [latitude, longitude]
+      : KABUPATEN_CIREBON_CENTER;
 
   return (
-    <div className="space-y-2.5">
-      <LocationPickerClient
-        latitude={latitude}
-        longitude={longitude}
-        onSelect={onChange}
-      />
-
-      <div className="flex items-center justify-between gap-2 rounded-md border border-zinc-200/80 bg-zinc-50/80 px-3 py-2">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-blue-600" />
-          <span className="truncate font-mono text-xs tabular-nums text-zinc-700">
-            {formatCoordinates(latitude, longitude)}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleUseGps}
-          disabled={locating}
-          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100/80 disabled:opacity-50"
-        >
-          <Crosshair className="h-3 w-3 text-blue-600" />
-          <span>{locating ? "Mencari..." : "GPS Saya"}</span>
-        </button>
-      </div>
+    <div className="relative h-[320px] w-full overflow-hidden rounded-lg border border-zinc-200 sm:h-[360px]">
+      <MapContainer
+        center={initialCenter}
+        zoom={KABUPATEN_CIREBON_DEFAULT_ZOOM}
+        className="z-0 h-full w-full"
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        <ClickListener onSelect={onSelect} />
+        <DistrictFlyController
+          latitude={latitude}
+          longitude={longitude}
+          flyToTrigger={flyToTrigger}
+        />
+        <Marker
+          position={[latitude, longitude]}
+          icon={pickerIcon}
+          draggable
+          eventHandlers={{
+            dragend: (event) => {
+              const marker = event.target as L.Marker;
+              const pos = marker.getLatLng();
+              onSelect(pos.lat, pos.lng);
+            },
+          }}
+        />
+      </MapContainer>
     </div>
   );
 }

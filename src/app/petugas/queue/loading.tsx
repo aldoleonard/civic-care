@@ -2,8 +2,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function PetugasQueueLoading() {
   return (
-    <div className="min-h-screen bg-zinc-50 p-6 lg:p-8">
-      <div className="mx-auto max-w-[1440px] space-y-5">
+    <div className="min-h-screen bg-[#F4F6F3] p-4 sm:p-6 lg:px-8 lg:py-6">
+      <div className="w-full space-y-6">
         <div className="space-y-2">
           <Skeleton className="h-7 w-72" />
           <Skeleton className="h-4 w-96" />

@@ -205,8 +205,8 @@ export function StateMachineStepper({
                   isCompleted && "bg-emerald-600",
                   isActive &&
                     (step.key === "IN_PROGRESS"
-                      ? "bg-amber-600 animate-pulse"
-                      : "bg-blue-600"),
+                      ? "bg-amber-600"
+                      : "bg-teal-700"),
                   !isCompleted && !isActive && "bg-zinc-300"
                 )}
                 aria-hidden="true"

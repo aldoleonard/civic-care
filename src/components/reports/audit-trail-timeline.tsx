@@ -1,8 +1,8 @@
-import type { ReportStatus, Role } from "@prisma/client";
+import type { Role } from "@prisma/client";
 import { ArrowRight, History } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
-  REPORT_STATUS_CONFIG,
+  getAuditStateDisplay,
   ROLE_BADGE_CONFIG,
   formatDateTimeWIB,
 } from "@/lib/status-config";
@@ -10,8 +10,8 @@ import {
 export interface AuditLogEntryItem {
   id: string;
   action: string;
-  previousStatus: ReportStatus | null;
-  newStatus: ReportStatus;
+  previousState: string | null;
+  newState: string;
   note: string;
   createdAt: Date | string;
   actor: {
@@ -39,9 +39,9 @@ export function AuditTrailTimeline({ logs }: AuditTrailTimelineProps) {
   return (
     <ol className="relative ml-3 space-y-5 border-l border-zinc-200 pl-6">
       {logs.map((log) => {
-        const newStatusCfg = REPORT_STATUS_CONFIG[log.newStatus];
-        const prevStatusCfg = log.previousStatus
-          ? REPORT_STATUS_CONFIG[log.previousStatus]
+        const newStateCfg = getAuditStateDisplay(log.newState);
+        const prevStateCfg = log.previousState
+          ? getAuditStateDisplay(log.previousState)
           : null;
         const roleCfg = ROLE_BADGE_CONFIG[log.actor.role];
 
@@ -51,7 +51,7 @@ export function AuditTrailTimeline({ logs }: AuditTrailTimelineProps) {
             <span
               className={cn(
                 "absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-white",
-                newStatusCfg.dotClass
+                newStateCfg.dotClass
               )}
               aria-hidden="true"
             />
@@ -59,34 +59,34 @@ export function AuditTrailTimeline({ logs }: AuditTrailTimelineProps) {
             {/* Header: Transition & Timestamp */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                {prevStatusCfg ? (
+                {prevStateCfg ? (
                   <>
                     <span
                       className={cn(
                         "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                        prevStatusCfg.badgeClass
+                        prevStateCfg.badgeClass
                       )}
                     >
-                      {prevStatusCfg.shortLabel}
+                      {prevStateCfg.shortLabel}
                     </span>
                     <ArrowRight className="h-3 w-3 text-zinc-400" />
                     <span
                       className={cn(
                         "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                        newStatusCfg.badgeClass
+                        newStateCfg.badgeClass
                       )}
                     >
-                      {newStatusCfg.label}
+                      {newStateCfg.label}
                     </span>
                   </>
                 ) : (
                   <span
                     className={cn(
                       "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                      newStatusCfg.badgeClass
+                      newStateCfg.badgeClass
                     )}
                   >
-                    Tiket Dibuat • {newStatusCfg.label}
+                    Tiket Dibuat • {newStateCfg.label}
                   </span>
                 )}
               </div>

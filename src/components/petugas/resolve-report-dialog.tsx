@@ -85,17 +85,13 @@ export function ResolveReportDialog({
 
     if (!ALLOWED_TYPES.includes(file.type)) {
       setSelectedFile(null);
-      setFileError(
-        "Format berkas tidak didukung. Gunakan foto JPG, PNG, atau WEBP."
-      );
+      setFileError("Format file tidak didukung. Gunakan JPG, PNG, atau WEBP");
       return;
     }
 
     if (file.size > MAX_SIZE_BYTES) {
       setSelectedFile(null);
-      setFileError(
-        `Ukuran foto (${formatFileSizeMB(file.size)}) melebihi batas maksimal 2.00 MB.`
-      );
+      setFileError("Ukuran file maksimal adalah 2MB");
       return;
     }
 
@@ -118,13 +114,15 @@ export function ResolveReportDialog({
     if (!parsed.success) {
       setNoteError(
         parsed.error.issues[0]?.message ??
-          "Catatan penyelesaian wajib diisi minimal 15 karakter"
+          "Catatan penanganan wajib diisi minimal 15 karakter"
       );
       hasClientError = true;
     }
 
     if (!selectedFile) {
-      setFileError("Foto bukti penyelesaian wajib diunggah (JPG/PNG/WEBP, maks 2MB).");
+      setFileError(
+        "Foto bukti penanganan wajib diunggah (JPG/PNG/WEBP, maks 2MB)."
+      );
       hasClientError = true;
     }
 
@@ -140,12 +138,12 @@ export function ResolveReportDialog({
     startTransition(async () => {
       const result = await resolveReportAction(formData);
       if (!result.success) {
-        setServerError(result.error ?? "Gagal menyelesaikan laporan.");
+        setServerError(result.error ?? "Gagal menyelesaikan proyek.");
         return;
       }
       onOpenChange(false);
       onSuccess(
-        result.message ?? "Laporan selesai ditangani dan bukti foto tersimpan."
+        result.message ?? "Proyek selesai ditangani dan bukti foto tersimpan."
       );
     });
   };
@@ -156,18 +154,18 @@ export function ResolveReportDialog({
     <Dialog open={open} onOpenChange={(next) => !isPending && onOpenChange(next)}>
       <DialogContent onClose={() => !isPending && onOpenChange(false)}>
         <DialogHeader>
-          <div className="mb-1 flex items-center gap-2">
+          <div className="mb-1 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-700">
               {ticketNumber}
             </span>
-            <span className="font-mono text-[11px] text-zinc-400">
+            <span className="font-mono text-[11px] text-zinc-500">
               IN_PROGRESS → RESOLVED
             </span>
           </div>
-          <DialogTitle>Selesaikan Laporan &amp; Unggah Bukti</DialogTitle>
+          <DialogTitle>Selesaikan Proyek &amp; Unggah Bukti</DialogTitle>
           <DialogDescription>
-            Lampirkan foto hasil perbaikan fisik lapangan dan catatan tindakan
-            yang telah dilakukan untuk menutup tiket secara permanen.
+            Unggah foto dokumentasi hasil penanganan lapangan dan catatan
+            evaluasi tindakan untuk menutup proyek secara permanen.
           </DialogDescription>
         </DialogHeader>
 
@@ -181,9 +179,9 @@ export function ResolveReportDialog({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
           {/* Resolution Photo Dropzone */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <Label className="text-xs font-medium text-zinc-700">
-                Foto Bukti Penyelesaian <span className="text-rose-600">*</span>
+                Foto Bukti Penanganan <span className="text-rose-600">*</span>
               </Label>
               <span className="font-mono text-[11px] tabular-nums text-zinc-500">
                 {selectedFile
@@ -228,7 +226,7 @@ export function ResolveReportDialog({
                         fileInputRef.current.value = "";
                       }
                     }}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                    className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-medium text-rose-600 hover:bg-rose-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Hapus</span>
@@ -241,14 +239,14 @@ export function ResolveReportDialog({
                 className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-4 py-7 text-center transition-colors ${
                   fileError
                     ? "border-rose-300 bg-rose-50/50"
-                    : "border-zinc-300 bg-zinc-50/60 hover:border-blue-400 hover:bg-blue-50/30"
+                    : "border-zinc-300 bg-zinc-50/60 hover:border-teal-600 hover:bg-teal-50/30"
                 }`}
               >
                 <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500">
                   <ImagePlus className="h-4 w-4" />
                 </div>
                 <p className="text-xs font-medium text-zinc-900">
-                  Klik untuk memilih foto hasil perbaikan
+                  Klik untuk memilih foto hasil penanganan lapangan
                 </p>
                 <p className="mt-1 font-mono text-[11px] text-zinc-500">
                   Format JPG, PNG, WEBP • Maksimal 2.00 MB
@@ -263,17 +261,17 @@ export function ResolveReportDialog({
 
           {/* Resolution Note */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <Label
                 htmlFor="resolutionNote"
                 className="text-xs font-medium text-zinc-700"
               >
-                Catatan Tindakan Penyelesaian{" "}
+                Catatan Penanganan &amp; Evaluasi{" "}
                 <span className="text-rose-600">*</span>
               </Label>
               <span
                 className={`font-mono text-[11px] tabular-nums ${
-                  noteCharCount >= 15 ? "text-emerald-600" : "text-zinc-400"
+                  noteCharCount >= 15 ? "text-emerald-600" : "text-zinc-500"
                 }`}
               >
                 {noteCharCount} / min 15 karakter
@@ -288,7 +286,7 @@ export function ResolveReportDialog({
                 setResolutionNote(e.target.value);
                 if (noteError) setNoteError(null);
               }}
-              placeholder="Contoh: Penambalan lubang jalan menggunakan aspal hotmix seluas 8 m2 telah selesai dipadatkan dan jalan dapat dilalui normal."
+              placeholder="Contoh: Fogging fokus radius 100m, pengurasan genangan, dan distribusi 60 paket abate telah selesai dilaksanakan bersama kader jumantik."
             />
             {noteError && (
               <p className="text-xs font-medium text-rose-600">{noteError}</p>
@@ -301,10 +299,16 @@ export function ResolveReportDialog({
               variant="outline"
               disabled={isPending}
               onClick={() => onOpenChange(false)}
+              className="min-h-11 sm:min-h-9"
             >
               Batal
             </Button>
-            <Button type="submit" variant="emerald" disabled={isPending}>
+            <Button
+              type="submit"
+              variant="emerald"
+              disabled={isPending}
+              className="min-h-11 sm:min-h-9"
+            >
               {isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />

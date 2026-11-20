@@ -1,56 +1,27 @@
 "use client";
 
-import {
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-} from "recharts";
+import { PieChart, Pie, Cell } from "recharts";
 import type { StatusDistributionItem } from "@/lib/analytics";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
 
 interface StatusDistributionChartProps {
   data: StatusDistributionItem[];
   totalReports: number;
 }
 
-interface CustomPiePayloadItem {
-  payload?: StatusDistributionItem;
-}
-
-function CustomStatusTooltip({
-  active,
-  payload,
-  totalReports,
-}: {
-  active?: boolean;
-  payload?: CustomPiePayloadItem[];
-  totalReports: number;
-}) {
-  if (!active || !payload || payload.length === 0) return null;
-  const item = payload[0]?.payload;
-  if (!item) return null;
-
-  const pct =
-    totalReports > 0 ? ((item.count / totalReports) * 100).toFixed(1) : "0.0";
-
-  return (
-    <div className="rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs shadow-sm">
-      <div className="flex items-center gap-2">
-        <span
-          className="h-2 w-2 rounded-full"
-          style={{ backgroundColor: item.fill }}
-        />
-        <span className="font-sans font-semibold text-zinc-950">
-          {item.label}
-        </span>
-      </div>
-      <p className="mt-1 font-mono tabular-nums text-zinc-700">
-        {item.count} tiket ({pct}%)
-      </p>
-    </div>
-  );
-}
+const statusChartConfig = {
+  count: { label: "Jumlah Proyek" },
+  SUBMITTED: { label: "Menunggu Verifikasi", color: "#71717a" },
+  VERIFIED: { label: "Terverifikasi", color: "#0284c7" },
+  IN_PROGRESS: { label: "Sedang Ditangani", color: "#d97706" },
+  RESOLVED: { label: "Selesai Ditangani", color: "#059669" },
+  REJECTED: { label: "Ditolak", color: "#e11d48" },
+} satisfies ChartConfig;
 
 export function StatusDistributionChart({
   data,
@@ -71,8 +42,11 @@ export function StatusDistributionChart({
 
   return (
     <div className="flex flex-col justify-between gap-4">
-      <div className="relative h-[220px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="relative h-[210px] w-full">
+        <ChartContainer
+          config={statusChartConfig}
+          className="mx-auto h-[210px] w-full max-w-[260px]"
+        >
           <PieChart>
             <Pie
               data={chartData}
@@ -80,8 +54,8 @@ export function StatusDistributionChart({
               nameKey="label"
               cx="50%"
               cy="50%"
-              innerRadius={62}
-              outerRadius={88}
+              innerRadius={58}
+              outerRadius={84}
               paddingAngle={nonZeroData.length > 1 ? 2 : 0}
               stroke="#ffffff"
               strokeWidth={2}
@@ -91,20 +65,18 @@ export function StatusDistributionChart({
               ))}
             </Pie>
             {nonZeroData.length > 0 && (
-              <Tooltip
-                content={<CustomStatusTooltip totalReports={totalReports} />}
-              />
+              <ChartTooltip content={<ChartTooltipContent hideLabel />} />
             )}
           </PieChart>
-        </ResponsiveContainer>
+        </ChartContainer>
 
-        {/* Center Monospace Total Counter */}
+        {/* Center Monospace Total Count */}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <span className="font-mono text-2xl font-semibold tabular-nums tracking-tight text-zinc-950">
             {totalReports}
           </span>
           <span className="text-[11px] font-medium text-zinc-500">
-            Total Tiket
+            Total Kasus
           </span>
         </div>
       </div>

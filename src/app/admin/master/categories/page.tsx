@@ -12,16 +12,16 @@ import {
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Master Kategori Infrastruktur | CivicCare Admin",
+  title: "Master Kategori Layanan | CivicCare Kabupaten Cirebon",
   description:
-    "Manajemen data master kategori masalah infrastruktur publik pada CivicCare.",
+    "Manajemen data master kategori Infrastruktur Publik serta Kesehatan & Sanitasi Kabupaten Cirebon pada CivicCare.",
 };
 
 export default async function AdminCategoriesPage() {
   const user = await requireRole(["ADMIN"]);
 
   const rawCategories = await prisma.category.findMany({
-    orderBy: [{ isActive: "desc" }, { name: "asc" }],
+    orderBy: [{ domain: "asc" }, { isActive: "desc" }, { name: "asc" }],
     include: {
       _count: { select: { reports: true } },
     },
@@ -31,6 +31,7 @@ export default async function AdminCategoriesPage() {
     id: c.id,
     name: c.name,
     slug: c.slug,
+    domain: c.domain,
     description: c.description,
     icon: c.icon,
     isActive: c.isActive,
@@ -49,18 +50,18 @@ export default async function AdminCategoriesPage() {
           <Link href="/admin/master/districts">
             <Button variant="outline" size="sm">
               <Building2 className="h-3.5 w-3.5" />
-              <span>Master Wilayah</span>
+              <span>Master Kecamatan</span>
             </Button>
           </Link>
         }
       >
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-zinc-950 sm:text-2xl">
-            Master Data Kategori Infrastruktur
+            Master Kategori Infrastruktur &amp; Kesehatan
           </h1>
           <p className="mt-1 text-sm text-zinc-600">
-            Kelola daftar kategori pengaduan publik yang tersedia bagi warga dan
-            digunakan untuk analitik pengawasan.
+            Kelola kategori terpadu untuk domain Infrastruktur Publik dan
+            Kesehatan &amp; Sanitasi Kabupaten Cirebon.
           </p>
         </div>
 

@@ -2,15 +2,28 @@
 
 import * as React from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import type { ReportStatus } from "@prisma/client";
+import type { CategoryDomain, PriorityLevel, ReportStatus } from "@prisma/client";
 import { Search, X, SlidersHorizontal } from "lucide-react";
-import { cn } from "@/lib/utils";
+import {
+  CATEGORY_DOMAIN_CONFIG,
+  PRIORITY_LEVEL_CONFIG,
+} from "@/lib/status-meta";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export interface FilterOption {
   id: string;
   name: string;
+  domain?: CategoryDomain;
 }
 
 export interface StatusCounts {
@@ -27,6 +40,8 @@ export interface QueueFiltersProps {
   districts: FilterOption[];
   categories: FilterOption[];
   activeStatus: string;
+  activeDomain: string;
+  activePriority: string;
   activeDistrictId: string;
   activeCategoryId: string;
   activeSearch: string;
@@ -44,11 +59,27 @@ const STATUS_TABS: Array<{
   { key: "REJECTED", label: "Ditolak" },
 ];
 
+const PRIORITIES: PriorityLevel[] = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
+
+const DOMAIN_TABS: Array<{ key: "ALL" | CategoryDomain; label: string }> = [
+  { key: "ALL", label: "Semua Domain" },
+  {
+    key: "INFRASTRUCTURE",
+    label: CATEGORY_DOMAIN_CONFIG.INFRASTRUCTURE.filterLabel,
+  },
+  {
+    key: "HEALTH_SANITATION",
+    label: CATEGORY_DOMAIN_CONFIG.HEALTH_SANITATION.filterLabel,
+  },
+];
+
 export function QueueFilters({
   counts,
   districts,
   categories,
   activeStatus,
+  activeDomain,
+  activePriority,
   activeDistrictId,
   activeCategoryId,
   activeSearch,
@@ -85,112 +116,157 @@ export function QueueFilters({
 
   const hasActiveFilters =
     activeStatus !== "ALL" ||
+    Boolean(activeDomain) ||
+    Boolean(activePriority) ||
     Boolean(activeDistrictId) ||
     Boolean(activeCategoryId) ||
     Boolean(activeSearch);
 
-  return (
-    <div className="space-y-3">
-      {/* Status Tabs with Live Monospace Counters */}
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-zinc-200 pb-px">
-        {STATUS_TABS.map((tab) => {
-          const isActive = activeStatus === tab.key;
-          const count = counts[tab.key];
+  const visibleCategories = React.useMemo(() => {
+    if (!activeDomain) return categories;
+    return categories.filter((c) => !c.domain || c.domain === activeDomain);
+  }, [categories, activeDomain]);
 
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => updateParams({ status: tab.key })}
-              className={cn(
-                "relative inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
-                isActive
-                  ? "border-blue-600 text-zinc-950"
-                  : "border-transparent text-zinc-500 hover:border-zinc-300 hover:text-zinc-900"
-              )}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={cn(
-                  "rounded-full px-1.5 py-0.5 font-mono text-[11px] tabular-nums",
-                  isActive
-                    ? "bg-blue-50 text-blue-700 font-semibold"
-                    : "bg-zinc-100 text-zinc-500"
-                )}
-              >
-                {count}
-              </span>
-            </button>
-          );
-        })}
+  return (
+    <div className="space-y-4">
+      {/* Row 1: Official shadcn/ui Domain Tabs + Status Tabs */}
+      <div className="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
+        <Tabs
+          value={activeDomain || "ALL"}
+          onValueChange={(val) =>
+            updateParams({
+              domain: val === "ALL" ? null : val,
+              categoryId: null,
+            })
+          }
+        >
+          <TabsList className="w-full justify-start overflow-x-auto sm:w-auto">
+            {DOMAIN_TABS.map((tab) => (
+              <TabsTrigger key={tab.key} value={tab.key}>
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+
+        <Tabs
+          value={activeStatus}
+          onValueChange={(val) => updateParams({ status: val })}
+        >
+          <TabsList className="w-full justify-start overflow-x-auto sm:w-auto">
+            {STATUS_TABS.map((tab) => {
+              const count = counts[tab.key];
+              const isSelected = activeStatus === tab.key;
+              return (
+                <TabsTrigger key={tab.key} value={tab.key}>
+                  <span>{tab.label}</span>
+                  <Badge
+                    variant={isSelected ? "lime" : "secondary"}
+                    className="ml-1 px-1.5 py-0 font-mono text-[11px] tabular-nums"
+                  >
+                    {count}
+                  </Badge>
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+        </Tabs>
       </div>
 
-      {/* Recessed Search & Dropdown Filter Bar */}
-      <div className="flex flex-col gap-3 rounded-lg border border-zinc-200/80 bg-zinc-50/80 p-3 lg:flex-row lg:items-center lg:justify-between">
+      {/* Row 2: Official shadcn/ui Search Input + Select Dropdowns */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200/80 bg-[#F4F6F3] p-3.5 xl:flex-row xl:items-center xl:justify-between">
         <form
           onSubmit={handleSearchSubmit}
           className="flex flex-1 items-center gap-2"
         >
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-zinc-400" />
             <Input
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               placeholder="Cari nomor tiket (CC-...) atau judul laporan..."
-              className="h-9 rounded-md border-zinc-200 bg-white pl-9 text-xs shadow-none"
+              className="pl-10"
             />
           </div>
-          <Button type="submit" variant="outline" size="sm" className="h-9">
+          <Button type="submit" variant="primary" size="default">
             Cari
           </Button>
         </form>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs text-zinc-500">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-zinc-400" />
-            <span className="hidden sm:inline">Filter:</span>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 xl:flex xl:flex-wrap xl:items-center">
+          <div className="hidden items-center gap-1.5 text-xs font-semibold text-zinc-600 xl:flex">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#0D6E5E]" />
+            <span>Filter:</span>
           </div>
 
-          <select
-            aria-label="Filter Wilayah"
-            value={activeDistrictId}
-            onChange={(e) => updateParams({ districtId: e.target.value || null })}
-            className="h-9 rounded-md border border-zinc-200 bg-white px-2.5 text-xs text-zinc-800 focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
+          <Select
+            value={activePriority || "ALL"}
+            onValueChange={(val) =>
+              updateParams({ priority: val === "ALL" ? null : val })
+            }
           >
-            <option value="">Semua Wilayah</option>
-            {districts.map((dist) => (
-              <option key={dist.id} value={dist.id}>
-                {dist.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="w-full xl:w-[175px]">
+              <SelectValue placeholder="Semua Prioritas" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua Prioritas</SelectItem>
+              {PRIORITIES.map((p) => (
+                <SelectItem key={p} value={p}>
+                  Prioritas {PRIORITY_LEVEL_CONFIG[p].label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-          <select
-            aria-label="Filter Kategori"
-            value={activeCategoryId}
-            onChange={(e) => updateParams({ categoryId: e.target.value || null })}
-            className="h-9 rounded-md border border-zinc-200 bg-white px-2.5 text-xs text-zinc-800 focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
+          <Select
+            value={activeDistrictId || "ALL"}
+            onValueChange={(val) =>
+              updateParams({ districtId: val === "ALL" ? null : val })
+            }
           >
-            <option value="">Semua Kategori</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="w-full xl:w-[195px]">
+              <SelectValue placeholder="Semua Kecamatan" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua Kecamatan</SelectItem>
+              {districts.map((dist) => (
+                <SelectItem key={dist.id} value={dist.id}>
+                  {dist.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select
+            value={activeCategoryId || "ALL"}
+            onValueChange={(val) =>
+              updateParams({ categoryId: val === "ALL" ? null : val })
+            }
+          >
+            <SelectTrigger className="w-full xl:w-[220px]">
+              <SelectValue placeholder="Semua Kategori" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua Kategori</SelectItem>
+              {visibleCategories.map((cat) => (
+                <SelectItem key={cat.id} value={cat.id}>
+                  {cat.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
           {hasActiveFilters && (
             <Button
               type="button"
-              variant="ghost"
-              size="sm"
+              variant="outline"
+              size="default"
               onClick={() => {
                 setSearchValue("");
                 router.push(pathname);
               }}
-              className="h-9 text-xs text-zinc-600"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
               <span>Reset</span>
             </Button>
           )}

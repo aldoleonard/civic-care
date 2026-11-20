@@ -12,9 +12,9 @@ import {
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Master Wilayah / Kecamatan | CivicCare Admin",
+  title: "Master Wilayah Kecamatan | CivicCare Kabupaten Cirebon",
   description:
-    "Manajemen data master wilayah kecamatan dan titik koordinat pusat pada CivicCare.",
+    "Manajemen data master kecamatan dan titik koordinat pusat Kabupaten Cirebon pada CivicCare.",
 };
 
 export default async function AdminDistrictsPage() {
@@ -43,24 +43,24 @@ export default async function AdminDistrictsPage() {
         user={user}
         breadcrumbs={[
           { label: "Surveillance", href: "/admin/dashboard" },
-          { label: "Master Wilayah" },
+          { label: "Wilayah Kecamatan" },
         ]}
         headerAction={
           <Link href="/admin/master/categories">
             <Button variant="outline" size="sm">
               <Tags className="h-3.5 w-3.5" />
-              <span>Master Kategori</span>
+              <span>Kategori Penyakit</span>
             </Button>
           </Link>
         }
       >
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-zinc-950 sm:text-2xl">
-            Master Data Wilayah / Kecamatan
+            Master Wilayah Kecamatan Kabupaten Cirebon
           </h1>
           <p className="mt-1 text-sm text-zinc-600">
-            Kelola wilayah administratif, kode kecamatan, dan koordinat pusat
-            untuk pengelompokan laporan geospasial.
+            Kelola wilayah administratif kecamatan, kode wilayah, dan koordinat
+            pusat untuk pengelompokan surveilans geospasial.
           </p>
         </div>
 

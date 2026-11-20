@@ -26,8 +26,7 @@ export function StatusBadge({
       <span
         className={cn(
           "h-1.5 w-1.5 shrink-0 rounded-full",
-          config.dotClass,
-          config.isPulsing && "animate-pulse"
+          config.dotClass
         )}
         aria-hidden="true"
       />

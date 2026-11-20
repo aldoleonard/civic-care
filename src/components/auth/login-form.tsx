@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -10,21 +11,20 @@ import {
   AlertCircle,
   UserCheck,
   HardHat,
-  ShieldAlert,
+  ShieldCheck,
   ArrowRight,
-  Sparkles,
+  ArrowLeft,
 } from "lucide-react";
-import {
-  loginSchema,
-  type LoginInput,
-} from "@/lib/validations/auth";
+import { loginSchema, type LoginInput } from "@/lib/validations/auth";
 import {
   loginWithCredentials,
   loginWithDemoRole,
 } from "@/actions/auth-actions";
+import { CivicCareLogo } from "@/components/layout/civiccare-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -32,60 +32,43 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Separator } from "@/components/ui/separator";
+import { ROLE_BADGE_CONFIG } from "@/lib/status-config";
 
 type DemoRoleKey = "WARGA" | "PETUGAS" | "ADMIN";
 
-interface DemoRoleOption {
+interface DemoRoleCardConfig {
   role: DemoRoleKey;
   title: string;
-  instantLabel: string;
-  subtitle: string;
+  description: string;
   email: string;
-  badgeText: string;
-  badgeVariant: "warga" | "petugas" | "admin";
-  accentBorder: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
-const DEMO_ROLE_OPTIONS: DemoRoleOption[] = [
+const DEMO_ROLES: DemoRoleCardConfig[] = [
   {
     role: "WARGA",
     title: "Demo Warga (Pelapor)",
-    instantLabel: "Login instan: Warga",
-    subtitle: "Buat laporan titik peta & lacak timeline tiket",
+    description:
+      "Laporkan masalah infrastruktur atau indikasi penyakit di peta Kabupaten Cirebon & pantau progres.",
     email: "warga@civiccare.id",
-    badgeText: "WARGA",
-    badgeVariant: "warga",
-    accentBorder:
-      "hover:border-emerald-400 hover:bg-emerald-50/40 focus-visible:ring-emerald-600",
     icon: UserCheck,
   },
   {
     role: "PETUGAS",
-    title: "Demo Petugas (Lapangan)",
-    instantLabel: "Login instan: Petugas",
-    subtitle: "Verifikasi antrean, proses & unggah bukti selesai",
+    title: "Demo Petugas (Tim Lapangan)",
+    description:
+      "Triase prioritas, target SLA, verifikasi work order, & unggah bukti penanganan.",
     email: "petugas@civiccare.id",
-    badgeText: "PETUGAS",
-    badgeVariant: "petugas",
-    accentBorder:
-      "hover:border-amber-400 hover:bg-amber-50/40 focus-visible:ring-amber-600",
     icon: HardHat,
   },
   {
     role: "ADMIN",
-    title: "Demo Admin (Command Center)",
-    instantLabel: "Login instan: Admin",
-    subtitle: "Pantau analitik KPI, peta spasial & audit log",
+    title: "Demo Admin (Pusat Pantauan)",
+    description:
+      "Pantau analitik KPI lintas domain, kelola buletin resmi, & periksa audit log.",
     email: "admin@civiccare.id",
-    badgeText: "ADMIN",
-    badgeVariant: "admin",
-    accentBorder:
-      "hover:border-indigo-400 hover:bg-indigo-50/40 focus-visible:ring-indigo-600",
-    icon: ShieldAlert,
+    icon: ShieldCheck,
   },
 ];
 
@@ -108,13 +91,17 @@ export function LoginForm() {
     },
   });
 
-  const isAnySubmitting = isCredentialsPending || activeDemoRole !== null;
+  const isAnyPending = isCredentialsPending || activeDemoRole !== null;
 
   const onSubmitCredentials = (values: LoginInput) => {
     setServerError(null);
     startCredentialsTransition(async () => {
       const result = await loginWithCredentials(values);
-      if (result && !result.success && result.error) {
+      if (result.success && result.redirectTo) {
+        window.location.assign(result.redirectTo);
+        return;
+      }
+      if (!result.success && result.error) {
         setServerError(result.error);
       }
     });
@@ -125,108 +112,56 @@ export function LoginForm() {
     setActiveDemoRole(role);
     try {
       const result = await loginWithDemoRole(role);
-      if (result && !result.success && result.error) {
+      if (result.success && result.redirectTo) {
+        window.location.assign(result.redirectTo);
+        return;
+      }
+      if (!result.success && result.error) {
         setServerError(result.error);
         setActiveDemoRole(null);
       }
     } catch {
+      setServerError(
+        "Gagal memproses sesi login. Pastikan server aktif dan muat ulang halaman."
+      );
       setActiveDemoRole(null);
     }
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Portfolio Highlight: 1-Click Instant Recruiter Demo Access */}
-      <Card className="border-2 border-blue-600/20 bg-white shadow-md">
-        <CardHeader className="space-y-2 border-b border-slate-100 bg-slate-50/70 pb-4">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      {/* Left / Top Column: CivicCare Wordmark & Credentials Form */}
+      <Card className="lg:col-span-6">
+        <CardHeader className="space-y-3 border-b border-zinc-200/80 pb-5">
           <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
-              <Sparkles className="h-3.5 w-3.5" />
-              EVALUASI PORTOFOLIO • 1-CLICK DEMO LOGIN
-            </div>
-            <span className="font-mono text-[11px] font-medium text-slate-500">
-              Zero-Friction RBAC Switcher
-            </span>
+            <Link
+              href="/"
+              className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6E5E]"
+            >
+              <CivicCareLogo size="md" />
+            </Link>
+
+            <Link
+              href="/"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-4 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 sm:text-sm"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Beranda</span>
+            </Link>
           </div>
-          <CardTitle className="text-base font-bold text-slate-900">
-            Akses Instan Perekrut &amp; Penguji Sistem
-          </CardTitle>
-          <CardDescription className="text-xs text-slate-600">
-            Klik salah satu peran di bawah ini untuk langsung masuk menggunakan
-            akun demo ter-seed tanpa perlu mengetik email atau kata sandi.
-          </CardDescription>
+
+          <div className="space-y-1.5 pt-2">
+            <CardTitle className="font-display text-xl font-bold text-zinc-950 sm:text-2xl">
+              Masuk ke Portal CivicCare
+            </CardTitle>
+            <CardDescription className="text-sm leading-relaxed text-zinc-600 sm:text-base">
+              Platform Pengaduan Layanan Publik &amp; Surveilans Kesehatan —
+              Kabupaten Cirebon.
+            </CardDescription>
+          </div>
         </CardHeader>
 
-        <CardContent className="grid gap-3 pt-4">
-          {DEMO_ROLE_OPTIONS.map((option) => {
-            const Icon = option.icon;
-            const isThisLoading = activeDemoRole === option.role;
-
-            return (
-              <button
-                key={option.role}
-                type="button"
-                disabled={isAnySubmitting}
-                onClick={() => handleDemoLogin(option.role)}
-                className={`group flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 text-left shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${option.accentBorder}`}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-900 text-white transition-transform group-hover:scale-105">
-                    {isThisLoading ? (
-                      <Loader2 className="h-5 w-5 animate-spin text-blue-400" />
-                    ) : (
-                      <Icon className="h-5 w-5 text-blue-400" />
-                    )}
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900">
-                        {option.title}
-                      </span>
-                      <Badge variant={option.badgeVariant} className="text-[10px]">
-                        {option.badgeText}
-                      </Badge>
-                      <span className="sr-only">{option.instantLabel}</span>
-                    </div>
-                    <p className="text-xs text-slate-600">{option.subtitle}</p>
-                    <p className="font-mono text-[11px] text-slate-400">
-                      {option.email} • {option.instantLabel}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-blue-600">
-                  <span className="hidden sm:inline">
-                    {isThisLoading ? "Memproses..." : "Masuk Instan"}
-                  </span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </div>
-              </button>
-            );
-          })}
-        </CardContent>
-      </Card>
-
-      <div className="relative flex items-center justify-center">
-        <Separator className="w-full" />
-        <span className="bg-slate-50 px-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          ATAU LOGIN KREDENSIAL MANUAL
-        </span>
-      </div>
-
-      {/* Standard Credentials Login Card */}
-      <Card className="border-slate-200 shadow-sm">
-        <CardHeader className="pb-4">
-          <CardTitle className="text-lg font-bold text-slate-900">
-            Masuk dengan Akun Terdaftar
-          </CardTitle>
-          <CardDescription className="text-xs text-slate-500">
-            Masukkan alamat email dan password untuk mengakses portal sesuai
-            otorisasi RBAC Anda.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
+        <CardContent className="pt-5">
           {serverError && (
             <Alert variant="destructive" className="mb-4">
               <AlertCircle className="h-4 w-4" />
@@ -241,16 +176,21 @@ export function LoginForm() {
             noValidate
           >
             <div className="space-y-1.5">
-              <Label htmlFor="email">Alamat Email</Label>
+              <Label
+                htmlFor="email"
+                className="text-sm font-semibold text-zinc-800"
+              >
+                Alamat Email
+              </Label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-zinc-400" />
                 <Input
                   id="email"
                   type="email"
                   placeholder="warga@civiccare.id"
                   autoComplete="email"
-                  disabled={isAnySubmitting}
-                  className="pl-9"
+                  disabled={isAnyPending}
+                  className="h-11 pl-10"
                   {...register("email")}
                 />
               </div>
@@ -262,16 +202,21 @@ export function LoginForm() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
+              <Label
+                htmlFor="password"
+                className="text-sm font-semibold text-zinc-800"
+              >
+                Kata Sandi
+              </Label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <Lock className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-zinc-400" />
                 <Input
                   id="password"
                   type="password"
                   placeholder="••••••••"
                   autoComplete="current-password"
-                  disabled={isAnySubmitting}
-                  className="pl-9"
+                  disabled={isAnyPending}
+                  className="h-11 pl-10"
                   {...register("password")}
                 />
               </div>
@@ -284,8 +229,9 @@ export function LoginForm() {
 
             <Button
               type="submit"
-              variant="default"
-              disabled={isAnySubmitting}
+              variant="primary"
+              size="lg"
+              disabled={isAnyPending}
               className="w-full"
             >
               {isCredentialsPending ? (
@@ -294,10 +240,87 @@ export function LoginForm() {
                   <span>Memverifikasi Sesi...</span>
                 </>
               ) : (
-                <span>Masuk ke Sistem CivicCare</span>
+                <span>Masuk ke Portal</span>
               )}
             </Button>
           </form>
+
+          <p className="mt-5 border-t border-zinc-200/80 pt-4 text-xs text-zinc-500">
+            Sesi dilindungi enkripsi JWT HttpOnly dan pembatasan akses RBAC
+            berlapis (Middleware &amp; Server Guards).
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Right / Bottom Column: 1-Click Instant Demo Evaluator Card */}
+      <Card className="overflow-hidden border-emerald-900/20 lg:col-span-6">
+        <CardHeader className="space-y-2 border-b border-emerald-800/70 bg-[#072620] pb-5 text-white">
+          <div className="flex items-center justify-between gap-2">
+            <Badge className="border-transparent bg-[#D9F99D] font-mono text-xs font-bold text-[#072620] hover:bg-[#D9F99D]">
+              EVALUASI CEPAT 1-CLICK
+            </Badge>
+            <span className="font-mono text-xs text-emerald-200">
+              3 Peran RBAC
+            </span>
+          </div>
+          <CardTitle className="font-display text-lg font-bold text-white sm:text-xl">
+            Akses Demo Instan (Tanpa Ketik Password)
+          </CardTitle>
+          <CardDescription className="text-sm leading-relaxed text-emerald-100/85">
+            Klik salah satu kartu peran di bawah untuk langsung masuk menggunakan
+            akun demo resmi Kabupaten Cirebon.
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent className="space-y-3.5 pt-5">
+          {DEMO_ROLES.map((item) => {
+            const Icon = item.icon;
+            const isThisLoading = activeDemoRole === item.role;
+            const roleBadge = ROLE_BADGE_CONFIG[item.role];
+
+            return (
+              <button
+                key={item.role}
+                type="button"
+                disabled={isAnyPending}
+                onClick={() => handleDemoLogin(item.role)}
+                className="group flex min-h-[88px] w-full items-center justify-between gap-3 rounded-2xl border border-zinc-200/90 bg-white p-4 text-left transition-colors hover:border-[#0D6E5E] hover:bg-emerald-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6E5E] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <div className="flex items-start gap-3.5">
+                  <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-[#F4F6F3] text-[#072620] transition-colors group-hover:border-[#0D6E5E] group-hover:bg-[#072620] group-hover:text-[#D9F99D]">
+                    {isThisLoading ? (
+                      <Loader2 className="h-5 w-5 animate-spin text-[#0D6E5E] group-hover:text-[#D9F99D]" />
+                    ) : (
+                      <Icon className="h-5 w-5" />
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-display text-base font-bold text-zinc-950">
+                        {item.title}
+                      </span>
+                      <span
+                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${roleBadge.badgeClass}`}
+                      >
+                        {item.role}
+                      </span>
+                    </div>
+                    <p className="text-sm leading-relaxed text-zinc-600">
+                      {item.description}
+                    </p>
+                    <p className="font-mono text-xs text-zinc-500">
+                      {item.email}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1 rounded-full bg-zinc-100 px-3.5 py-1.5 text-xs font-bold text-[#0D6E5E] transition-colors group-hover:bg-[#0D6E5E] group-hover:text-white">
+                  <span>{isThisLoading ? "Masuk..." : "Masuk"}</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </div>
+              </button>
+            );
+          })}
         </CardContent>
       </Card>
     </div>

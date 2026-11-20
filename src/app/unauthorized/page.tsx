@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ShieldOff, ArrowLeft, Home } from "lucide-react";
 import { auth } from "@/auth";
 import { getRoleHomeDashboard } from "@/auth.config";
-import { Navbar } from "@/components/layout/navbar";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 
 export default async function UnauthorizedPage() {
   const session = await auth();
@@ -29,54 +27,49 @@ export default async function UnauthorizedPage() {
     : "/login";
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar user={user} />
+    <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 px-4 py-16 sm:px-6">
+      <Card className="w-full max-w-md border-zinc-200 bg-white">
+        <CardHeader className="items-center text-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-md border border-rose-200 bg-rose-50 text-rose-600">
+            <ShieldOff className="h-6 w-6" />
+          </div>
+          <span className="mb-2 inline-flex rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-rose-700">
+            HTTP 403 • AKSES DITOLAK
+          </span>
+          <CardTitle className="text-xl font-semibold text-zinc-950">
+            Anda Tidak Memiliki Izin Akses
+          </CardTitle>
+          <CardDescription className="text-sm leading-relaxed text-zinc-600">
+            Peran akun Anda saat ini{" "}
+            {user ? (
+              <span className="font-mono font-semibold text-zinc-900">
+                ({user.role})
+              </span>
+            ) : null}{" "}
+            tidak diizinkan membuka halaman atau menjalankan tindakan tersebut.
+          </CardDescription>
+        </CardHeader>
 
-      <main className="mx-auto flex max-w-xl flex-col justify-center px-4 py-20 sm:px-6">
-        <Card className="border-rose-200 shadow-md">
-          <CardHeader className="items-center text-center">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
-              <ShieldOff className="h-7 w-7" />
-            </div>
-            <Badge variant="destructive" className="mb-2 font-mono">
-              HTTP 403 • FORBIDDEN ACCESS
-            </Badge>
-            <CardTitle className="text-2xl font-bold text-slate-900">
-              Akses Ditolak (RBAC Policy)
-            </CardTitle>
-            <CardDescription className="text-sm text-slate-600">
-              Peran akun Anda saat ini{" "}
-              {user ? (
-                <span className="font-mono font-semibold text-slate-900">
-                  ({user.role})
-                </span>
-              ) : null}{" "}
-              tidak memiliki izin otorisasi untuk mengakses halaman atau modul
-              tersebut.
-            </CardDescription>
-          </CardHeader>
+        <CardContent className="flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+          <Link href={validDashboardHref} className="w-full sm:w-auto">
+            <Button variant="primary" className="min-h-11 w-full">
+              <ArrowLeft className="h-4 w-4" />
+              <span>
+                {user
+                  ? `Kembali ke Dashboard ${user.role}`
+                  : "Masuk ke Akun"}
+              </span>
+            </Button>
+          </Link>
 
-          <CardContent className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link href={validDashboardHref}>
-              <Button variant="primary" className="w-full sm:w-auto">
-                <ArrowLeft className="h-4 w-4" />
-                <span>
-                  {user
-                    ? `Kembali ke Dashboard ${user.role}`
-                    : "Kembali ke Halaman Login"}
-                </span>
-              </Button>
-            </Link>
-
-            <Link href="/">
-              <Button variant="outline" className="w-full sm:w-auto">
-                <Home className="h-4 w-4" />
-                <span>Peta Publik</span>
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </main>
+          <Link href="/" className="w-full sm:w-auto">
+            <Button variant="outline" className="min-h-11 w-full">
+              <Home className="h-4 w-4" />
+              <span>Beranda</span>
+            </Button>
+          </Link>
+        </CardContent>
+      </Card>
     </div>
   );
 }

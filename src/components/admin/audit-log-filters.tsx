@@ -2,31 +2,31 @@
 
 import * as React from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import type { ReportStatus, Role } from "@prisma/client";
+import type { AuditEntityType, Role } from "@prisma/client";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { REPORT_STATUS_CONFIG, ROLE_BADGE_CONFIG } from "@/lib/status-config";
+import { AUDIT_ENTITY_CONFIG, ROLE_BADGE_CONFIG } from "@/lib/status-meta";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export interface AuditLogFiltersProps {
   activeSearch: string;
-  activeStatus: string;
+  activeEntityType: string;
   activeRole: string;
 }
 
-const STATUSES: ReportStatus[] = [
-  "SUBMITTED",
-  "VERIFIED",
-  "IN_PROGRESS",
-  "RESOLVED",
-  "REJECTED",
-];
-
+const ENTITY_TYPES: AuditEntityType[] = ["REPORT", "BLOG_POST", "MASTER_DATA"];
 const ROLES: Role[] = ["WARGA", "PETUGAS", "ADMIN"];
 
 export function AuditLogFilters({
   activeSearch,
-  activeStatus,
+  activeEntityType,
   activeRole,
 }: AuditLogFiltersProps) {
   const router = useRouter();
@@ -41,7 +41,6 @@ export function AuditLogFilters({
   const updateParams = React.useCallback(
     (updates: Record<string, string | null>) => {
       const params = new URLSearchParams(searchParams.toString());
-      // Reset pagination to page 1 when filters change
       params.delete("page");
       Object.entries(updates).forEach(([key, value]) => {
         if (!value || value === "ALL") {
@@ -62,71 +61,80 @@ export function AuditLogFilters({
   };
 
   const hasFilters =
-    Boolean(activeSearch) || Boolean(activeStatus) || Boolean(activeRole);
+    Boolean(activeSearch) || Boolean(activeEntityType) || Boolean(activeRole);
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-zinc-200/80 bg-zinc-50/80 p-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200/80 bg-[#F4F6F3] p-3.5 lg:flex-row lg:items-center lg:justify-between">
       <form onSubmit={handleSubmit} className="flex flex-1 items-center gap-2">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+          <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-zinc-400" />
           <Input
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
-            placeholder="Cari nomor tiket (CC-...) atau kata kunci catatan audit..."
-            className="h-9 rounded-md border-zinc-200 bg-white pl-9 text-xs shadow-none"
+            placeholder="Cari nomor tiket (CC-...), slug buletin, atau catatan audit..."
+            className="pl-10"
           />
         </div>
-        <Button type="submit" variant="outline" size="sm" className="h-9">
+        <Button type="submit" variant="primary" size="default">
           Cari
         </Button>
       </form>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1.5 text-xs text-zinc-500">
-          <SlidersHorizontal className="h-3.5 w-3.5 text-zinc-400" />
-          <span className="hidden sm:inline">Filter:</span>
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+        <div className="hidden items-center gap-1.5 text-xs font-semibold text-zinc-600 lg:flex">
+          <SlidersHorizontal className="h-3.5 w-3.5 text-[#0D6E5E]" />
+          <span>Filter:</span>
         </div>
 
-        <select
-          aria-label="Filter Status Tujuan"
-          value={activeStatus}
-          onChange={(e) => updateParams({ status: e.target.value || null })}
-          className="h-9 rounded-md border border-zinc-200 bg-white px-2.5 text-xs text-zinc-800 focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
+        <Select
+          value={activeEntityType || "ALL"}
+          onValueChange={(val) =>
+            updateParams({ entityType: val === "ALL" ? null : val })
+          }
         >
-          <option value="">Semua Status Baru</option>
-          {STATUSES.map((st) => (
-            <option key={st} value={st}>
-              {REPORT_STATUS_CONFIG[st].label}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger className="w-full lg:w-[210px]">
+            <SelectValue placeholder="Semua Entitas" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">Semua Entitas</SelectItem>
+            {ENTITY_TYPES.map((et) => (
+              <SelectItem key={et} value={et}>
+                {AUDIT_ENTITY_CONFIG[et].label} ({et})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-        <select
-          aria-label="Filter Peran Aktor"
-          value={activeRole}
-          onChange={(e) => updateParams({ role: e.target.value || null })}
-          className="h-9 rounded-md border border-zinc-200 bg-white px-2.5 text-xs text-zinc-800 focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
+        <Select
+          value={activeRole || "ALL"}
+          onValueChange={(val) =>
+            updateParams({ role: val === "ALL" ? null : val })
+          }
         >
-          <option value="">Semua Peran Aktor</option>
-          {ROLES.map((role) => (
-            <option key={role} value={role}>
-              {ROLE_BADGE_CONFIG[role].label} ({role})
-            </option>
-          ))}
-        </select>
+          <SelectTrigger className="w-full lg:w-[195px]">
+            <SelectValue placeholder="Semua Peran Aktor" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">Semua Peran Aktor</SelectItem>
+            {ROLES.map((role) => (
+              <SelectItem key={role} value={role}>
+                {ROLE_BADGE_CONFIG[role].label} ({role})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
         {hasFilters && (
           <Button
             type="button"
-            variant="ghost"
-            size="sm"
+            variant="outline"
+            size="default"
             onClick={() => {
               setSearchValue("");
               router.push(pathname);
             }}
-            className="h-9 text-xs text-zinc-600"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-4 w-4" />
             <span>Reset</span>
           </Button>
         )}
