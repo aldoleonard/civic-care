@@ -4,11 +4,11 @@ export const CURATED_CIVIC_ICONS = [
   "Construction",
   "Lightbulb",
   "CloudRain",
-  "Trash2",
-  "Trees",
-  "ShieldAlert",
+  "Bug",
+  "Wind",
   "Droplets",
-  "Wrench",
+  "ShieldAlert",
+  "Trash2",
 ] as const;
 
 export type CuratedCivicIcon = (typeof CURATED_CIVIC_ICONS)[number];
@@ -26,9 +26,12 @@ export const categorySchema = z.object({
     .min(3, "Slug minimal 3 karakter")
     .max(80, "Slug maksimal 80 karakter")
     .regex(
-      /^[a-z0-9-]+$/,
-      "Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung (-)"
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      "Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung tunggal (-)"
     ),
+  domain: z.enum(["INFRASTRUCTURE", "HEALTH_SANITATION"], {
+    errorMap: () => ({ message: "Pilih domain layanan yang valid" }),
+  }),
   description: z
     .string()
     .trim()
@@ -36,7 +39,9 @@ export const categorySchema = z.object({
     .optional()
     .transform((val) => (val && val.length > 0 ? val : undefined)),
   icon: z.enum(CURATED_CIVIC_ICONS, {
-    errorMap: () => ({ message: "Pilih salah satu ikon infrastruktur yang tersedia" }),
+    errorMap: () => ({
+      message: "Pilih salah satu ikon layanan yang tersedia",
+    }),
   }),
   isActive: z.boolean().default(true),
 });
@@ -45,17 +50,17 @@ export const districtSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(3, "Nama wilayah minimal 3 karakter")
-    .max(80, "Nama wilayah maksimal 80 karakter"),
+    .min(3, "Nama kecamatan minimal 3 karakter")
+    .max(80, "Nama kecamatan maksimal 80 karakter"),
   code: z
     .string()
     .trim()
     .toUpperCase()
-    .min(3, "Kode wilayah minimal 3 karakter")
-    .max(20, "Kode wilayah maksimal 20 karakter")
+    .min(3, "Kode kecamatan minimal 3 karakter")
+    .max(20, "Kode kecamatan maksimal 20 karakter")
     .regex(
       /^[A-Z0-9-]+$/,
-      "Kode wilayah hanya boleh berisi huruf kapital, angka, dan tanda hubung (-)"
+      "Kode kecamatan hanya boleh berisi huruf kapital, angka, dan tanda hubung (-)"
     ),
   centerLat: z.coerce
     .number({ invalid_type_error: "Latitude harus berupa angka valid" })

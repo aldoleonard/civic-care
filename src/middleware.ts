@@ -11,21 +11,29 @@ export default auth((req) => {
   const isLoggedIn = Boolean(session?.user);
   const userRole = session?.user?.role;
 
-  // 1. Public API & Auth endpoints
-  if (pathname.startsWith("/api/auth")) {
+  // 1. Explicitly Public Routes: "/", "/blog", "/blog/*", "/api/auth/*"
+  if (
+    pathname === "/" ||
+    pathname === "/blog" ||
+    pathname.startsWith("/blog/") ||
+    pathname.startsWith("/api/auth")
+  ) {
     return NextResponse.next();
   }
 
-  // 2. Auth Route (/login)
+  // 2. Auth Route ("/login"): redirect authenticated users to their role dashboard
   if (pathname === "/login") {
     if (isLoggedIn && userRole) {
-      const targetUrl = new URL(getRoleHomeDashboard(userRole), nextUrl.origin);
+      const targetUrl = new URL(
+        getRoleHomeDashboard(userRole),
+        nextUrl.origin
+      );
       return NextResponse.redirect(targetUrl);
     }
     return NextResponse.next();
   }
 
-  // 3. Citizen Portal (/warga/*)
+  // 3. Citizen Portal ("/warga/*"): WARGA or ADMIN only
   if (pathname.startsWith("/warga")) {
     if (!isLoggedIn) {
       const loginUrl = new URL("/login", nextUrl.origin);
@@ -38,7 +46,7 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
-  // 4. Officer Workspace (/petugas/*)
+  // 4. Officer Workspace ("/petugas/*"): PETUGAS or ADMIN only
   if (pathname.startsWith("/petugas")) {
     if (!isLoggedIn) {
       const loginUrl = new URL("/login", nextUrl.origin);
@@ -51,7 +59,7 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
-  // 5. Admin Command Center (/admin/*)
+  // 5. Admin Command Center ("/admin/*"): ADMIN only
   if (pathname.startsWith("/admin")) {
     if (!isLoggedIn) {
       const loginUrl = new URL("/login", nextUrl.origin);
@@ -68,7 +76,5 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|uploads/).*)",
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|uploads/).*)"],
 };

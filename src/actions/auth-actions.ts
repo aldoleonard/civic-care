@@ -9,6 +9,7 @@ import { loginSchema, type LoginInput } from "@/lib/validations/auth";
 
 export interface AuthActionResult {
   success: boolean;
+  redirectTo?: string;
   error?: string;
 }
 
@@ -46,6 +47,7 @@ export async function loginWithCredentials(
   }
 
   const { email, password } = parsed.data;
+  let targetRedirect = "/warga/dashboard";
 
   try {
     const existingUser = await prisma.user.findUnique({
@@ -53,18 +55,24 @@ export async function loginWithCredentials(
       select: { role: true },
     });
 
-    const targetRedirect = getRoleHomeDashboard(existingUser?.role);
+    targetRedirect = getRoleHomeDashboard(existingUser?.role);
 
     await signIn("credentials", {
       email,
       password,
-      redirectTo: targetRedirect,
+      redirect: false,
     });
 
-    return { success: true };
+    return {
+      success: true,
+      redirectTo: targetRedirect,
+    };
   } catch (error) {
     if (isRedirectError(error)) {
-      throw error;
+      return {
+        success: true,
+        redirectTo: targetRedirect,
+      };
     }
 
     if (error instanceof AuthError) {
@@ -104,13 +112,19 @@ export async function loginWithDemoRole(
     await signIn("credentials", {
       email: demoAccount.email,
       password: demoAccount.password,
-      redirectTo: demoAccount.redirectTo,
+      redirect: false,
     });
 
-    return { success: true };
+    return {
+      success: true,
+      redirectTo: demoAccount.redirectTo,
+    };
   } catch (error) {
     if (isRedirectError(error)) {
-      throw error;
+      return {
+        success: true,
+        redirectTo: demoAccount.redirectTo,
+      };
     }
 
     if (error instanceof AuthError) {

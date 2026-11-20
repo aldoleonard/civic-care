@@ -110,11 +110,12 @@ export async function createReportAction(
 
       await tx.auditLog.create({
         data: {
+          entityType: "REPORT",
           reportId: report.id,
           actorId: user.id,
           action: "TICKET_CREATED",
-          previousStatus: null,
-          newStatus: ReportStatus.SUBMITTED,
+          previousState: null,
+          newState: ReportStatus.SUBMITTED,
           note: `Laporan baru dibuat oleh warga pada wilayah ${district.name} (${category.name}).`,
         },
       });

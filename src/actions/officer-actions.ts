@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { ReportStatus } from "@prisma/client";
+import { AuditEntityType, ReportStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
 import {
@@ -9,6 +9,7 @@ import {
   canTransition,
   InvalidStateTransitionError,
 } from "@/lib/ticket-fsm";
+import { PRIORITY_LEVEL_CONFIG } from "@/lib/status-meta";
 import {
   verifyReportSchema,
   rejectReportSchema,
@@ -18,7 +19,10 @@ import {
   type RejectReportInput,
   type StartProgressInput,
 } from "@/lib/validations/officer";
-import { saveUploadedFile, removeUploadedFileSafe } from "@/lib/upload";
+import {
+  saveUploadedFile,
+  removeUploadedFileSafe,
+} from "@/lib/upload-service";
 
 export interface OfficerActionResult {
   success: boolean;
@@ -32,10 +36,18 @@ function revalidateTicketPaths(reportId: string): void {
   revalidatePath(`/petugas/laporan/${reportId}`);
   revalidatePath("/warga/dashboard");
   revalidatePath(`/warga/laporan/${reportId}`);
-  revalidatePath(`/reports/${reportId}`);
   revalidatePath("/admin/dashboard");
   revalidatePath("/admin/audit-logs");
   revalidatePath("/");
+}
+
+function formatDateLabelID(date: Date): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  }).format(date);
 }
 
 export async function verifyReportAction(
@@ -48,13 +60,23 @@ export async function verifyReportAction(
     return {
       success: false,
       code: "VALIDATION_ERROR",
-      error: parsed.error.issues[0]?.message ?? "Data verifikasi tidak valid.",
+      error: parsed.error.issues[0]?.message ?? "Data triase verifikasi tidak valid.",
     };
   }
 
-  const { reportId, note } = parsed.data;
-  const auditNote =
-    note ?? "Laporan diverifikasi valid oleh petugas lapangan.";
+  const { reportId, priority, targetDate, note } = parsed.data;
+  const targetDateObj = new Date(targetDate);
+  // Normalize date-only input to end of day WIB (23:59) so SLA checks are fair
+  if (/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) {
+    targetDateObj.setHours(23, 59, 0, 0);
+  }
+
+  const priorityLabel = PRIORITY_LEVEL_CONFIG[priority].label;
+  const slaLabel = formatDateLabelID(targetDateObj);
+  const triagePrefix = `[Prioritas: ${priorityLabel} (${priority}) | Target SLA: ${slaLabel}]`;
+  const auditNote = note
+    ? `${triagePrefix} ${note}`
+    : `${triagePrefix} Laporan diverifikasi valid dan dijadwalkan untuk penanganan lapangan.`;
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -73,6 +95,8 @@ export async function verifyReportAction(
         where: { id: report.id },
         data: {
           status: ReportStatus.VERIFIED,
+          priority,
+          targetDate: targetDateObj,
           verifiedAt: new Date(),
           assignedOfficerId: actor.id,
         },
@@ -80,11 +104,12 @@ export async function verifyReportAction(
 
       await tx.auditLog.create({
         data: {
+          entityType: AuditEntityType.REPORT,
           reportId: report.id,
           actorId: actor.id,
           action: "STATUS_TRANSITION",
-          previousStatus: report.status,
-          newStatus: ReportStatus.VERIFIED,
+          previousState: report.status,
+          newState: ReportStatus.VERIFIED,
           note: auditNote,
         },
       });
@@ -93,7 +118,7 @@ export async function verifyReportAction(
     revalidateTicketPaths(reportId);
     return {
       success: true,
-      message: "Laporan berhasil diverifikasi dan siap ditangani.",
+      message: `Proyek diverifikasi dengan prioritas ${priorityLabel} dan target SLA ${slaLabel}.`,
     };
   } catch (error) {
     if (error instanceof InvalidStateTransitionError) {
@@ -159,11 +184,12 @@ export async function rejectReportAction(
 
       await tx.auditLog.create({
         data: {
+          entityType: AuditEntityType.REPORT,
           reportId: report.id,
           actorId: actor.id,
           action: "STATUS_TRANSITION",
-          previousStatus: report.status,
-          newStatus: ReportStatus.REJECTED,
+          previousState: report.status,
+          newState: ReportStatus.REJECTED,
           note: rejectionReason,
         },
       });
@@ -214,7 +240,7 @@ export async function startProgressReportAction(
 
   const { reportId, note } = parsed.data;
   const auditNote =
-    note ?? "Petugas sedang menuju lokasi dan melakukan penanganan.";
+    note ?? "Tim petugas surveilans sedang menuju lokasi dan melakukan penanganan.";
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -240,11 +266,12 @@ export async function startProgressReportAction(
 
       await tx.auditLog.create({
         data: {
+          entityType: AuditEntityType.REPORT,
           reportId: report.id,
           actorId: actor.id,
           action: "STATUS_TRANSITION",
-          previousStatus: report.status,
-          newStatus: ReportStatus.IN_PROGRESS,
+          previousState: report.status,
+          newState: ReportStatus.IN_PROGRESS,
           note: auditNote,
         },
       });
@@ -253,7 +280,7 @@ export async function startProgressReportAction(
     revalidateTicketPaths(reportId);
     return {
       success: true,
-      message: "Status laporan diperbarui menjadi Sedang Ditangani.",
+      message: "Status proyek diperbarui menjadi Sedang Ditangani.",
     };
   } catch (error) {
     if (error instanceof InvalidStateTransitionError) {
@@ -298,7 +325,8 @@ export async function resolveReportAction(
       success: false,
       code: "VALIDATION_ERROR",
       error:
-        parsed.error.issues[0]?.message ?? "Catatan penyelesaian tidak valid.",
+        parsed.error.issues[0]?.message ??
+        "Catatan penanganan wajib diisi minimal 15 karakter",
     };
   }
 
@@ -308,7 +336,7 @@ export async function resolveReportAction(
     return {
       success: false,
       code: "VALIDATION_ERROR",
-      error: "Foto bukti penyelesaian wajib diunggah.",
+      error: "Foto bukti penanganan wajib diunggah.",
     };
   }
 
@@ -340,7 +368,7 @@ export async function resolveReportAction(
     }
   }
 
-  // Upload & strictly validate resolution image before touching DB
+  // Upload & validate proof photo before DB transaction
   const uploadResult = await saveUploadedFile(rawFile, "resolutions");
   if (!uploadResult.success) {
     return {
@@ -376,11 +404,12 @@ export async function resolveReportAction(
 
       await tx.auditLog.create({
         data: {
+          entityType: AuditEntityType.REPORT,
           reportId: report.id,
           actorId: actor.id,
           action: "STATUS_TRANSITION",
-          previousStatus: report.status,
-          newStatus: ReportStatus.RESOLVED,
+          previousState: report.status,
+          newState: ReportStatus.RESOLVED,
           note: resolutionNote,
         },
       });
@@ -389,7 +418,7 @@ export async function resolveReportAction(
     revalidateTicketPaths(reportId);
     return {
       success: true,
-      message: "Laporan berhasil diselesaikan dengan bukti dokumentasi.",
+      message: "Proyek berhasil diselesaikan beserta bukti dokumentasi lapangan.",
     };
   } catch (error) {
     await removeUploadedFileSafe(uploadResult.filePath);
