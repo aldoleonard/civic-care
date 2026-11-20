@@ -1,0 +1,143 @@
+# SECURITY.md — CivicCare Application Security Architecture & Verification Blueprint
+
+| Document Attribute | Specification |
+| :--- | :--- |
+| **Product** | **CivicCare** — Hybrid CivicTech Platform: Public Infrastructure Work Orders, Disease & Environmental Sanitation Surveillance & Official Bulletin Blog (Kabupaten Cirebon) |
+| **Document Version** | `1.1.0` (OWASP Top 10-Aligned AppSec Blueprint) |
+| **Author** | Principal Application Security Engineer (AppSec) |
+| **Dual Purpose** | (1) Concrete security implementation standard for Phases 1–5; (2) Verifiable Web Application Security evidence for academic grading and portfolio security review |
+| **Reference Standards** | OWASP Top 10:2021 (`A01`, `A02`, `A03`, `A04`, `A05`, `A07`, `A09`), Principle of Least Privilege, Defense-in-Depth, Privacy by Design |
+
+---
+
+## 1. Security Architecture & Trust Boundaries
+
+CivicCare treats **all client-side data—including browser forms, URL parameters, file uploads, cookies, and serialized Server Action arguments—as untrusted**. Security enforcement is distributed across five explicit trust boundaries so that compromising or bypassing a single outer layer never compromises application integrity or data confidentiality.
+
+### 1.1 Request Lifecycle & Trust Boundary Diagram
+
+```
+[ TRUST BOUNDARY 0: UNTRUSTED CLIENT ]
+  Browser (Citizen / Field Officer / Admin / Public Visitor)
+   - React Hook Form + Zod (UX convenience ONLY — never trusted as a security gate)
+   - Raw HTTP requests, Multipart FormData uploads, URL params, Cookies
+                              |
+                              | HTTPS / HTTP Request
+                              v
+[ TRUST BOUNDARY 1: EDGE AUTH & ROUTE RBAC GATE ]
+  Next.js Edge Middleware (src/middleware.ts + Edge-safe src/auth.config.ts)
+   - Cryptographically verifies Auth.js v5 JWT cookie signature (AUTH_SECRET)
+   - Enforces route prefix RBAC matrix (/warga/*, /petugas/*, /admin/*)
+   - Redirects unauthenticated users -> /login?callbackUrl=...
+   - Redirects unauthorized role crossings -> /unauthorized (HTTP 403 UI)
+                              |
+                              v
+[ TRUST BOUNDARY 2: SERVER APPLICATION EXECUTION LAYER ]
+  Next.js Server Components (RSC) & Server Actions (src/actions/*)
+   1. Defense-in-Depth Auth Guard: requireAuth() / requireRole([...]) re-verifies session
+   2. Ownership Guard (Anti-IDOR): Verifies report.reporterId === session.user.id for WARGA
+   3. Authoritative Schema Validation: Shared Zod safeParse() on all inputs
+   4. Domain Invariant Guard: Deterministic Ticket FSM (src/lib/ticket-fsm.ts)
+   5. Hardened Upload Sanitizer (src/lib/upload.ts): MIME + Magic Bytes + <= 2MB + UUID
+   6. Output Safety: XSS-safe AST Markdown rendering (NO dangerouslySetInnerHTML)
+                              |
+                              v
+[ TRUST BOUNDARY 3: DATA ACCESS & ATOMICITY LAYER ]
+  Prisma ORM Singleton (src/lib/prisma.ts)
+   - 100% parameterized SQL queries (zero raw string interpolation)
+   - Explicit select projections (excludes passwordHash & public-map reporter PII)
+   - Atomic prisma.$transaction() binding every mutation + immutable AuditLog insert
+                              |
+             +----------------+----------------+
+             v                                 v
+[ TRUST BOUNDARY 4A: DATABASE ]     [ TRUST BOUNDARY 4B: LOCAL MEDIA STORE ]
+  PostgreSQL 16 (Docker Container)    public/uploads/{reports,resolutions,blog}/
+   - Strict FK & unique constraints    - UUID filenames only, resolved-path jailed
+   - Append-only AuditLog ledger       - Static image assets only (JPG/PNG/WEBP)
+```
+
+### 1.2 Key Trust Boundary Principles
+- **Never Trust Client Identity Claims:** `reporterId`, `assignedOfficerId`, `authorId`, and `actorId` are ALWAYS read from the server-verified `session.user.id` returned by `auth()` / `requireRole()`—never accepted from request bodies or hidden form inputs.
+- **Fail-Closed Defaults:** If a session is missing, expired, malformed, or lacks an explicitly whitelisted `Role`, access is denied before any database query or filesystem write executes.
+- **No Orphan Artifacts:** When a Server Action uploads an image (`reports/`, `resolutions/`, or `blog/`) and the subsequent `prisma.$transaction()` fails, `removeUploadedFileSafe()` immediately deletes the orphaned file from disk.
+
+---
+
+## 2. OWASP Top 10 Threat Model & Concrete CivicCare Mitigations
+
+| OWASP Category | Concrete Threat Vector in CivicCare | Targeted Modules | Concrete Mitigation & Implementation Anchor |
+| :--- | :--- | :--- | :--- |
+| **A01: Broken Access Control & IDOR** | • `WARGA` directly navigating to `/admin/dashboard`, `/admin/blog`, or `/petugas/queue`.<br>• Direct invocation of Officer/Admin Server Actions by a forged client request.<br>• Horizontal IDOR: `WARGA` A changing `[id]` in `/warga/laporan/[id]` to inspect `WARGA` B's private ticket.<br>• Public guest accessing an unpublished `DRAFT` or `ARCHIVED` health bulletin via `/blog/[slug]`. | Auth/RBAC, Citizen Portal, Officer Queue, Admin CMS, Public Blog | • **Layer 1:** `src/middleware.ts` enforces strict prefix RBAC on `/warga/*`, `/petugas/*`, `/admin/*`.<br>• **Layer 2:** Every Server Component and Server Action begins with `await requireRole([...])` (`src/lib/auth-guard.ts`).<br>• **Anti-IDOR:** `/warga/laporan/[id]` enforces `if (user.role === "WARGA" && report.reporterId !== user.id) redirect("/unauthorized")`.<br>• **Blog Isolation:** Public `/blog` and `/blog/[slug]` queries hard-filter `where: { status: "PUBLISHED" }`, returning `notFound()` (HTTP 404) for `DRAFT`/`ARCHIVED` slugs. |
+| **A02: Cryptographic Failures** | • Plaintext password exposure or weak hashing.<br>• Session token tampering or JavaScript cookie theft.<br>• Database credentials or signing secret leaked to GitHub. | Authentication, Sessions, Repo Config | • Passwords hashed via `bcryptjs` (`saltRounds >= 10`) in `prisma/seed.ts` and registration; `passwordHash` is strictly omitted from all UI projections.<br>• Auth.js v5 issues signed JWT cookies (`AUTH_SECRET` from `.env`) with `HttpOnly`, `SameSite=Lax`, and bounded 24-hour `maxAge`.<br>• `.env` and `.env*.local` are strictly blocked in `.gitignore`; only placeholder `.env.example` is tracked. |
+| **A03: Injection (SQLi & XSS)** | • SQL Injection via search inputs (`?q=...`), filter parameters, or login email.<br>• Stored XSS via `<script>` tags, `<img onerror=...>`, or `[link](javascript:alert(1))` injected into Blog Markdown or Report descriptions. | Search Filters, Login, Disease Reports, Official Blog CMS & Reader | • **Anti-SQLi:** 100% Prisma ORM parameterized queries; zero `$queryRawUnsafe` or SQL string concatenation.<br>• **Dual Zod Validation:** Shared schemas in `src/lib/validations/*` enforce strict types, lengths, and regexes on both client and server.<br>• **Anti-XSS:** Absolute prohibition of `dangerouslySetInnerHTML`. Blog Markdown renders exclusively through a safe AST parser (`react-markdown` without `rehype-raw`) stripping raw HTML and blocking `javascript:` / `data:` URI schemes. |
+| **A04: Insecure Design (Workflow & FSM Bypass)** | • Skipping mandatory triage/verification by jumping directly `SUBMITTED -> RESOLVED`.<br>• Mutating or reopening immutable closed tickets (`RESOLVED` / `REJECTED`).<br>• Resolving a public infrastructure work order or disease/sanitation surveillance report without field proof photo or rejecting without an accountable reason. | Work-Order & Surveillance Project Management (`PETUGAS` / `ADMIN` Actions) | • Centralized Finite-State Machine (`src/lib/ticket-fsm.ts`) defines `ALLOWED_TRANSITIONS` and throws `InvalidStateTransitionError` on any invalid jump or terminal-state mutation.<br>• Server Actions re-fetch `report.status` **inside** `prisma.$transaction` before applying updates (preventing TOCTOU race conditions).<br>• Enforces mandatory `PriorityLevel` + SLA `targetDate` on `VERIFIED`, `rejectionReason >= 15` chars on `REJECTED`, and proof photo + `resolutionNote >= 15` chars on `RESOLVED`. |
+| **A05: Security Misconfiguration & Unrestricted File Upload** | • Uploading executable or active-content files (`.html`, `.svg`, `.js`, `.php`, `.exe`) disguised with a `.jpg` extension.<br>• Disk exhaustion DoS via multi-megabyte uploads.<br>• Path Traversal (`../../etc/passwd` or `../src/...`) via crafted `file.name`. | Citizen Evidence Upload, Officer Resolution Proof, Blog Cover Upload | • Centralized `saveUploadedFile(file, folder)` (`src/lib/upload.ts`) enforces:<br>  1. Strict MIME whitelist (`image/jpeg`, `image/png`, `image/webp` ONLY — `.svg`/`.html`/`.pdf` blocked).<br>  2. Binary **magic-bytes** inspection (`FF D8 FF`, `89 50 4E 47`, `RIFF....WEBP`) on server `Buffer`.<br>  3. Hard size cap of `2MB` (`2,097,152` bytes) verified on actual `Buffer.length`.<br>  4. Client filenames are discarded; files are saved as `crypto.randomUUID() + mappedExt` with `path.resolve()` prefix jail verification inside `public/uploads/{reports,resolutions,blog}/`. |
+| **A07: Identification & Authentication Failures** | • Account enumeration via differing error messages for unknown email vs. wrong password.<br>• Weak demo account handling or exposed plaintext passwords in client bundles. | `/login`, `src/auth.ts`, `src/actions/auth-actions.ts` | • Failed logins always return a single generic Indonesian message (`"Email atau password salah"`).<br>• 1-Click Demo Login executes exclusively inside a `"use server"` action (`loginWithDemoRole`), mapping role enums to pre-seeded credentials on the server without embedding password strings in client JavaScript bundles.<br>• Auth.js v5 built-in CSRF token protection secures sign-in and sign-out POST flows. |
+| **A09: Security Logging & Monitoring Failures (Non-Repudiation)** | • Silent tampering with disease project statuses, unauthorized Master Data changes, or unlogged blog publication/edits.<br>• Admin or officer deleting audit history to hide misconduct. | Disease Projects, Blog CMS, Master Data, Audit Ledger | • Every `Report` creation/transition, `BlogPost` create/update/publish/archive, and `MasterData` mutation runs inside `prisma.$transaction` atomically paired with `tx.auditLog.create(...)`.<br>• `AuditLog` records `entityType`, target ID, server-verified `actorId`, `action`, `previousState`, `newState`, `note`, and `createdAt`.<br>• Strictly append-only: `/admin/audit-logs` is read-only (`IMMUTABLE LEDGER • READ-ONLY`) and zero update/delete Server Actions exist for `AuditLog`. |
+
+---
+
+## 3. Privacy & Data Minimization Policy
+
+CivicCare applies **Privacy by Design** to balance public transparency across Kabupaten Cirebon with individual citizen data protection:
+
+1. **Public Surveillance Map Redaction (`/`):**
+   - Queries powering the public Kabupaten Cirebon surveillance map strictly filter `where: { status: { in: ["VERIFIED", "IN_PROGRESS", "RESOLVED"] } }` so unverified (`SUBMITTED`) or rejected (`REJECTED`) submissions are never exposed publicly.
+   - Public map Prisma projections **MUST explicitly use `select`** and omit `reporterId`, `reporter.name`, `reporter.email`, and `reporter.phone`. Public map popups display only non-identifying operational metadata (`ticketNumber`, `title`, `status`, `priority`, `category.name`, `district.name`, approximate project coordinates).
+2. **Strict Exclusion of Personal Medical Data (No EMR / No `NIK`):**
+   - CivicCare is an **area-level public infrastructure work-order & environmental/disease surveillance platform**, NOT a clinical Electronic Medical Record (EMR) system.
+   - Forms, database schemas, and seed data intentionally **do not collect** Indonesian National Identity Numbers (`NIK`), patient names, clinical diagnoses, or medical histories.
+   - Citizen reporter contact information (`email`, `phone`) is visible solely to authorized `PETUGAS` and `ADMIN` officers inside protected `/petugas/laporan/[id]` inspection pages for field coordination.
+3. **Minimal Session Claims:**
+   - JWT tokens store only the minimum attributes required for authorization (`id`, `name`, `email`, `role`) and never store password hashes or unnecessary PII.
+
+---
+
+## 4. Official Blog CMS Security Specification
+
+The Official Health & Security Bulletin module (`/blog`, `/blog/[slug]`, `/admin/blog/*`) represents a primary web-security evaluation surface and enforces four strict controls:
+
+1. **Strict Role Isolation:**
+   - **Write Access (`ADMIN` Only):** All routes under `/admin/blog/*` and all mutations in `src/actions/blog-actions.ts` (`createBlogPostAction`, `updateBlogPostAction`, `transitionBlogStatusAction`) are protected by both `src/middleware.ts` and `await requireRole(["ADMIN"])`.
+   - **Read Access (`PUBLIC`, `WARGA`, `PETUGAS`):** Public blog routes (`/blog` and `/blog/[slug]`) enforce `status: BlogStatus.PUBLISHED` in every Prisma `where` clause. Attempting to access a `DRAFT` or `ARCHIVED` article by guessing its slug returns Next.js `notFound()` (HTTP `404`).
+2. **XSS-Free Markdown Sanitization:**
+   - `BlogPost.content` is authored in Markdown and rendered via `react-markdown` **strictly without `rehype-raw`**.
+   - Any raw HTML tags (`<script>`, `<iframe>`, `<object>`, `<embed>`, `<svg onload=...>`, `<img src=x onerror=...>`) embedded in `title`, `excerpt`, or `content` are automatically neutralized as plain text or stripped—never injected into the DOM as executable HTML.
+   - Custom link rendering validates URL schemes (`https:`, `http:`, `/`, `#` only), neutralizing `javascript:` and `data:` protocol payloads.
+   - `dangerouslySetInnerHTML` is strictly prohibited across all Blog and UI components.
+3. **Slug Hygiene & Path-Injection Prevention:**
+   - Blog slugs are validated on both client and server using the strict Zod regex:
+     ```ts
+     slug: z
+       .string()
+       .trim()
+       .toLowerCase()
+       .min(3, "Slug minimal 3 karakter")
+       .max(160, "Slug maksimal 160 karakter")
+       .regex(
+         /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+         "Slug hanya boleh huruf kecil, angka, dan tanda hubung tunggal"
+       )
+     ```
+   - This eliminates leading/trailing hyphens, spaces, slashes (`/`), dots (`..`), encoded sequences, and special characters.
+4. **Hardened Cover Image Uploads (`public/uploads/blog/`):**
+   - Optional/required cover images pass through the exact same `saveUploadedFile(file, "blog")` pipeline as citizen and officer photos: MIME whitelist (`image/jpeg`, `image/png`, `image/webp`), binary magic-bytes validation, `<= 2MB` (`2,097,152` bytes) cap, and `crypto.randomUUID()` filename generation.
+5. **Editorial Non-Repudiation:**
+   - Creating a draft, updating content, publishing (`DRAFT` → `PUBLISHED`), or archiving (`PUBLISHED` → `ARCHIVED`) runs inside `prisma.$transaction` and writes an immutable `AuditLog` record (`entityType: "BLOG_POST"`, `blogPostId`, `actorId`, `previousState`, `newState`, `note`).
+
+---
+
+## 5. Verifiable Security Test Cases (QA & Demo Checklist)
+
+The following 8 negative and verification test cases provide concrete, repeatable evidence of CivicCare's security posture during live academic evaluation or portfolio review:
+
+| Test ID | Security Control Tested | Execution Steps | Expected Result (Pass Criteria) | Enforcement Anchor |
+| :--- | :--- | :--- | :--- | :--- |
+| **SEC-TC-01** | **Unauthenticated Access Protection** *(A01 / A07)* | 1. Open an incognito browser (no session cookie).<br>2. Navigate directly to `/admin/dashboard`, `/admin/blog`, `/admin/audit-logs`, and `/petugas/queue`. | Every request is intercepted at the Edge and redirected cleanly to `/login?callbackUrl=...`. Zero dashboard data or HTML payload is rendered. | `src/middleware.ts` & `requireRole()` |
+| **SEC-TC-02** | **Vertical & Horizontal Privilege Escalation (RBAC + IDOR)** *(A01)* | 1. Log in as **Demo Warga** (`warga@civiccare.id`).<br>2. Navigate manually to `/admin/blog` and `/petugas/queue`.<br>3. Attempt to open `/warga/laporan/<id-owned-by-siti.warga>`.<br>4. Attempt direct POST invocation of an Officer/Admin Server Action. | Routes `/admin/blog` and `/petugas/queue` redirect immediately to `/unauthorized` (HTTP 403 UI). Accessing another citizen's report redirects to `/unauthorized` (IDOR blocked). Server Action rejects execution before touching Prisma. | `src/middleware.ts`, `src/lib/auth-guard.ts`, `/warga/laporan/[id]` |
+| **SEC-TC-03** | **FSM Workflow Bypass & Terminal Immutability** *(A04)* | 1. Log in as **Demo Petugas**.<br>2. Attempt to invoke `resolveReportAction` targeting a `SUBMITTED` ticket ID (skipping `VERIFIED` and `IN_PROGRESS`).<br>3. Attempt to invoke `verifyReportAction` or `rejectReportAction` on an already `RESOLVED` or `REJECTED` ticket. | Server returns `{ success: false, code: "INVALID_STATE_TRANSITION", error: "..." }`. Database status remains unchanged, no orphan file is kept on disk, and UI shows locked terminal panel with zero mutation buttons. | `src/lib/ticket-fsm.ts` & `src/actions/officer-actions.ts` |
+| **SEC-TC-04** | **Stored XSS Injection in Blog Title, Body & Links** *(A03)* | 1. Log in as **Demo Admin** and create/publish a test article in `/admin/blog/new` containing:<br>   - Title: `Alert <script>alert('xss')</script>`<br>   - Body: `<img src=x onerror="alert(1)">` and `[Klik Disini](javascript:alert('xss'))`<br>2. Open the published `/blog/[slug]` page and inspect DevTools Console & DOM. | Zero JavaScript alert pops up. `<script>` and `<img>` payloads are rendered harmlessly as escaped text or stripped from the DOM; the `javascript:` link is neutralized/non-executable. | Safe `react-markdown` (no `rehype-raw`), zero `dangerouslySetInnerHTML` |
+| **SEC-TC-05** | **Malicious & Oversized File Upload Rejection** *(A05)* | 1. On `/warga/lapor`, `/petugas/laporan/[id]` (Resolve modal), or `/admin/blog/new`, attempt to upload:<br>   - (a) A valid image `> 2MB` (e.g., `2.5MB`).<br>   - (b) A `.svg`, `.html`, or `.pdf` file.<br>   - (c) A `.html` script file renamed to `payload.jpg` (bypassing client validation). | Client blocks (a) and (b) immediately with clear Indonesian error copy. Server `saveUploadedFile()` blocks (a), (b), and spoofed (c) via `Buffer.length` + binary magic-bytes verification, writing **zero** files to `public/uploads/`. | `src/lib/upload.ts` |
+| **SEC-TC-06** | **Unpublished Blog Draft Isolation** *(A01)* | 1. Log in as **Demo Admin** and note the slug of a `DRAFT` (or `ARCHIVED`) bulletin.<br>2. Log out (or open incognito window) and navigate directly to `/blog/<draft-slug>` and `/blog`. | `/blog/<draft-slug>` returns HTTP `404 Not Found`. The draft article does not appear anywhere on `/` or `/blog`. | `/blog/page.tsx` & `/blog/[slug]/page.tsx` (`status: "PUBLISHED"`) |
+| **SEC-TC-07** | **Public Surveillance Map PII Privacy Audit** *(Privacy / A01)* | 1. While logged out, open `/` and inspect network responses, RSC serialized payload, and map marker popups across Kabupaten Cirebon. | Only `VERIFIED`, `IN_PROGRESS`, and `RESOLVED` projects appear (`SUBMITTED` and `REJECTED` absent). Reporter `email`, `phone`, `name`, and `passwordHash` are 100% absent from both UI and serialized RSC props. | `src/app/page.tsx` explicit Prisma `select` |
+| **SEC-TC-08** | **Immutable Audit Trail Non-Repudiation** *(A09)* | 1. Perform one disease project transition (`SUBMITTED -> VERIFIED` with `CRITICAL` priority) as `PETUGAS`.<br>2. Publish one health bulletin (`DRAFT -> PUBLISHED`) as `ADMIN`.<br>3. Inspect `/admin/audit-logs` as `ADMIN`. | Both events appear at the top of `/admin/audit-logs` with accurate `entityType` (`REPORT` & `BLOG_POST`), actor name & role badge, `previousState -> newState`, note, and timestamp. Zero Edit or Delete controls exist anywhere on the ledger. | `prisma.$transaction` in `src/actions/*` & `/admin/audit-logs` |

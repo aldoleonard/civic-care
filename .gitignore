@@ -40,3 +40,6 @@ public/uploads/reports/*
 public/uploads/resolutions/*
 !public/uploads/resolutions/.gitkeep
 !public/uploads/resolutions/resolved-*.svg
+public/uploads/blog/*
+!public/uploads/blog/.gitkeep
+!public/uploads/blog/cover-*.svg

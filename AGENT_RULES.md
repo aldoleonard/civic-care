@@ -1,184 +1,160 @@
-# AGENT_RULES.md — CivicCare Engineering Constitution
+# AGENT_RULES.md — CivicCare Engineering Constitution (v2.1 Hybrid CivicTech)
 
-> **BINDING GOVERNANCE DIRECTIVE:** Dokumen ini adalah konstitusi rekayasa perangkat lunak yang bersifat **mengikat secara mutlak** bagi seluruh AI Coding Agent yang membangun, memodifikasi, atau merefaktor kode pada repositori **CivicCare** (Phase 1 hingga Phase 5). Setiap pelanggaran terhadap aturan di bawah ini dianggap sebagai cacat implementasi (*blocking defect*) dan harus diperbaiki sebelum fase dinyatakan selesai.
-
----
-
-## 1. Source of Truth & Pre-Coding Protocol
-
-Sebelum membuat atau memodifikasi berkas apa pun di setiap fase, AI Coding Agent **WAJIB** membaca dan memverifikasi silang tiga dokumen sumber kebenaran berikut:
-
-1. **`PRD.md`** — Aturan bisnis, daftar rute, matriks izin RBAC (`ALLOW`/`DENY`), spesifikasi skema validasi, dan *acceptance criteria*.
-2. **`DESIGN_SYSTEM.md`** — Arsitektur *Unified Shadcn Sidebar Dashboard Shell*, estetika *Swiss-Tech Craft* (1px hairline borders, zero heavy shadows), token warna semantik 5 status, dan aturan tipografi `font-mono tabular-nums`.
-3. **`prisma/schema.prisma`** — Sumber kebenaran tertinggi untuk nama model, nama kolom, enum, tipe data, dan relasi database.
-
-### Aturan Sinkronisasi Schema-First (Anti-Halusinasi Field)
-- **DILARANG** mengarang field database, nilai enum, atau fitur tambahan di luar `PRD.md` dan `prisma/schema.prisma`.
-- Selalu gunakan nama field eksak yang didefinisikan di `prisma/schema.prisma` saat menulis query Prisma, Zod schema, maupun komponen UI:
-  - `Role`: `WARGA | PETUGAS | ADMIN`
-  - `ReportStatus`: `SUBMITTED | VERIFIED | IN_PROGRESS | RESOLVED | REJECTED`
-  - `User`: `id`, `name`, `email`, `passwordHash`, `role`, `phone` (relasi: `reportsCreated`, `reportsHandled`, `auditLogs`).
-  - `Category`: `id`, `name`, `slug`, `description`, `icon`, `isActive`.
-  - `District`: `id`, `name`, `code`, `centerLat`, `centerLng`, `isActive`.
-  - `Report`: `id`, `ticketNumber`, `title`, `description`, `status`, `latitude`, `longitude`, `addressDetail`, `evidenceImageUrl`, `resolutionImageUrl`, `resolutionNote`, `rejectionReason`, `reporterId`, `assignedOfficerId`, `categoryId`, `districtId`, `verifiedAt`, `inProgressAt`, `resolvedAt`, `rejectedAt`, `createdAt`, `updatedAt`.
-  - `AuditLog`: `id`, `reportId`, `actorId`, `action`, `previousStatus`, `newStatus`, `note`, `createdAt`.
-- Apabila terdapat perbedaan penamaan kecil antara draf teks `PRD.md` dan `prisma/schema.prisma` (mis. `addressDetail` vs `address`, `evidenceImageUrl` vs `reportImageUrl`, `User.name` vs `fullName`, `Category.icon` vs `iconName`), **`prisma/schema.prisma` selalu menjadi otoritas final pada level kode**.
+> **BINDING GOVERNANCE DIRECTIVE:** This document is the non-negotiable engineering constitution governing every AI Coding Agent working across Phase 1 to Phase 5 of **CivicCare** (Kabupaten Cirebon Hybrid CivicTech Platform: Citizen Public Complaint Portal, Agency Work-Order Project Management, Disease & Environmental Sanitation Spatial Surveillance, and Official Public Information/Health Bulletin Blog). Any violation of these rules is a blocking defect and MUST be corrected before concluding a task or phase.
 
 ---
 
-## 2. TypeScript & Next.js App Router Discipline
+## 1. Source of Truth & Pre-Implementation Checklist
 
-### 2.1 Strict TypeScript Enforcement
-- Konfigurasi `"strict": true` di `tsconfig.json` bersifat permanen dan tidak boleh dilonggarkan.
-- **DILARANG KERAS** menggunakan `any`, `@ts-ignore`, `@ts-expect-error`, atau *double casting* tidak aman (`as unknown as ...`) pada logika bisnis.
-- Seluruh tipe data wajib diturunkan dari:
-  - Tipe bawaan `@prisma/client` (`Role`, `ReportStatus`, `Prisma.ReportGetPayload<...>`).
-  - Inferensi skema Zod (`z.infer<typeof schema>`).
-  - Augmentasi modul Auth.js di `src/types/next-auth.d.ts`.
+Before creating or modifying any file in any phase, ALWAYS read and cross-reference these four authoritative specifications:
+1. **`PRD.md`** — Unified 3-pillar Hybrid CivicTech scope (Web Programming, Work-Order & Disease Surveillance Project Management across `INFRASTRUCTURE` & `HEALTH_SANITATION`, Web Security & Official Blog), Kabupaten Cirebon geographic boundaries, exact routes, RBAC permission matrix, Zod constraints, and acceptance criteria.
+2. **`DESIGN_SYSTEM.md`** — Calm light-first CivicTech craft, strict anti-AI visual rules, official CLI `shadcn/ui` primitives, Deep Civic Teal + semantic status/priority/domain/blog tokens, and Mobile/Tablet/Desktop responsive contracts.
+3. **`SECURITY.md`** — OWASP Top 10 mitigations, defense-in-depth RBAC guards, anti-IDOR ownership rules, XSS-safe blog rendering, and local upload hardening *(cross-reference with `PRD.md` Chapter 6 whenever authoring security-sensitive code)*.
+4. **`prisma/schema.prisma`** — Single source of truth for exact enum identifiers (`Role`, `CategoryDomain`, `ReportStatus`, `PriorityLevel`, `BlogStatus`, `AuditEntityType`), model names (`User`, `Category`, `District`, `Report`, `BlogPost`, `AuditLog`), column names, and relations.
 
-### 2.2 React Server Components (RSC) by Default
-- Semua berkas `page.tsx` dan `layout.tsx` **WAJIB** berbentuk React Server Components secara default untuk mengeksekusi query Prisma secara langsung dan aman di sisi server.
-- Direktif `"use client"` **HANYA** diizinkan pada komponen daun (*leaf interactive components*): formulir (`react-hook-form`), dialog/modal aksi, komponen peta Leaflet, grafik Recharts, filter interaktif, dan kontrol toggle Sidebar.
-- Jangan pernah meneruskan objek `Date` non-serializable atau field sensitif (`passwordHash`) dari Server Component ke Client Component tanpa serialisasi/seleksi eksplisit (`select` / `omit`).
+### Schema-First Rule
+- **NEVER** invent undocumented database columns, enum states, routes, or extra features outside `PRD.md` and `prisma/schema.prisma`.
+- Whenever generating Prisma queries, Zod schemas, or UI props, verify field names directly against `prisma/schema.prisma`.
 
-### 2.3 Clean Architecture & Folder Boundaries
-Pertahankan batas tanggung jawab direktori berikut tanpa mencampuradukkan *concern*:
+---
 
-| Direktori | Tanggung Jawab Eksklusif | Larangan |
+## 2. Official `shadcn/ui` & Anti-Generic UI Enforcement
+
+### 2.1 Mandatory Official `shadcn/ui` Primitives
+- **ALWAYS** install and use official `shadcn/ui` components via the CLI (`npx shadcn@latest add <component>`) for:
+  `sidebar`, `breadcrumb`, `card`, `table`, `tabs`, `badge`, `button`, `dialog`, `sheet`, `select`, `input`, `textarea`, `label`, `dropdown-menu`, `avatar`, `separator`, `switch`, `skeleton`, `alert`, and `chart` (`ChartContainer`, `ChartTooltip`, `ChartTooltipContent`).
+- **DO NOT** reinvent modals, collapsible sidebars, drawers, dropdown menus, or chart tooltips with ad-hoc unstyled `<div>` wrappers.
+- **ALWAYS** wrap every authenticated portal (`/warga/*`, `/petugas/*`, `/admin/*`) inside the unified official `shadcn/ui` **`SidebarProvider` + `AppSidebar` (`collapsible="icon"`) + `SidebarInset`** shell, with a `56px` sticky header containing `SidebarTrigger`, vertical `Separator`, dynamic `Breadcrumb`, and a single contextual primary button.
+
+### 2.2 Strict Anti-AI Visual Guardrails
+Strictly enforce the aesthetic discipline defined in `DESIGN_SYSTEM.md`:
+- **ZERO Heavy Drop Shadows:** Never apply `shadow-md`, `shadow-lg`, `shadow-xl`, or `shadow-2xl` to cards, KPI tiles, tables, or sidebars. Use crisp 1px hairline borders (`border border-zinc-200`) over a calm `bg-zinc-50` canvas with `bg-white` surfaces.
+- **ZERO Sci-Fi or AI Clichés:** Never render dark cyberpunk/tactical grid panels (including on `/login`), fake `"SYSTEM ONLINE • SURVEILLANCE ACTIVE"` tickers, glowing neon borders, pulsing dots (`animate-pulse`/`animate-ping`) on badges or map pins, or decorative purple/blue SaaS gradients.
+- **Brand & Radius Discipline:** Use Deep Civic Teal (`bg-teal-700 hover:bg-teal-800 text-white`) paired with crisp `zinc-900`; use `rounded-lg` for cards/containers, `rounded-md` for buttons/inputs/nav items, and `rounded-full` strictly for compact badges and avatars.
+- **Mandatory Telemetry Font (`font-mono tabular-nums`):** Always apply `font-mono tabular-nums` to Ticket Numbers (`CC-YYYYMMDD-XXXX`), GPS Coordinates (`toFixed(6)`), KPI figures/percentages, SLA deadlines, file sizes, and Audit Log timestamps.
+- **Natural Indonesian UI Copy:** All user-facing labels, navigation items, headings, button text, Zod validation errors, toast messages, and empty states MUST be written in clear, natural **Indonesian**.
+
+---
+
+## 3. Mobile-First Responsive & Accessible UX Rules
+
+Every page and component MUST be authored mobile-first and verified across three viewport tiers: **Mobile (`375px`)**, **Tablet (`768px`)**, and **Desktop (`1280px+`)**.
+
+1. **Zero Page-Level Horizontal Overflow:** Never allow unintended horizontal page scrolling (`overflow-x`) on `375px` viewports. Either transform wide operational tables into scannable stacked Mobile Cards (`md:hidden`) alongside desktop tables (`hidden md:block`), or isolate tables inside explicit `overflow-x-auto` containers.
+2. **Field-Ready Tap Targets (`>= 44px`):** Interactive controls on mobile—buttons, tab triggers, select dropdowns, form inputs, and modal triggers—MUST maintain comfortable touch height (`min-h-10` to `min-h-11`), critical for Field Officers operating outdoors on phones.
+3. **Accessible Drawer Navigation & Focus States:** Public navbars (`/`, `/blog`) and authenticated sidebars MUST collapse into accessible `shadcn/ui Sheet` drawers below `md`. Every focusable control MUST expose visible keyboard focus rings (`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2`).
+4. **Resilient Loading & Empty States:** Match every `loading.tsx` skeleton to its exact page grid dimensions (`shadcn/ui Skeleton`) and pair every empty list/filter result with an empathetic Indonesian Empty State and a clear recovery CTA.
+
+---
+
+## 4. Strict TypeScript & Next.js App Router Discipline
+
+### 4.1 Strict TypeScript (`strict: true`)
+- `"strict": true` in `tsconfig.json` is non-negotiable.
+- **NEVER** use `any`, `@ts-ignore`, `@ts-expect-error`, or unsafe type assertions (`as unknown as ...`) to silence compiler errors.
+- Derive all domain types from `@prisma/client`, Zod inference (`z.infer<typeof schema>`), and module-augmented Auth.js declarations (`src/types/next-auth.d.ts`).
+
+### 4.2 React Server Components (RSC) & Async Route Params
+- Default all `page.tsx` and `layout.tsx` files to **React Server Components (RSC)** for direct Prisma data queries and server-side RBAC checks.
+- Isolate `"use client"` strictly to leaf interactive components: forms (`react-hook-form`), dialogs/modals, Leaflet map clients, Recharts `ChartContainer` components, filter bars, and sidebar toggle controls.
+- Always handle Next.js 15 App Router dynamic `params` and `searchParams` asynchronously (`const { id } = await params;`, `const query = await searchParams;`).
+- Never pass unserialized `Date` instances unnecessarily or sensitive fields (`passwordHash`, private reporter PII) across the RSC-to-Client boundary.
+
+### 4.3 Clean Folder Boundaries
+| Directory | Strict Responsibility | Prohibited Content |
 | :--- | :--- | :--- |
-| `src/app/*` | Rute halaman (`page.tsx`), `layout.tsx`, `loading.tsx`, dan *Route Handlers* minimal (`/api/auth/*`, `/api/upload`). | Jangan meletakkan logika validasi FSM atau utilitas kompleks langsung di dalam `page.tsx`. |
-| `src/actions/*` | Next.js Server Actions (`"use server"`) untuk seluruh mutasi data (`auth-actions.ts`, `report-actions.ts`, `master-data-actions.ts`). | Jangan mengekspor helper non-async atau melewatkan `requireRole()` & Zod validation. |
-| `src/components/ui/*` | Primitif komponen `shadcn/ui` yang dapat digunakan ulang (`button`, `card`, `dialog`, `sheet`, `badge`, `table`, `skeleton`, dll.). | Jangan mengimpor Prisma, Auth, atau logika domain CivicCare di sini. |
-| `src/components/layout/*` | Unified Dashboard Shell (`AppSidebar`, `DashboardHeader`, `DynamicBreadcrumb`, `PublicNavbar`). | Jangan membuat layout sidebar terpisah/berbeda gaya antar peran. |
-| `src/components/maps/*` | Komponen peta Leaflet yang terisolasi dan aman SSR (`*MapClient.tsx` + wrapper `next/dynamic`). | Jangan pernah mengimpor `leaflet` di luar direktori ini. |
-| `src/lib/*` | Prisma singleton (`prisma.ts`), Auth guards (`auth-guard.ts`), layanan unggah berkas (`upload.ts`), skema Zod (`validations/*`), dan mesin status FSM (`ticket-fsm.ts`). | Jangan meletakkan JSX komponen UI di dalam `src/lib/*`. |
+| `src/app/*` | Route pages, `layout.tsx`, `loading.tsx`, `error.tsx`, minimal Route Handlers (`/api/auth/*`). | Complex FSM rules, file-system upload logic, or direct `leaflet` imports. |
+| `src/actions/*` | `"use server"` mutation handlers (`auth-actions.ts`, `citizen-actions.ts`, `officer-actions.ts`, `blog-actions.ts`, `master-data-actions.ts`). | Unauthenticated mutations or skipped Zod validation. |
+| `src/components/ui/*` | Official CLI-installed `shadcn/ui` primitives. | Prisma queries, Auth calls, or CivicCare business logic. |
+| `src/components/layout/*` | Unified `AppSidebar`, `DashboardHeader`, `PublicNavbar`, dynamic `Breadcrumb`. | Duplicate role-divergent sidebar shells. |
+| `src/components/maps/*` | Isolated SSR-safe Leaflet components (`*-client.tsx` + `next/dynamic` wrappers). | Any `leaflet` import outside this directory. |
+| `src/lib/*` | Prisma singleton (`prisma.ts`), auth guards (`auth-guard.ts`), upload service (`upload.ts`), FSM engine (`ticket-fsm.ts`), analytics (`analytics.ts`), status/priority tokens (`status-config.ts`), shared Zod schemas (`validations/*`). | React JSX UI components. |
 
 ---
 
-## 3. UI & Design Consistency Guardrails
+## 5. Leaflet SSR Safety & Kabupaten Cirebon Default Scoping
 
-Setiap halaman dan komponen **WAJIB** mematuhi `DESIGN_SYSTEM.md` (*Familiar Shadcn UX Ergonomics, Elevated Swiss-Tech Craft*):
+Because `leaflet` touches browser globals (`window`, `document`) on module load, violating these rules will break `next build` and SSR:
 
-1. **Unified Dashboard Shell:** Seluruh rute `/warga/*`, `/petugas/*`, dan `/admin/*` wajib dibungkus dalam **Unified Shadcn Collapsible Sidebar Shell** (`w-60` expanded / `w-16` collapsed / mobile `Sheet`) dengan **Top Sticky Header** (`h-14`, `border-b border-zinc-200 bg-white/95 backdrop-blur`) berisi tombol toggle sidebar, *dynamic breadcrumb*, dan CTA kontekstual peran.
-2. **Larangan Bayangan Berat & Gradien AI:**
-   - **DILARANG** memakai `shadow-md`, `shadow-lg`, `shadow-xl`, `shadow-2xl` pada kartu, KPI card, atau kontainer tabel. Gunakan batas tipis `1px` (`border border-zinc-200` / `border-zinc-200/80`) di atas kanvas `bg-zinc-50` dengan permukaan kartu `bg-white`.
-   - **DILARANG** memakai gradien ungu/biru dekoratif, *glowing blobs*, atau *hero section* marketing berlebihan.
-   - Patuhi disiplin radius: `rounded-lg` (kartu/panel/modal), `rounded-md` (tombol/input/menu), `rounded-full` (khusus titik status, avatar, dan *pill badge*).
-3. **Konsistensi Token Semantik 5 Status:**
-   Wajib memusatkan definisi warna status pada satu konstanta bersama (mis. `src/lib/status-config.ts`) yang digunakan serempak di `StatusBadge`, `StateMachineStepper`, pin `Leaflet`, dan grafik `Recharts`:
-   - `SUBMITTED`: `bg-zinc-100 text-zinc-700 border-zinc-300` | Hex `#71717a`
-   - `VERIFIED`: `bg-sky-50 text-sky-700 border-sky-200` | Hex `#0284c7`
-   - `IN_PROGRESS`: `bg-amber-50 text-amber-800 border-amber-200` (dot `animate-pulse`) | Hex `#d97706`
-   - `RESOLVED`: `bg-emerald-50 text-emerald-700 border-emerald-200` | Hex `#059669`
-   - `REJECTED`: `bg-rose-50 text-rose-700 border-rose-200` | Hex `#e11d48`
-4. **Wajib Monospace Telemetry (`font-mono tabular-nums`):**
-   Selalu gunakan `font-mono tabular-nums` untuk nomor tiket (`CC-YYYYMMDD-XXXX`), koordinat GPS (`toFixed(6)`), angka & persentase KPI, timestamp audit log, counter antrean, dan indikator ukuran berkas.
-5. **Bahasa Antarmuka (Bahasa Indonesia Natural):**
-   Seluruh label UI, pesan error validasi Zod, tombol aksi, *empty state*, pesan dialog konfirmasi, dan notifikasi *toast* **WAJIB** ditulis dalam Bahasa Indonesia yang jelas, ringkas, dan natural.
+1. **Zero Synchronous Leaflet Imports:** **NEVER** import `leaflet`, `react-leaflet`, or `leaflet/dist/leaflet.css` inside a Server Component or a synchronously rendered Client Component.
+2. **Mandatory `next/dynamic` Isolation:** Every map must consist of an internal `*-client.tsx` (`"use client"`) loaded through a wrapper using:
+   ```tsx
+   const MapClient = dynamic(() => import("./...-client"), {
+     ssr: false,
+     loading: () => <Skeleton className="h-[320px] w-full sm:h-[400px] lg:h-[460px]" />,
+   });
+   ```
+   Skeleton heights MUST match the map container's responsive height classes exactly.
+3. **Custom `L.divIcon` SVG Pins Only:** **NEVER** rely on default Leaflet PNG marker icons (which 404 under Next.js bundling). ALWAYS construct custom inline SVG `L.divIcon` markers colored with the exact 5 `ReportStatus` hex codes from `DESIGN_SYSTEM.md` (`#71717a`, `#0284c7`, `#d97706`, `#059669`, `#e11d48`)—with clean white borders and zero glowing/pulsing animations.
+4. **Kabupaten Cirebon Default Viewport:** Every map component MUST default its initial center and zoom to **Kabupaten Cirebon**:
+   - `latitude: -6.7400`
+   - `longitude: 108.5100`
+   - `zoom: 11` (full regency coverage; fly-to `zoom: 14` when selecting a specific *Kecamatan* in the location picker)
 
 ---
 
-## 4. Critical Leaflet & SSR Crash Prevention Rules
+## 6. Hybrid Work-Order & Surveillance FSM, Priority/SLA & Atomic AuditLog Invariants
 
-Pustaka `leaflet` mengakses objek global `window` dan `document` saat modul dimuat. Pelanggaran aturan berikut akan memecahkan `next build` dan SSR (`ReferenceError: window is not defined`):
+### 6.1 Singleton Prisma Client
+- **ALWAYS** import `prisma` via `import { prisma } from "@/lib/prisma"`.
+- **NEVER** instantiate `new PrismaClient()` inside Server Actions, Route Handlers, or Server Components (permitted only in the standalone CLI seeder `prisma/seed.ts`).
 
-1. **Larangan Impor Langsung:** **JANGAN PERNAH** mengimpor `leaflet`, `react-leaflet`, atau CSS-nya langsung di dalam Server Component maupun Client Component yang dirender secara sinkron oleh `page.tsx`.
-2. **Pola Wajib `next/dynamic` Wrapper:** Setiap peta harus dipisah menjadi dua berkas di `src/components/maps/`:
-   - `*-client.tsx` (`"use client"`): berisi implementasi `MapContainer`, `TileLayer`, `Marker`, `Popup`, dan `import "leaflet/dist/leaflet.css"`.
-   - `*-map.tsx` (wrapper ekspor): memuat berkas client menggunakan:
-     ```tsx
-     const MapClient = dynamic(() => import("./xxx-client"), {
-       ssr: false,
-       loading: () => <MapSkeleton className="h-[380px]" />,
-     });
-     ```
-     Tinggi skeleton (`h-[...]`) wajib persis sama dengan tinggi kontainer peta agar bebas *layout shift* (CLS).
-3. **Custom `L.divIcon` SVG Pins (Larangan Default PNG Marker):**
-   - **DILARANG** mengandalkan ikon marker PNG bawaan Leaflet (`marker-icon.png` / `marker-shadow.png`) yang sering rusak (404) saat *bundling* Next.js.
-   - **WAJIB** membuat helper `createStatusPinIcon(status: ReportStatus)` menggunakan `L.divIcon` dengan SVG inline berwarna sesuai 5 hex status di `DESIGN_SYSTEM.md` (`#71717a`, `#0284c7`, `#d97706`, `#059669`, `#e11d48`).
+### 6.2 Centralized Deterministic State Machine (`src/lib/ticket-fsm.ts`)
+All public infrastructure work orders and disease/sanitation surveillance reports share ONE unified FSM validated through `src/lib/ticket-fsm.ts`:
+- `SUBMITTED` → `VERIFIED` | `REJECTED`
+- `VERIFIED` → `IN_PROGRESS`
+- `IN_PROGRESS` → `RESOLVED`
+- `RESOLVED` and `REJECTED` → `[]` *(Strictly terminal & immutable)*
 
----
+Required domain payload invariants enforced before DB mutation:
+- **`SUBMITTED` → `VERIFIED`:** Requires valid `PriorityLevel` (`LOW | MEDIUM | HIGH | CRITICAL`), PIC assignment (`assignedOfficerId`), and SLA deadline (`targetDate`) validation + sets `verifiedAt: new Date()`.
+- **`SUBMITTED` → `REJECTED`:** Requires non-empty `rejectionReason` (`>= 15` characters) + sets `rejectedAt: new Date()`.
+- **`VERIFIED` → `IN_PROGRESS`:** Sets `inProgressAt: new Date()` + optional field mobilization note.
+- **`IN_PROGRESS` → `RESOLVED`:** Requires validated `resolutionImageUrl` (`<= 2MB` proof photo uploaded to `public/uploads/resolutions/`) and `resolutionNote` (`>= 15` characters) + sets `resolvedAt: new Date()`.
 
-## 5. Database, Finite State Machine (FSM) & Audit Trail Invariants
-
-### 5.1 Singleton Prisma Client
-- **SELALU** impor instance database melalui `import { prisma } from "@/lib/prisma"`.
-- **DILARANG** menuliskan `new PrismaClient()` di dalam Server Actions, Route Handlers, atau Server Components (satu-satunya pengecualian adalah skrip CLI `prisma/seed.ts`).
-
-### 5.2 Deterministic State Machine Guard (`src/lib/ticket-fsm.ts`)
-Seluruh logika transisi status wajib dipusatkan di `src/lib/ticket-fsm.ts` dan dipanggil di sisi server sebelum menyentuh database:
-
-| Status Asal | Status Tujuan yang Diizinkan | Role Diizinkan | Field Wajib | Timestamp Milestone |
-| :--- | :--- | :--- | :--- | :--- |
-| `SUBMITTED` | `VERIFIED` | `PETUGAS`, `ADMIN` | `note` (opsional / default) | `verifiedAt: new Date()` |
-| `SUBMITTED` | `REJECTED` *(Terminal)* | `PETUGAS`, `ADMIN` | `rejectionReason` (`>= 10` karakter) | `rejectedAt: new Date()` |
-| `VERIFIED` | `IN_PROGRESS` | `PETUGAS`, `ADMIN` | `note` (`>= 5` karakter) | `inProgressAt: new Date()` |
-| `IN_PROGRESS` | `RESOLVED` *(Terminal)* | `PETUGAS`, `ADMIN` | `resolutionImageUrl` + `resolutionNote` (`>= 15` karakter) | `resolvedAt: new Date()` |
-| `RESOLVED` | *(Tidak ada — Immutable)* | — | — | — |
-| `REJECTED` | *(Tidak ada — Immutable)* | — | — | — |
-
-- Percobaan lompatan status ilegal (mis. `SUBMITTED -> RESOLVED`, `VERIFIED -> REJECTED`) atau percobaan mengubah tiket `RESOLVED`/`REJECTED` **WAJIB** ditolak secara deterministik dengan pesan error Bahasa Indonesia dan kode status error yang jelas (`400`/`422` pada Route Handler atau `{ success: false, code: "INVALID_STATE_TRANSITION", error: "..." }` pada Server Action).
-
-### 5.3 Atomic Prisma Transactions (`prisma.$transaction`)
-- **SETIAP** pembuatan tiket baru (`createReportAction`) dan **SETIAP** perubahan status laporan (`verify`, `reject`, `startProgress`, `resolve`) **WAJIB** dibungkus dalam satu transaksi atomik `await prisma.$transaction(async (tx) => { ... })`.
-- Di dalam transaksi transisi status:
-  1. Baca ulang record terkini (`const report = await tx.report.findUnique({ where: { id } })`) untuk mencegah *race condition*.
-  2. Validasi transisi menggunakan `assertValidTransition(report.status, targetStatus)`.
-  3. Perbarui `tx.report.update(...)` beserta timestamp milestone yang sesuai (`verifiedAt`, `inProgressAt`, `resolvedAt`, atau `rejectedAt`) dan `assignedOfficerId`.
-  4. Buat baris baru di `tx.auditLog.create(...)` dengan `reportId`, `actorId`, `action` (`"TICKET_CREATED"` atau `"STATUS_TRANSITION"`), `previousStatus`, `newStatus`, dan `note`.
-- **DILARANG** menyediakan operasi `update` atau `delete` pada tabel `AuditLog`. Jejak audit bersifat *append-only* dan *immutable*.
+### 6.3 Atomic Prisma Transactions & Immutable AuditLog
+- **EVERY** ticket creation, ticket status transition, master data create/update/toggle, and blog post create/update/publish/archive mutation **MUST** execute inside `await prisma.$transaction(async (tx) => { ... })`.
+- Inside the transaction, re-read the current entity state (`tx.report.findUnique` / `tx.blogPost.findUnique`), validate transition guards, persist the entity update, and append an immutable `tx.auditLog.create(...)` entry with the appropriate `entityType` (`REPORT | BLOG_POST | MASTER_DATA`), `actorId` (from server session), `action`, `previousState`, `newState`, and `note`.
+- **NEVER** expose update or delete operations on `AuditLog`.
 
 ---
 
-## 6. Security, Defense-in-Depth RBAC & Local Upload Rules
+## 7. Web Security & XSS-Safe Blog Rendering Guardrails
 
-### 6.1 Dual-Layer RBAC (Defense-in-Depth)
-1. **Layer 1 (Edge Route Guard):** `src/middleware.ts` memproteksi prefix `/warga/*`, `/petugas/*`, dan `/admin/*` menggunakan `authConfig` yang *Edge-safe* (bebas impor Prisma/`bcryptjs`).
-2. **Layer 2 (Server Execution Guard):** Setiap Server Component terproteksi, Server Action (`src/actions/*`), dan Route Handler (`src/app/api/*`) **WAJIB** memanggil `await requireRole([...])` dari `src/lib/auth-guard.ts` pada baris paling awal sebelum memproses input atau menyentuh database.
-3. Untuk rute milik pribadi warga (mis. melihat atau membatasi kepemilikan jika diperlukan), selalu gunakan `session.user.id` dari sesi server—**jangan pernah** mempercayai `reporterId` atau `actorId` yang dikirim dari payload klien.
-
-### 6.2 Dual Client-Server Zod Validation
-- Seluruh skema validasi disimpan terpusat di `src/lib/validations/*` (mis. `auth.ts`, `report.ts`, `master-data.ts`).
-- Skema yang sama persis **WAJIB** dipakai di sisi klien (`zodResolver(schema)` pada React Hook Form) **dan** dijalankan ulang dengan `schema.safeParse(input)` di dalam Server Action / Route Handler.
-
-### 6.3 Local File Upload Security (`src/lib/upload.ts`)
-- Direktori penyimpanan mutlak:
-  - Bukti awal laporan warga: `public/uploads/reports/` (URL publik: `/uploads/reports/<uuid>.<ext>`).
-  - Bukti penyelesaian petugas: `public/uploads/resolutions/` (URL publik: `/uploads/resolutions/<uuid>.<ext>`).
-- **Validasi Server Wajib (Tidak Boleh Hanya di Klien):**
-  1. **MIME Type Whitelist:** Hanya mengizinkan `image/jpeg`, `image/png`, dan `image/webp`. Tolak `.svg`, `.pdf`, `.gif`, `.exe`, atau tipe lain untuk unggahan pengguna.
-  2. **Magic Bytes Check:** Verifikasi header biner awal `Buffer` (`FF D8 FF` untuk JPEG, `89 50 4E 47` untuk PNG, `52 49 46 46 ... 57 45 42 50` untuk WEBP) untuk mencegah pemalsuan ekstensi/MIME.
-  3. **Batas Ukuran Mutlak:** Maksimal **`2MB` (`2_097_152` byte)**. Tolak berkas kosong (`0 byte`) maupun berkas `> 2_097_152` byte.
-  4. **UUID Filename Sanitization (Anti-Path Traversal):** **JANGAN PERNAH** memakai `file.name` dari klien dalam *path* penyimpanan. Selalu bentuk nama baru dengan `crypto.randomUUID()` + ekstensi yang dipetakan dari MIME tervalidasi (`.jpg`, `.png`, `.webp`) dan pastikan *resolved path* berada di dalam direktori target.
-
----
-
-## 7. Out-of-Scope MVP Guardrails (Strictly Forbidden)
-
-Untuk mencegah *scope creep* dan menjaga stabilitas build MVP, AI Coding Agent **DILARANG KERAS** memasang dependensi atau menulis kode untuk fitur-fitur berikut:
-
-- **NO Real-Time Chat / WebSockets:** Dilarang menginstal `socket.io`, `ws`, `pusher`, atau membangun fitur chat/komentar dua arah antar warga dan petugas.
-- **NO Payment Gateways / Billing:** Dilarang mengintegrasikan Stripe, Midtrans, Xendit, donasi, atau pembayaran denda administratif.
-- **NO External Notification Gateways:** Dilarang mengintegrasikan SMS, WhatsApp API (Twilio, Fonnte, Meta Cloud API), FCM Push Notification, atau server SMTP eksternal.
-- **NO External Cloud Storage SDKs:** Dilarang menginstal AWS S3 SDK, Cloudinary, Supabase Storage, atau UploadThing. Penyimpanan gambar **100% lokal** di `public/uploads/`.
-- **NO Native Mobile Code:** Dilarang membuat proyek atau berkas React Native, Flutter, iOS, atau Android.
+1. **Defense-in-Depth RBAC & Anti-IDOR:**
+   - Enforce route access in Edge-safe `src/middleware.ts` (`authConfig` without Prisma/`bcryptjs`).
+   - Re-verify authentication and role inside **every** Server Component and Server Action using `await requireRole([...])` from `src/lib/auth-guard.ts`.
+   - Enforce record ownership on citizen routes (`/warga/laporan/[id]`): if `user.role === "WARGA"` and `report.reporterId !== user.id`, deny access via `/unauthorized`. Never accept `actorId` or `reporterId` from client payloads.
+2. **Dual Client-Server Zod Validation & SQLi Prevention:**
+   - Share exact Zod schemas from `src/lib/validations/*` between React Hook Form (`zodResolver`) and Server Actions (`schema.safeParse`).
+   - Use parameterized Prisma ORM methods exclusively; never interpolate user strings into `$queryRawUnsafe` or `$executeRawUnsafe`.
+3. **Strict Anti-XSS Rule for Blog & Reports:**
+   - **`dangerouslySetInnerHTML` IS STRICTLY BANNED** across the entire codebase.
+   - Render `BlogPost.content` Markdown exclusively through a safe AST-based parser (`react-markdown` **without** `rehype-raw`) so all raw `<script>`, `<iframe>`, `<svg>`, and inline event handlers (`onerror=`, `onload=`) are safely discarded or escaped, and disallow `javascript:` / `data:` link protocols.
+   - On public blog routes (`/blog`, `/blog/[slug]`), enforce `where: { status: "PUBLISHED" }` so `DRAFT` and `ARCHIVED` posts return HTTP `404 Not Found`.
+4. **Hardened Local File Upload Service (`src/lib/upload.ts`):**
+   - Store files strictly under `public/uploads/reports/`, `public/uploads/resolutions/`, and `public/uploads/blog/`.
+   - Enforce server-side: (a) MIME whitelist (`image/jpeg`, `image/png`, `image/webp` only—never `.svg` or `.html`), (b) binary magic-bytes inspection on `Buffer`, (c) hard maximum size `2MB` (`2,097,152` bytes), and (d) UUID filename generation (`crypto.randomUUID() + ext`) with resolved path prefix check against path traversal.
+   - Clean up newly written files (`removeUploadedFileSafe`) if the subsequent `prisma.$transaction` throws.
+5. **Public Map Privacy (PII Redaction):**
+   - Public `/` surveillance map queries MUST ONLY return `VERIFIED`, `IN_PROGRESS`, and `RESOLVED` reports and MUST NEVER select or expose reporter `email`, `phone`, `name`, or other personal identifiers.
 
 ---
 
-## 8. Phase Completion & Verification Gate
+## 8. Out-of-Scope MVP Boundaries & Completion Gate
 
-Setiap kali AI Coding Agent menyelesaikan sebuah fase atau fitur utama, fase tersebut **BELUM BOLEH** dinyatakan selesai sebelum melewati gerbang verifikasi berikut secara berurutan:
+### 8.1 Strictly Forbidden Out-of-Scope Features
+AI Coding Agents **MUST NOT** install dependencies or write code for:
+- Public open blog comment sections or user forums.
+- Real-time chat or messaging (`socket.io`, `ws`, Pusher, or two-way citizen-officer chat).
+- Payment gateways, donations, or billing integrations (Midtrans, Stripe, Xendit).
+- Third-party SMS, WhatsApp, email, or push notification gateways (Twilio, Fonnte, FCM, SMTP).
+- External cloud storage SDKs (AWS S3, Cloudinary, Supabase Storage, UploadThing) or native mobile apps (React Native / Flutter).
+- Electronic Medical Records (EMR) or personal patient identifiers (`NIK`, individual clinical diagnoses)—all reports remain area-level public health surveillance projects.
 
-1. **TypeScript Zero-Error Check:**
-   Jalankan `npx tsc --noEmit` dan pastikan keluar dengan status `0` (nol error, nol penggunaan `any` / `@ts-ignore`).
-2. **Prisma Integrity Check (bila menyentuh skema/database):**
-   Jalankan `npx prisma validate` dan `npx prisma generate`.
-3. **Import & SSR Safety Audit:**
-   Pastikan tidak ada impor rusak (*broken imports*), tidak ada impor `leaflet` langsung di luar dynamic `ssr: false` wrapper, dan tidak ada `new PrismaClient()` di luar `src/lib/prisma.ts` / `prisma/seed.ts`.
-4. **Build Verification (terutama di akhir fase UI/route baru):**
-   Verifikasi `npm run build` berjalan bersih tanpa error kompilasi Next.js atau *SSR hydration crash*.
-5. **Structured Completion Summary:**
-   Sebelum menutup respons, rangkum secara ringkas dan transparan:
-   - Daftar seluruh berkas yang dibuat atau dimodifikasi (dengan tautan clickable).
-   - Hasil eksekusi perintah verifikasi (`npx tsc --noEmit`, dll.).
-   - Konfirmasi pemenuhan aturan RBAC, FSM, Audit Trail, dan Design System pada fase tersebut.
+### 8.2 Mandatory Phase & Task Completion Gate
+Before declaring any task or phase complete, ALWAYS execute and verify:
+1. **Strict Type Check:** Run `npx tsc --noEmit` and resolve **every** TypeScript error until exit code is `0`.
+2. **Schema & Build Integrity:** Run `npx prisma validate` (when `prisma/schema.prisma` changes) and `npm run build` at phase completion to prove zero SSR Leaflet errors, zero ESLint errors, and clean Edge Middleware bundling.
+3. **Security & Link Self-Audit:** Confirm zero `dangerouslySetInnerHTML`, zero `new PrismaClient()` outside `src/lib/prisma.ts`, zero unguarded Server Actions, zero `.env` tracking, and zero broken navigation links across `PUBLIC`, `WARGA`, `PETUGAS`, and `ADMIN`.
+4. **Concise Summary:** Report all created/modified files and exact verification command outputs before closing the turn.
