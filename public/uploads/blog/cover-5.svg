@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#fafafa" />
+  <rect x="32" y="32" width="896" height="476" rx="12" fill="#ffffff" stroke="#e4e4e7" stroke-width="2" />
+  <rect x="64" y="64" width="320" height="34" rx="17" fill="#d97706" fill-opacity="0.12" stroke="#d97706" stroke-width="1" />
+  <text x="84" y="86" font-family="sans-serif" font-size="13" font-weight="700" fill="#d97706">DRAF EVALUASI • ARJAWINANGUN</text>
+  <text x="64" y="152" font-family="sans-serif" font-size="27" font-weight="700" fill="#09090b">Draf Evaluasi PJU &amp; Surveilans Lingkungan Arjawinangun</text>
+  <rect x="64" y="196" width="832" height="220" rx="10" fill="#f4f4f5" stroke="#e4e4e7" stroke-width="1.5" />
+  <text x="480" y="294" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="600" fill="#27272a">Buletin Resmi Layanan Publik &amp; Surveilans Kesehatan</text>
+  <text x="480" y="326" text-anchor="middle" font-family="monospace" font-size="14" fill="#71717a">CIVICCARE KABUPATEN CIREBON • BULETIN #05</text>
+  <text x="64" y="468" font-family="monospace" font-size="13" fill="#71717a">Pemerintah Kabupaten Cirebon • Portal Informasi Terverifikasi</text>
+</svg>
