@@ -4,12 +4,43 @@
 
 @layer base {
   :root {
-    --background: 0 0% 98%;
+    --background: 100 11% 96%;
     --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 170 79% 24%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 100 10% 93%;
+    --secondary-foreground: 168 69% 9%;
+    --muted: 100 10% 93%;
+    --muted-foreground: 240 4% 42%;
+    --accent: 100 10% 93%;
+    --accent-foreground: 168 69% 9%;
+    --destructive: 347 77% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 5.9% 88%;
+    --input: 240 5.9% 88%;
+    --ring: 170 79% 24%;
+    --radius: 0.75rem;
+    --chart-1: 170 79% 24%;
+    --chart-2: 199 89% 48%;
+    --chart-3: 32 95% 44%;
+    --chart-4: 160 84% 39%;
+    --chart-5: 347 77% 50%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 5.3% 22%;
+    --sidebar-primary: 170 79% 24%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 100 12% 94%;
+    --sidebar-accent-foreground: 168 69% 9%;
+    --sidebar-border: 240 5.9% 89%;
+    --sidebar-ring: 170 79% 24%;
   }
 
   body {
-    @apply bg-zinc-50 text-zinc-950 antialiased selection:bg-blue-600 selection:text-white;
+    @apply bg-[#F4F6F3] text-zinc-950 antialiased selection:bg-[#0D6E5E] selection:text-white;
   }
 }
 
@@ -19,7 +50,7 @@
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: 0.5rem;
+  border-radius: 0.875rem;
   border: 1px solid #e4e4e7;
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  box-shadow: 0 2px 6px 0 rgb(0 0 0 / 0.08);
 }

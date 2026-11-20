@@ -39,7 +39,7 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
       aria-modal="true"
     >
       <div
-        className="fixed inset-0 bg-zinc-950/50 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-zinc-950/50 backdrop-blur-[2px]"
         onClick={() => onOpenChange(false)}
         aria-hidden="true"
       />
@@ -60,7 +60,7 @@ export function DialogContent({
   return (
     <div
       className={cn(
-        "relative max-h-[90vh] overflow-y-auto rounded-lg border border-zinc-200 bg-white p-6 shadow-sm",
+        "relative max-h-[90vh] overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-md",
         className
       )}
     >
@@ -69,7 +69,7 @@ export function DialogContent({
           type="button"
           onClick={onClose}
           aria-label="Tutup dialog"
-          className="absolute right-4 top-4 inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6E5E]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -87,7 +87,7 @@ export function DialogHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col space-y-1.5 pr-6 text-left", className)}>
+    <div className={cn("flex flex-col space-y-1.5 pr-8 text-left", className)}>
       {children}
     </div>
   );
@@ -103,7 +103,7 @@ export function DialogTitle({
   return (
     <h2
       className={cn(
-        "text-base font-semibold tracking-tight text-zinc-950",
+        "font-display text-lg font-bold tracking-tight text-zinc-950",
         className
       )}
     >
@@ -120,7 +120,7 @@ export function DialogDescription({
   className?: string;
 }) {
   return (
-    <p className={cn("text-xs leading-relaxed text-zinc-500", className)}>
+    <p className={cn("text-sm leading-relaxed text-zinc-600", className)}>
       {children}
     </p>
   );
@@ -136,7 +136,7 @@ export function DialogFooter({
   return (
     <div
       className={cn(
-        "mt-5 flex flex-col-reverse gap-2 border-t border-zinc-200/80 pt-4 sm:flex-row sm:justify-end",
+        "mt-6 flex flex-col-reverse gap-2.5 border-t border-zinc-200/80 pt-4 sm:flex-row sm:justify-end",
         className
       )}
     >
