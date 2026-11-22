@@ -1,11 +1,18 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#FFFFFF",
+};
 
 export const metadata: Metadata = {
   title:
-    "CivicCare Kabupaten Cirebon — Portal Pengaduan Layanan Publik & Surveilans Kesehatan",
+    "CivicCare Kabupaten Cirebon | Portal Pengaduan Infrastruktur & Kesehatan",
   description:
-    "Platform CivicTech terpadu Pemerintah Kabupaten Cirebon untuk pelaporan infrastruktur publik, manajemen work order lapangan, surveilans penyakit & sanitasi, serta buletin resmi.",
+    "Lapor jalan rusak, lampu PJU padam, banjir, hingga kasus DBD di Kabupaten Cirebon. Pantau batas waktu pengerjaan dan bukti foto perbaikan langsung di peta.",
 };
 
 export default function RootLayout({
@@ -14,7 +21,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="scroll-smooth">
+    <html lang="id" className="scroll-pt-24">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -25,10 +32,10 @@ export default function RootLayout({
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body className="min-h-screen bg-[#F4F6F3] font-sans text-base text-zinc-950 antialiased">
+      <body className="min-h-screen bg-[#F5F4EE] font-sans text-base text-[#18201D] antialiased">
         {children}
       </body>
     </html>

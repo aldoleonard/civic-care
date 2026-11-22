@@ -4,43 +4,157 @@
 
 @layer base {
   :root {
-    --background: 100 11% 96%;
-    --foreground: 240 10% 3.9%;
+    --background: 48 23% 95%;
+    --foreground: 158 14% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 158 14% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 170 79% 24%;
+    --popover-foreground: 158 14% 11%;
+    --primary: 161 56% 24%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 100 10% 93%;
-    --secondary-foreground: 168 69% 9%;
-    --muted: 100 10% 93%;
-    --muted-foreground: 240 4% 42%;
-    --accent: 100 10% 93%;
-    --accent-foreground: 168 69% 9%;
-    --destructive: 347 77% 50%;
+    --secondary: 48 18% 91%;
+    --secondary-foreground: 158 14% 11%;
+    --muted: 48 18% 91%;
+    --muted-foreground: 153 7% 31%;
+    --accent: 143 21% 92%;
+    --accent-foreground: 161 46% 15%;
+    --destructive: 2 60% 34%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 5.9% 88%;
-    --input: 240 5.9% 88%;
-    --ring: 170 79% 24%;
-    --radius: 0.75rem;
-    --chart-1: 170 79% 24%;
+    --border: 50 13% 82%;
+    --input: 50 13% 82%;
+    --ring: 161 56% 24%;
+    --radius: 0.875rem;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --civic-primary: #1b614b;
+    --civic-primary-hover: #144b3a;
+    --civic-pine: #0e261e;
+    --civic-tint: #e7efea;
+    --chart-1: 161 56% 24%;
     --chart-2: 199 89% 48%;
     --chart-3: 32 95% 44%;
     --chart-4: 160 84% 39%;
     --chart-5: 347 77% 50%;
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 240 5.3% 22%;
-    --sidebar-primary: 170 79% 24%;
+    --sidebar-foreground: 158 14% 11%;
+    --sidebar-primary: 161 56% 24%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 100 12% 94%;
-    --sidebar-accent-foreground: 168 69% 9%;
-    --sidebar-border: 240 5.9% 89%;
-    --sidebar-ring: 170 79% 24%;
+    --sidebar-accent: 143 21% 92%;
+    --sidebar-accent-foreground: 161 46% 15%;
+    --sidebar-border: 50 13% 82%;
+    --sidebar-ring: 161 56% 24%;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5.5rem;
+    line-height: 1.65;
   }
 
   body {
-    @apply bg-[#F4F6F3] text-zinc-950 antialiased selection:bg-[#0D6E5E] selection:text-white;
+    @apply bg-[#F5F4EE] text-[#18201D] antialiased selection:bg-[#1B614B] selection:text-white;
+    line-height: 1.65;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-optical-sizing: auto;
+    line-height: 1.32;
+  }
+
+  p,
+  li,
+  dd,
+  dt,
+  figcaption,
+  blockquote {
+    line-height: 1.65;
+    max-width: 60ch;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"],
+  [role="tab"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* Apple iOS Continuous Corner Smoothing (Squircle progressive enhancement + concentric radii) */
+.squircle-xl {
+  border-radius: 28px;
+  corner-shape: squircle;
+}
+
+.squircle-lg {
+  border-radius: 22px;
+  corner-shape: squircle;
+}
+
+.squircle-md {
+  border-radius: 14px;
+  corner-shape: squircle;
+}
+
+.squircle-sm {
+  border-radius: 10px;
+  corner-shape: squircle;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .civic-card-hover {
+    transition: transform 200ms var(--ease-out), border-color 180ms ease;
+  }
+  .civic-card-hover:hover {
+    transform: translateY(-2px);
+  }
+  .civic-card-hover:hover .civic-img-zoom {
+    transform: scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+    transform: none !important;
   }
 }
 
@@ -50,7 +164,7 @@
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: 0.875rem;
-  border: 1px solid #e4e4e7;
+  border-radius: 0.625rem;
+  border: 1px solid #d8d6cc;
   box-shadow: 0 2px 6px 0 rgb(0 0 0 / 0.08);
 }

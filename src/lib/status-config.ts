@@ -20,41 +20,41 @@ export const REPORT_STATUS_CONFIG: Record<ReportStatus, StatusTokenConfig> = {
   SUBMITTED: {
     label: "Menunggu Verifikasi",
     shortLabel: "Menunggu",
-    badgeClass: "bg-zinc-100 text-zinc-700 border-zinc-300",
-    dotClass: "bg-zinc-500",
-    hex: "#71717a",
+    badgeClass: "bg-[#F5F4EE] text-[#4A5550] border-[#D8D6CC]",
+    dotClass: "bg-[#6B7570]",
+    hex: "#6B7570",
     isPulsing: false,
   },
   VERIFIED: {
     label: "Terverifikasi",
     shortLabel: "Terverifikasi",
-    badgeClass: "bg-sky-50 text-sky-700 border-sky-200",
-    dotClass: "bg-sky-600",
-    hex: "#0284c7",
+    badgeClass: "bg-[#ECEAE2] text-[#18201D] border-[#C8C5B8]",
+    dotClass: "bg-[#3B594E]",
+    hex: "#3B594E",
     isPulsing: false,
   },
   IN_PROGRESS: {
     label: "Sedang Ditangani",
     shortLabel: "Ditangani",
-    badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
-    dotClass: "bg-amber-600",
-    hex: "#d97706",
+    badgeClass: "bg-[#FDF6EE] text-[#7C4313] border-[#E3C6A4]",
+    dotClass: "bg-[#B56A24]",
+    hex: "#B56A24",
     isPulsing: false,
   },
   RESOLVED: {
     label: "Selesai Ditangani",
     shortLabel: "Selesai",
-    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    dotClass: "bg-emerald-600",
-    hex: "#059669",
+    badgeClass: "bg-[#E7EFEA] text-[#14362B] border-[#B7CEC3]",
+    dotClass: "bg-[#1B614B]",
+    hex: "#1B614B",
     isPulsing: false,
   },
   REJECTED: {
     label: "Ditolak",
     shortLabel: "Ditolak",
-    badgeClass: "bg-rose-50 text-rose-700 border-rose-200",
-    dotClass: "bg-rose-600",
-    hex: "#e11d48",
+    badgeClass: "bg-[#FDF2F2] text-[#8B2622] border-[#F5C2C0]",
+    dotClass: "bg-[#A8322D]",
+    hex: "#A8322D",
     isPulsing: false,
   },
 };
@@ -65,19 +65,19 @@ export const PRIORITY_LEVEL_CONFIG: Record<
 > = {
   LOW: {
     label: "Rendah",
-    badgeClass: "bg-zinc-50 text-zinc-600 border-zinc-200",
+    badgeClass: "bg-[#F5F4EE] text-[#4A5550] border-[#D8D6CC]",
   },
   MEDIUM: {
     label: "Sedang",
-    badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
+    badgeClass: "bg-[#ECEAE2] text-[#18201D] border-[#C8C5B8]",
   },
   HIGH: {
     label: "Tinggi",
-    badgeClass: "bg-orange-50 text-orange-800 border-orange-200",
+    badgeClass: "bg-[#FDF6EE] text-[#7C4313] border-[#E3C6A4]",
   },
   CRITICAL: {
     label: "Darurat",
-    badgeClass: "bg-red-50 text-red-700 border-red-300 font-semibold",
+    badgeClass: "bg-[#FDF2F2] text-[#8B2622] border-[#F5C2C0] font-semibold",
   },
 };
 
@@ -87,18 +87,18 @@ export const BLOG_STATUS_CONFIG: Record<
 > = {
   DRAFT: {
     label: "Draf",
-    badgeClass: "bg-zinc-100 text-zinc-700 border-zinc-300",
-    dotClass: "bg-zinc-500",
+    badgeClass: "bg-[#F5F4EE] text-[#4A5550] border-[#D8D6CC]",
+    dotClass: "bg-[#6B7570]",
   },
   PUBLISHED: {
     label: "Terbit",
-    badgeClass: "bg-teal-50 text-teal-800 border-teal-200",
-    dotClass: "bg-teal-600",
+    badgeClass: "bg-[#E7EFEA] text-[#14362B] border-[#B7CEC3]",
+    dotClass: "bg-[#1B614B]",
   },
   ARCHIVED: {
     label: "Diarsipkan",
-    badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
-    dotClass: "bg-amber-600",
+    badgeClass: "bg-[#FDF6EE] text-[#7C4313] border-[#E3C6A4]",
+    dotClass: "bg-[#B56A24]",
   },
 };
 
@@ -109,12 +109,12 @@ export const CATEGORY_DOMAIN_CONFIG: Record<
   INFRASTRUCTURE: {
     label: "Infrastruktur",
     filterLabel: "Infrastruktur Publik",
-    badgeClass: "bg-slate-100 text-slate-700 border-slate-300",
+    badgeClass: "bg-[#ECEAE2] text-[#18201D] border-[#C8C5B8]",
   },
   HEALTH_SANITATION: {
     label: "Kesehatan & Sanitasi",
     filterLabel: "Penyakit & Sanitasi",
-    badgeClass: "bg-teal-50 text-teal-800 border-teal-200",
+    badgeClass: "bg-[#E7EFEA] text-[#14362B] border-[#B7CEC3]",
   },
 };
 
@@ -124,15 +124,15 @@ export const AUDIT_ENTITY_CONFIG: Record<
 > = {
   REPORT: {
     label: "Tiket & Proyek",
-    badgeClass: "bg-sky-50 text-sky-700 border-sky-200",
+    badgeClass: "bg-[#ECEAE2] text-[#18201D] border-[#C8C5B8]",
   },
   BLOG_POST: {
     label: "Buletin Blog",
-    badgeClass: "bg-teal-50 text-teal-800 border-teal-200",
+    badgeClass: "bg-[#E7EFEA] text-[#14362B] border-[#B7CEC3]",
   },
   MASTER_DATA: {
     label: "Data Master",
-    badgeClass: "bg-zinc-100 text-zinc-700 border-zinc-300",
+    badgeClass: "bg-[#F5F4EE] text-[#4A5550] border-[#D8D6CC]",
   },
 };
 
@@ -142,17 +142,17 @@ export const ROLE_BADGE_CONFIG: Record<
 > = {
   WARGA: {
     label: "Warga",
-    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    badgeClass: "bg-[#E7EFEA] text-[#14362B] border-[#B7CEC3]",
     workspaceLabel: "Portal Pelaporan Warga",
   },
   PETUGAS: {
     label: "Petugas",
-    badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
+    badgeClass: "bg-[#FDF6EE] text-[#7C4313] border-[#E3C6A4]",
     workspaceLabel: "Operasi Lapangan",
   },
   ADMIN: {
     label: "Admin",
-    badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    badgeClass: "bg-[#ECEAE2] text-[#18201D] border-[#C8C5B8]",
     workspaceLabel: "Kabupaten Cirebon",
   },
 };
