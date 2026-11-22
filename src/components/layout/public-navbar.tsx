@@ -4,16 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@prisma/client";
-import {
-  Menu,
-  MapPin,
-  BookOpen,
-  LogIn,
-  LayoutDashboard,
-  Search,
-  ListChecks,
-  FilePlus2,
-} from "lucide-react";
+import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getRoleHomeDashboard } from "@/auth.config";
 import { CivicCareLogo } from "@/components/layout/civiccare-logo";
@@ -37,10 +28,11 @@ export interface PublicNavbarProps {
 }
 
 const NAV_LINKS = [
-  { label: "Cara Lapor", href: "/#cara-lapor", icon: ListChecks },
-  { label: "Lacak Tiket", href: "/#lacak-tiket", icon: Search },
-  { label: "Peta Pantauan", href: "/#peta-pantauan", icon: MapPin },
-  { label: "Buletin & Edukasi", href: "/blog", icon: BookOpen },
+  { label: "Layanan", href: "/#cakupan-layanan" },
+  { label: "Alur Kerja", href: "/#alur-penanganan" },
+  { label: "Bukti Foto", href: "/#tentang" },
+  { label: "Peta", href: "/#peta-pantauan" },
+  { label: "Buletin", href: "/blog" },
 ];
 
 export function PublicNavbar({ user }: PublicNavbarProps) {
@@ -48,29 +40,29 @@ export function PublicNavbar({ user }: PublicNavbarProps) {
   const [open, setOpen] = React.useState(false);
 
   const dashboardHref = user ? getRoleHomeDashboard(user.role) : "/login";
-  const reportHref =
-    user?.role === "WARGA" || user?.role === "ADMIN"
-      ? "/warga/lapor"
-      : "/login";
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-zinc-200/90 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90">
-      <div className="mx-auto flex h-20 max-w-[1380px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Co-Branded Kabupaten Cirebon + CivicCare Logo */}
+    <header className="sticky top-0 z-40 w-full border-b border-[#D8D6CC] bg-white">
+      <a
+        href="#konten-utama"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#14362B] focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-[#1B614B]"
+      >
+        Lewati ke konten utama
+      </a>
+
+      <div className="mx-auto flex h-20 max-w-[1280px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6E5E]"
+          className="shrink-0 rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
         >
           <CivicCareLogo size="md" />
         </Link>
 
-        {/* Desktop Navigation (Readable 15px-16px for all ages) */}
         <nav
           aria-label="Navigasi Publik"
-          className="hidden items-center gap-1.5 lg:flex"
+          className="hidden items-center gap-7 lg:flex xl:gap-9"
         >
           {NAV_LINKS.map((item) => {
-            const Icon = item.icon;
             const active =
               item.href === "/blog" && pathname.startsWith("/blog");
             return (
@@ -78,110 +70,98 @@ export function PublicNavbar({ user }: PublicNavbarProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6E5E]",
+                  "inline-flex min-h-11 items-center whitespace-nowrap text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
                   active
-                    ? "bg-emerald-50 text-[#0D6E5E]"
-                    : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
+                    ? "font-semibold text-[#14362B] underline decoration-[#1B614B] decoration-2 underline-offset-8"
+                    : "text-[#4A5550] hover:text-[#18201D]"
                 )}
               >
-                <Icon className="h-4 w-4 text-[#0D6E5E]" />
                 <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        {/* Desktop Right CTAs (Capsule Pills) */}
-        <div className="hidden items-center gap-2.5 md:flex">
-          <Link href={reportHref}>
-            <Button variant="outline" size="default">
-              <FilePlus2 className="h-4 w-4 text-[#0D6E5E]" />
-              <span>Buat Laporan</span>
-            </Button>
+        <div className="hidden shrink-0 items-center gap-5 lg:flex">
+          <Link
+            href="/#lacak-tiket"
+            className="inline-flex min-h-11 items-center whitespace-nowrap text-base font-semibold text-[#18201D] transition-colors hover:text-[#1B614B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
+          >
+            Cek Tiket
           </Link>
 
           {user ? (
-            <Link href={dashboardHref}>
-              <Button variant="primary" size="default">
-                <LayoutDashboard className="h-4 w-4" />
-                <span>Dashboard ({user.role})</span>
+            <Link href={dashboardHref} className="shrink-0">
+              <Button variant="pine" size="default" className="px-6 text-base">
+                <span>Dashboard</span>
               </Button>
             </Link>
           ) : (
-            <Link href="/login">
-              <Button variant="default" size="default">
-                <LogIn className="h-4 w-4" />
-                <span>Masuk / Demo</span>
+            <Link href="/login" className="shrink-0">
+              <Button variant="pine" size="default" className="px-6 text-base">
+                <span>Masuk</span>
               </Button>
             </Link>
           )}
         </div>
 
-        {/* Mobile Sheet Drawer Trigger */}
-        <div className="md:hidden">
+        <div className="flex items-center gap-3 lg:hidden">
+          <Link href={dashboardHref} className="hidden sm:inline-flex">
+            <Button variant="pine" size="default" className="px-5">
+              <span>{user ? "Dashboard" : "Masuk"}</span>
+            </Button>
+          </Link>
+
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button
                 variant="outline"
-                size="icon"
+                size="default"
                 aria-label="Buka menu navigasi"
-                className="h-11 w-11"
+                className="min-h-11 px-4"
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-5 w-5" aria-hidden="true" />
+                <span>Menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] bg-white p-6">
-              <SheetHeader className="border-b border-zinc-200 pb-4 text-left">
+            <SheetContent
+              side="right"
+              className="w-[300px] border-l border-[#D8D6CC] bg-white p-6"
+            >
+              <SheetHeader className="border-b border-[#D8D6CC] pb-4 text-left">
                 <SheetTitle>
-                  <CivicCareLogo size="sm" showSubtitle={false} />
+                  <CivicCareLogo size="sm" />
                 </SheetTitle>
               </SheetHeader>
 
-              <div className="mt-6 flex flex-col gap-2">
-                {NAV_LINKS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setOpen(false)}
-                      className="flex min-h-12 items-center gap-3 rounded-xl px-3.5 text-base font-semibold text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950"
-                    >
-                      <Icon className="h-5 w-5 text-[#0D6E5E]" />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
-                })}
-
-                <div className="mt-4 space-y-2.5 border-t border-zinc-200 pt-5">
+              <div className="mt-6 flex flex-col gap-1.5">
+                {NAV_LINKS.map((item) => (
                   <Link
-                    href={reportHref}
+                    key={item.href}
+                    href={item.href}
                     onClick={() => setOpen(false)}
-                    className="block"
+                    className="flex min-h-12 items-center rounded-[10px] px-4 text-base font-semibold text-[#18201D] hover:bg-[#F5F4EE]"
                   >
-                    <Button variant="outline" size="lg" className="w-full">
-                      <FilePlus2 className="h-4 w-4 text-[#0D6E5E]" />
-                      <span>Buat Laporan Baru</span>
-                    </Button>
+                    <span>{item.label}</span>
                   </Link>
+                ))}
 
+                <Link
+                  href="/#lacak-tiket"
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-12 items-center rounded-[10px] px-4 text-base font-semibold text-[#18201D] hover:bg-[#F5F4EE]"
+                >
+                  <span>Cek Tiket</span>
+                </Link>
+
+                <div className="mt-5 border-t border-[#D8D6CC] pt-5">
                   <Link
                     href={dashboardHref}
                     onClick={() => setOpen(false)}
                     className="block"
                   >
-                    <Button variant="primary" size="lg" className="w-full">
-                      {user ? (
-                        <>
-                          <LayoutDashboard className="h-4 w-4" />
-                          <span>Dashboard ({user.role})</span>
-                        </>
-                      ) : (
-                        <>
-                          <LogIn className="h-4 w-4" />
-                          <span>Masuk / 1-Click Demo</span>
-                        </>
-                      )}
+                    <Button variant="pine" size="lg" className="w-full">
+                      <span>{user ? "Dashboard" : "Masuk"}</span>
                     </Button>
                   </Link>
                 </div>

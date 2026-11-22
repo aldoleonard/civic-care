@@ -11,72 +11,59 @@ export interface CivicCareLogoProps {
 export function CivicCareLogo({
   theme = "light",
   size = "md",
-  showSubtitle = true,
+  showSubtitle = false,
   className,
 }: CivicCareLogoProps) {
   const isDark = theme === "dark";
 
   const shieldSizeClass =
     size === "lg"
-      ? "h-12 w-11"
+      ? "h-11 w-11"
       : size === "sm"
-        ? "h-9 w-8"
-        : "h-11 w-10";
+        ? "h-8 w-8"
+        : "h-10 w-10";
 
   return (
-    <div className={cn("inline-flex items-center gap-3", className)}>
-      {/* Co-Branded Emblem: Lambang Daerah Kabupaten Cirebon */}
+    <div className={cn("inline-flex shrink-0 items-center gap-3", className)}>
       <div
         className={cn(
-          "relative flex shrink-0 items-center justify-center rounded-xl border p-1",
-          isDark
-            ? "border-emerald-800/70 bg-[#0B352C]"
-            : "border-zinc-200/90 bg-white",
+          "relative flex shrink-0 items-center justify-center",
           shieldSizeClass
         )}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/logo-kab-cirebon.svg"
-          alt="Lambang Kabupaten Cirebon"
+          alt="Lambang Pemerintah Kabupaten Cirebon"
+          width={40}
+          height={44}
+          fetchPriority="high"
           className="h-full w-full object-contain"
         />
       </div>
 
-      <div className="leading-tight">
-        <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              "font-display font-bold tracking-tight",
-              size === "lg"
-                ? "text-xl sm:text-2xl"
-                : size === "sm"
-                  ? "text-base"
-                  : "text-lg sm:text-xl",
-              isDark ? "text-white" : "text-zinc-950"
-            )}
-          >
-            CivicCare
-          </span>
-          <span
-            className={cn(
-              "rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider",
-              isDark
-                ? "border-emerald-700/80 bg-emerald-950/90 text-[#D9F99D]"
-                : "border-amber-300/90 bg-amber-50 text-amber-900"
-            )}
-          >
-            KAB. CIREBON
-          </span>
-        </div>
+      <div className="leading-normal">
+        <span
+          className={cn(
+            "block whitespace-nowrap font-display font-bold leading-[1.25] tracking-tight",
+            size === "lg"
+              ? "text-2xl"
+              : size === "sm"
+                ? "text-lg"
+                : "text-xl",
+            isDark ? "text-white" : "text-[#18201D]"
+          )}
+        >
+          Civic Care
+        </span>
         {showSubtitle && (
           <span
             className={cn(
-              "block text-xs font-medium",
-              isDark ? "text-emerald-200/80" : "text-zinc-600"
+              "block whitespace-nowrap text-xs font-medium leading-normal",
+              isDark ? "text-[#C2CEC8]" : "text-[#4A5550]"
             )}
           >
-            Layanan Publik &amp; Surveilans Kesehatan
+            Kabupaten Cirebon
           </span>
         )}
       </div>
