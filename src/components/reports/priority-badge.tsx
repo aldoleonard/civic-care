@@ -13,13 +13,13 @@ export function PriorityBadge({ priority, className }: PriorityBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold",
         cfg.badgeClass,
         className
       )}
     >
       {priority === "CRITICAL" && (
-        <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+        <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       )}
       <span>{cfg.label}</span>
     </span>

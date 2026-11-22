@@ -3,25 +3,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#0D6E5E] focus:ring-offset-2",
+  "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#1B614B] focus:ring-offset-2",
   {
     variants: {
       variant: {
         default:
-          "border-transparent bg-[#072620] text-white",
+          "border-transparent bg-[#14362B] text-white",
         primary:
-          "border-transparent bg-[#0D6E5E] text-white",
+          "border-transparent bg-[#1B614B] text-white",
         lime:
-          "border-emerald-300 bg-[#D9F99D] text-[#072620]",
+          "border-[#B7CEC3] bg-[#E7EFEA] text-[#14362B]",
         secondary:
-          "border-zinc-200 bg-zinc-100 text-zinc-800",
+          "border-[#D8D6CC] bg-[#F5F4EE] text-[#18201D]",
         destructive:
-          "border-rose-200 bg-rose-50 text-rose-700",
+          "border-[#F5C2C0] bg-[#FDF2F2] text-[#8B2622]",
         outline:
-          "border-zinc-300 bg-white text-zinc-700",
-        warga: "border-emerald-200 bg-emerald-50 text-emerald-800",
-        petugas: "border-amber-200 bg-amber-50 text-amber-800",
-        admin: "border-indigo-200 bg-indigo-50 text-indigo-800",
+          "border-[#D8D6CC] bg-white text-[#4A5550]",
+        warga: "border-[#B7CEC3] bg-[#E7EFEA] text-[#14362B]",
+        petugas: "border-[#E3C6A4] bg-[#FDF6EE] text-[#7C4313]",
+        admin: "border-[#D8D6CC] bg-[#ECEAE2] text-[#18201D]",
       },
     },
     defaultVariants: {

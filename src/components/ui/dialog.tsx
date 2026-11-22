@@ -8,9 +8,15 @@ interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
+  maxWidthClass?: string;
 }
 
-export function Dialog({ open, onOpenChange, children }: DialogProps) {
+export function Dialog({
+  open,
+  onOpenChange,
+  children,
+  maxWidthClass = "max-w-lg",
+}: DialogProps) {
   React.useEffect(() => {
     if (!open) return;
 
@@ -39,11 +45,11 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
       aria-modal="true"
     >
       <div
-        className="fixed inset-0 bg-zinc-950/50 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-[#0E261E]/60"
         onClick={() => onOpenChange(false)}
         aria-hidden="true"
       />
-      <div className="relative z-10 w-full max-w-lg">{children}</div>
+      <div className={cn("relative z-10 w-full", maxWidthClass)}>{children}</div>
     </div>
   );
 }
@@ -60,7 +66,7 @@ export function DialogContent({
   return (
     <div
       className={cn(
-        "relative max-h-[90vh] overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-md",
+        "squircle-lg relative max-h-[90vh] overflow-y-auto border border-[#D8D6CC] bg-white p-6 shadow-xl sm:p-7",
         className
       )}
     >
@@ -69,9 +75,9 @@ export function DialogContent({
           type="button"
           onClick={onClose}
           aria-label="Tutup dialog"
-          className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6E5E]"
+          className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full text-[#4A5550] transition-colors hover:bg-[#F5F4EE] hover:text-[#18201D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
         >
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5" />
         </button>
       )}
       {children}

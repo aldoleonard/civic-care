@@ -12,7 +12,7 @@ export function DomainBadge({ domain, className }: DomainBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium",
+        "inline-flex items-center whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold",
         cfg.badgeClass,
         className
       )}
