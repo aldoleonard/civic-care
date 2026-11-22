@@ -29,68 +29,81 @@ function escapeXml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function generateReportSvg(
-  ticketNumber: string,
-  domainLabel: string,
-  categoryLabel: string,
-  title: string,
-  accentColor: string
-): string {
-  const safeTitle = escapeXml(title.slice(0, 52));
-  const safeMeta = escapeXml(`${domainLabel} • ${categoryLabel}`.toUpperCase());
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
-  <rect width="800" height="500" fill="#fafafa" />
-  <rect x="28" y="28" width="744" height="444" rx="10" fill="#ffffff" stroke="#e4e4e7" stroke-width="2" />
-  <rect x="52" y="52" width="220" height="32" rx="6" fill="${accentColor}" fill-opacity="0.12" stroke="${accentColor}" stroke-width="1" />
-  <text x="66" y="73" font-family="monospace" font-size="14" font-weight="bold" fill="#18181b">${ticketNumber}</text>
-  <text x="52" y="122" font-family="sans-serif" font-size="12" font-weight="600" fill="#71717a">${safeMeta}</text>
-  <text x="52" y="158" font-family="sans-serif" font-size="21" font-weight="bold" fill="#09090b">${safeTitle}</text>
-  <rect x="52" y="192" width="696" height="204" rx="8" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1.5" stroke-dasharray="6 4" />
-  <circle cx="400" cy="270" r="26" fill="${accentColor}" fill-opacity="0.16" stroke="${accentColor}" stroke-width="2" />
-  <circle cx="400" cy="270" r="8" fill="${accentColor}" />
-  <text x="400" y="326" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="600" fill="#3f3f46">Dokumentasi Visual Laporan Lapangan Kabupaten Cirebon</text>
-  <text x="400" y="352" text-anchor="middle" font-family="monospace" font-size="12" fill="#71717a">CIVICCARE HYBRID CIVICTECH • FIELD EVIDENCE ARCHIVE</text>
-  <text x="52" y="440" font-family="monospace" font-size="12" fill="#71717a">CivicCare • Portal Layanan Publik &amp; Surveilans Kabupaten Cirebon</text>
+function loadPhotoSvg(photoFileName: string, w = 800, h = 500): string {
+  const photosDir = path.join(process.cwd(), "public", "images", "photos");
+  const fullPath = path.join(photosDir, photoFileName);
+  const mime = photoFileName.endsWith(".webp") ? "image/webp" : "image/jpeg";
+  if (fs.existsSync(fullPath)) {
+    const b64 = fs.readFileSync(fullPath).toString("base64");
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+  <image href="data:${mime};base64,${b64}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" />
+</svg>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+  <rect width="${w}" height="${h}" fill="#14362B" />
 </svg>`;
 }
 
-function generateResolutionSvg(ticketNumber: string, title: string): string {
-  const safeTitle = escapeXml(title.slice(0, 50));
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
-  <rect width="800" height="500" fill="#ecfdf5" />
-  <rect x="28" y="28" width="744" height="444" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="2" />
-  <rect x="52" y="52" width="275" height="32" rx="6" fill="#059669" fill-opacity="0.12" stroke="#059669" stroke-width="1" />
-  <text x="66" y="73" font-family="monospace" font-size="14" font-weight="bold" fill="#065f46">RESOLVED • ${ticketNumber}</text>
-  <text x="52" y="122" font-family="sans-serif" font-size="13" font-weight="600" fill="#047857">DOKUMENTASI PENYELESAIAN WORK ORDER LAPANGAN</text>
-  <text x="52" y="158" font-family="sans-serif" font-size="21" font-weight="bold" fill="#09090b">${safeTitle}</text>
-  <rect x="52" y="192" width="696" height="204" rx="8" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.5" />
-  <circle cx="400" cy="270" r="28" fill="#059669" fill-opacity="0.16" stroke="#059669" stroke-width="2.5" />
-  <path d="M388 270 L396 279 L414 261" stroke="#059669" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-  <text x="400" y="326" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="600" fill="#065f46">Mitigasi Infrastruktur / Pengendalian Risiko Selesai</text>
-  <text x="400" y="352" text-anchor="middle" font-family="monospace" font-size="12" fill="#047857">STATUS: RESOLVED (TERMINAL VERIFIED)</text>
-  <text x="52" y="440" font-family="monospace" font-size="12" fill="#047857">CivicCare Field Response • Kabupaten Cirebon</text>
-</svg>`;
+function generateReportSvg(
+  _ticketNumber: string,
+  _domainLabel: string,
+  categoryLabel: string,
+  _title: string,
+  _accentColor: string
+): string {
+  const lower = categoryLabel.toLowerCase();
+  if (lower.includes("jalan") || lower.includes("jembatan")) {
+    return loadPhotoSvg("pothole-before.jpg");
+  }
+  if (lower.includes("pju") || lower.includes("penerangan") || lower.includes("lampu")) {
+    return loadPhotoSvg("streetlight-before.jpg");
+  }
+  if (lower.includes("drainase") || lower.includes("banjir")) {
+    return loadPhotoSvg("drainage-before.jpg");
+  }
+  if (lower.includes("dbd") || lower.includes("vektor") || lower.includes("nyamuk")) {
+    return loadPhotoSvg("dengue-health.jpg");
+  }
+  if (lower.includes("ispa") || lower.includes("udara")) {
+    return loadPhotoSvg("air-quality.jpg");
+  }
+  return loadPhotoSvg("water-sanitation.jpg");
+}
+
+function generateResolutionSvg(_ticketNumber: string, title: string): string {
+  const lower = title.toLowerCase();
+  if (lower.includes("jalan") || lower.includes("pengaspalan")) {
+    return loadPhotoSvg("road-after.webp");
+  }
+  if (lower.includes("pju") || lower.includes("lampu")) {
+    return loadPhotoSvg("streetlight-after.jpg");
+  }
+  if (lower.includes("drainase") || lower.includes("saluran")) {
+    return loadPhotoSvg("drainage-after.jpg");
+  }
+  if (lower.includes("dbd") || lower.includes("nyamuk")) {
+    return loadPhotoSvg("dengue-health.jpg");
+  }
+  if (lower.includes("asap") || lower.includes("udara")) {
+    return loadPhotoSvg("hero-cirebon.jpg");
+  }
+  return loadPhotoSvg("water-sanitation.jpg");
 }
 
 function generateBlogCoverSvg(
   index: number,
-  badgeLabel: string,
-  title: string,
-  accentColor: string
+  _badgeLabel: string,
+  _title: string,
+  _accentColor: string
 ): string {
-  const safeTitle = escapeXml(title.slice(0, 56));
-  const safeBadge = escapeXml(badgeLabel.toUpperCase());
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
-  <rect width="960" height="540" fill="#fafafa" />
-  <rect x="32" y="32" width="896" height="476" rx="12" fill="#ffffff" stroke="#e4e4e7" stroke-width="2" />
-  <rect x="64" y="64" width="320" height="34" rx="17" fill="${accentColor}" fill-opacity="0.12" stroke="${accentColor}" stroke-width="1" />
-  <text x="84" y="86" font-family="sans-serif" font-size="13" font-weight="700" fill="${accentColor}">${safeBadge}</text>
-  <text x="64" y="152" font-family="sans-serif" font-size="27" font-weight="700" fill="#09090b">${safeTitle}</text>
-  <rect x="64" y="196" width="832" height="220" rx="10" fill="#f4f4f5" stroke="#e4e4e7" stroke-width="1.5" />
-  <text x="480" y="294" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="600" fill="#27272a">Buletin Resmi Layanan Publik &amp; Surveilans Kesehatan</text>
-  <text x="480" y="326" text-anchor="middle" font-family="monospace" font-size="14" fill="#71717a">CIVICCARE KABUPATEN CIREBON • BULETIN #0${index}</text>
-  <text x="64" y="468" font-family="monospace" font-size="13" fill="#71717a">Pemerintah Kabupaten Cirebon • Portal Informasi Terverifikasi</text>
-</svg>`;
+  const map: Record<number, string> = {
+    1: "dengue-health.jpg",
+    2: "water-sanitation.jpg",
+    3: "drainage-after.jpg",
+    4: "road-after.webp",
+    5: "streetlight-after.jpg",
+  };
+  return loadPhotoSvg(map[index] ?? "hero-cirebon.jpg", 960, 600);
 }
 
 interface SeedReportBlueprint {
