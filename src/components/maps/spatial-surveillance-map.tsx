@@ -62,7 +62,7 @@ export default function SpatialSurveillanceMap({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-lg border border-zinc-200 ${heightClass}`}
+      className={`relative w-full overflow-hidden rounded-[10px] border border-[#D8D6CC] ${heightClass}`}
     >
       <MapContainer
         center={KABUPATEN_CIREBON_CENTER}
@@ -86,33 +86,35 @@ export default function SpatialSurveillanceMap({
               position={[report.latitude, report.longitude]}
               icon={iconMap[report.status]}
             >
-              <Popup maxWidth={276} minWidth={252}>
-                <div className="w-[248px] space-y-2 font-sans">
-                  <div className="flex items-center justify-between gap-2 border-b border-zinc-100 pb-1.5">
-                    <span className="font-mono text-[11px] font-semibold tabular-nums text-zinc-500">
+              <Popup maxWidth={288} minWidth={260}>
+                <div className="w-[256px] space-y-2.5 font-sans">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#D8D6CC] pb-2">
+                    <span className="font-mono text-xs font-semibold tabular-nums text-[#4A5550]">
                       {report.ticketNumber}
                     </span>
                     <span
-                      className={`inline-flex rounded-full border px-2 py-0 text-[10px] font-medium ${priorityCfg.badgeClass}`}
+                      className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${priorityCfg.badgeClass}`}
                     >
                       {priorityCfg.label}
                     </span>
                   </div>
 
                   {/* Thumbnail preview */}
-                  <div className="overflow-hidden rounded-md border border-zinc-200 bg-zinc-100">
+                  <div className="overflow-hidden rounded-[8px] border border-[#D8D6CC] bg-[#F5F4EE]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={report.evidenceImageUrl}
                       alt={report.title}
-                      className="h-24 w-full object-cover"
+                      width={256}
+                      height={120}
+                      className="h-28 w-full object-cover"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-1">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${statusCfg.badgeClass}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusCfg.badgeClass}`}
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${statusCfg.dotClass}`}
@@ -120,26 +122,26 @@ export default function SpatialSurveillanceMap({
                         {statusCfg.label}
                       </span>
                       <span
-                        className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ${domainCfg.badgeClass}`}
+                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${domainCfg.badgeClass}`}
                       >
                         {domainCfg.label}
                       </span>
                     </div>
-                    <p className="line-clamp-2 text-xs font-semibold leading-snug text-zinc-950">
+                    <p className="line-clamp-2 text-sm font-bold leading-snug text-[#18201D]">
                       {report.title}
                     </p>
-                    <p className="text-[11px] text-zinc-500">
-                      {report.categoryName} • {report.districtName}
+                    <p className="text-xs text-[#4A5550]">
+                      {report.categoryName} · {report.districtName}
                     </p>
                   </div>
 
                   {detailBasePath && (
-                    <div className="border-t border-zinc-100 pt-2">
+                    <div className="border-t border-[#D8D6CC] pt-2.5">
                       <Link
                         href={`${detailBasePath}/${report.id}`}
-                        className="inline-flex min-h-9 w-full items-center justify-center rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800"
+                        className="inline-flex min-h-10 w-full items-center justify-center rounded-full bg-[#14362B] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1B614B]"
                       >
-                        Lihat Detail Proyek →
+                        Lihat Detail Proyek
                       </Link>
                     </div>
                   )}

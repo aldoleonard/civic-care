@@ -27,10 +27,10 @@ const SpatialSurveillanceMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="relative h-[380px] w-full overflow-hidden rounded-2xl border border-zinc-200 sm:h-[460px] lg:h-[540px]">
+      <div className="relative h-[380px] w-full overflow-hidden rounded-[10px] border border-[#D8D6CC] sm:h-[460px] lg:h-[540px]">
         <Skeleton className="h-full w-full rounded-none" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-zinc-500">
-          <MapPin className="h-6 w-6 text-zinc-400" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[#4A5550]">
+          <MapPin className="h-6 w-6 text-[#4A5550]" aria-hidden="true" />
           <span className="font-mono text-sm">
             Memuat peta surveilans Kabupaten Cirebon...
           </span>
@@ -136,9 +136,8 @@ export function SpatialMapWrapper({
     Boolean(districtFilter);
 
   return (
-    <div className="space-y-4">
-      {/* Row 1: Official shadcn/ui Tabs for Hybrid Domain + Live Counter Badge */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <Tabs
           value={domainFilter}
           onValueChange={(val) =>
@@ -156,22 +155,24 @@ export function SpatialMapWrapper({
 
         <Badge
           variant="secondary"
-          className="px-3.5 py-1.5 font-mono text-xs font-semibold tabular-nums"
+          className="px-4 py-1.5 font-mono text-sm font-semibold tabular-nums"
         >
           Menampilkan {filteredReports.length} dari {reports.length} titik
         </Badge>
       </div>
 
-      {/* Row 2: Official shadcn/ui Select Dropdowns */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200/90 bg-[#F4F6F3] p-3.5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+      <div className="flex flex-col gap-3 border-b border-[#D8D6CC] pb-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
           <Select
             value={categoryFilter || "ALL"}
             onValueChange={(val) =>
               setCategoryFilter(val === "ALL" ? "" : val)
             }
           >
-            <SelectTrigger className="w-full lg:w-[225px]">
+            <SelectTrigger
+              aria-label="Filter Kategori"
+              className="w-full lg:w-[225px]"
+            >
               <SelectValue placeholder="Semua Kategori" />
             </SelectTrigger>
             <SelectContent>
@@ -190,7 +191,10 @@ export function SpatialMapWrapper({
               setDistrictFilter(val === "ALL" ? "" : val)
             }
           >
-            <SelectTrigger className="w-full lg:w-[195px]">
+            <SelectTrigger
+              aria-label="Filter Kecamatan"
+              className="w-full lg:w-[195px]"
+            >
               <SelectValue placeholder="Semua Kecamatan" />
             </SelectTrigger>
             <SelectContent>
@@ -209,7 +213,10 @@ export function SpatialMapWrapper({
               setStatusFilter(val as "ALL" | ReportStatus)
             }
           >
-            <SelectTrigger className="w-full lg:w-[195px]">
+            <SelectTrigger
+              aria-label="Filter Status"
+              className="w-full lg:w-[195px]"
+            >
               <SelectValue placeholder="Semua Status" />
             </SelectTrigger>
             <SelectContent>
@@ -228,7 +235,10 @@ export function SpatialMapWrapper({
               setPriorityFilter(val as "ALL" | PriorityLevel)
             }
           >
-            <SelectTrigger className="w-full lg:w-[180px]">
+            <SelectTrigger
+              aria-label="Filter Prioritas"
+              className="w-full lg:w-[180px]"
+            >
               <SelectValue placeholder="Semua Prioritas" />
             </SelectTrigger>
             <SelectContent>
@@ -254,27 +264,25 @@ export function SpatialMapWrapper({
                 setDistrictFilter("");
               }}
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Reset Filter</span>
             </Button>
           )}
         </div>
       </div>
 
-      {/* SSR-Safe Kabupaten Cirebon Map Canvas */}
       <SpatialSurveillanceMap
         reports={filteredReports}
         detailBasePath={detailBasePath}
         heightClass={heightClass}
       />
 
-      {/* Semantic Pin Legend */}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-medium text-zinc-600 sm:text-sm">
-        <span className="font-semibold text-zinc-800">Keterangan Pin Peta:</span>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-sm font-medium text-[#4A5550]">
+        <span className="font-semibold text-[#18201D]">Keterangan Pin Peta:</span>
         {allowedStatuses.map((st) => (
           <span key={st} className="inline-flex items-center gap-2">
             <span
-              className="h-3 w-3 rounded-full border border-white shadow-sm"
+              className="h-3 w-3 rounded-full border border-white"
               style={{ backgroundColor: REPORT_STATUS_CONFIG[st].hex }}
             />
             {REPORT_STATUS_CONFIG[st].label}
