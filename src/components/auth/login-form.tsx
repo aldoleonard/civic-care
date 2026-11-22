@@ -12,7 +12,6 @@ import {
   UserCheck,
   HardHat,
   ShieldCheck,
-  ArrowRight,
   ArrowLeft,
 } from "lucide-react";
 import { loginSchema, type LoginInput } from "@/lib/validations/auth";
@@ -50,7 +49,7 @@ const DEMO_ROLES: DemoRoleCardConfig[] = [
     role: "WARGA",
     title: "Demo Warga (Pelapor)",
     description:
-      "Laporkan masalah infrastruktur atau indikasi penyakit di peta Kabupaten Cirebon & pantau progres.",
+      "Laporkan kerusakan infrastruktur atau indikasi penyakit di peta Kabupaten Cirebon dan pantau progres.",
     email: "warga@civiccare.id",
     icon: UserCheck,
   },
@@ -58,7 +57,7 @@ const DEMO_ROLES: DemoRoleCardConfig[] = [
     role: "PETUGAS",
     title: "Demo Petugas (Tim Lapangan)",
     description:
-      "Triase prioritas, target SLA, verifikasi work order, & unggah bukti penanganan.",
+      "Triase prioritas, target SLA, verifikasi work order, dan unggah foto bukti penanganan.",
     email: "petugas@civiccare.id",
     icon: HardHat,
   },
@@ -66,7 +65,7 @@ const DEMO_ROLES: DemoRoleCardConfig[] = [
     role: "ADMIN",
     title: "Demo Admin (Pusat Pantauan)",
     description:
-      "Pantau analitik KPI lintas domain, kelola buletin resmi, & periksa audit log.",
+      "Pantau analitik KPI lintas domain, kelola buletin resmi, data master, dan periksa audit log.",
     email: "admin@civiccare.id",
     icon: ShieldCheck,
   },
@@ -129,41 +128,40 @@ export function LoginForm() {
   };
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-      {/* Left / Top Column: CivicCare Wordmark & Credentials Form */}
-      <Card className="lg:col-span-6">
-        <CardHeader className="space-y-3 border-b border-zinc-200/80 pb-5">
-          <div className="flex items-center justify-between gap-2">
+    <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+      {/* Left Column: Single Credentials Card */}
+      <Card className="rounded-2xl lg:col-span-6">
+        <CardHeader className="space-y-4 border-b border-[#D8D6CC] pb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href="/"
-              className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6E5E]"
+              className="rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
             >
               <CivicCareLogo size="md" />
             </Link>
 
             <Link
               href="/"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-4 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 sm:text-sm"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#D8D6CC] bg-[#F5F4EE] px-4 text-sm font-semibold text-[#18201D] transition-colors hover:bg-[#ECEAE2]"
             >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Beranda</span>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Kembali ke Beranda</span>
             </Link>
           </div>
 
           <div className="space-y-1.5 pt-2">
-            <CardTitle className="font-display text-xl font-bold text-zinc-950 sm:text-2xl">
-              Masuk ke Portal CivicCare
+            <CardTitle className="font-display text-2xl font-bold text-[#18201D]">
+              Masuk dengan Akun Resmi
             </CardTitle>
-            <CardDescription className="text-sm leading-relaxed text-zinc-600 sm:text-base">
-              Platform Pengaduan Layanan Publik &amp; Surveilans Kesehatan —
-              Kabupaten Cirebon.
+            <CardDescription className="max-w-[52ch] text-base leading-relaxed text-[#4A5550]">
+              Masukkan alamat email dan kata sandi akun CivicCare Anda.
             </CardDescription>
           </div>
         </CardHeader>
 
-        <CardContent className="pt-5">
+        <CardContent className="pt-6">
           {serverError && (
-            <Alert variant="destructive" className="mb-4">
+            <Alert variant="destructive" className="mb-5">
               <AlertCircle className="h-4 w-4" />
               <AlertTitle>Autentikasi Gagal</AlertTitle>
               <AlertDescription>{serverError}</AlertDescription>
@@ -172,56 +170,62 @@ export function LoginForm() {
 
           <form
             onSubmit={handleSubmit(onSubmitCredentials)}
-            className="space-y-4"
+            className="space-y-5"
             noValidate
           >
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label
                 htmlFor="email"
-                className="text-sm font-semibold text-zinc-800"
+                className="text-sm font-semibold text-[#18201D]"
               >
                 Alamat Email
               </Label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-zinc-400" />
+                <Mail
+                  className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4A5550]"
+                  aria-hidden="true"
+                />
                 <Input
                   id="email"
                   type="email"
                   placeholder="warga@civiccare.id"
                   autoComplete="email"
                   disabled={isAnyPending}
-                  className="h-11 pl-10"
+                  className="h-12 pl-10 text-base"
                   {...register("email")}
                 />
               </div>
               {errors.email && (
-                <p className="text-xs font-medium text-rose-600">
+                <p className="text-sm font-medium text-[#8B2622]">
                   {errors.email.message}
                 </p>
               )}
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label
                 htmlFor="password"
-                className="text-sm font-semibold text-zinc-800"
+                className="text-sm font-semibold text-[#18201D]"
               >
                 Kata Sandi
               </Label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-zinc-400" />
+                <Lock
+                  className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4A5550]"
+                  aria-hidden="true"
+                />
                 <Input
                   id="password"
                   type="password"
-                  placeholder="••••••••"
+                  placeholder="Masukkan kata sandi"
                   autoComplete="current-password"
                   disabled={isAnyPending}
-                  className="h-11 pl-10"
+                  className="h-12 pl-10 text-base"
                   {...register("password")}
                 />
               </div>
               {errors.password && (
-                <p className="text-xs font-medium text-rose-600">
+                <p className="text-sm font-medium text-[#8B2622]">
                   {errors.password.message}
                 </p>
               )}
@@ -236,7 +240,7 @@ export function LoginForm() {
             >
               {isCredentialsPending ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   <span>Memverifikasi Sesi...</span>
                 </>
               ) : (
@@ -245,34 +249,32 @@ export function LoginForm() {
             </Button>
           </form>
 
-          <p className="mt-5 border-t border-zinc-200/80 pt-4 text-xs text-zinc-500">
+          <p className="mt-6 max-w-[55ch] border-t border-[#D8D6CC] pt-5 text-sm leading-relaxed text-[#4A5550]">
             Sesi dilindungi enkripsi JWT HttpOnly dan pembatasan akses RBAC
-            berlapis (Middleware &amp; Server Guards).
+            berlapis pada Middleware dan Server Actions.
           </p>
         </CardContent>
       </Card>
 
-      {/* Right / Bottom Column: 1-Click Instant Demo Evaluator Card */}
-      <Card className="overflow-hidden border-emerald-900/20 lg:col-span-6">
-        <CardHeader className="space-y-2 border-b border-emerald-800/70 bg-[#072620] pb-5 text-white">
-          <div className="flex items-center justify-between gap-2">
-            <Badge className="border-transparent bg-[#D9F99D] font-mono text-xs font-bold text-[#072620] hover:bg-[#D9F99D]">
-              EVALUASI CEPAT 1-CLICK
-            </Badge>
-            <span className="font-mono text-xs text-emerald-200">
+      {/* Right Column: Open Section Header + 3 Standalone Solid Role Cards (Zero Nested Cards) */}
+      <div className="space-y-6 lg:col-span-6">
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <Badge variant="default">Evaluasi Cepat 1-Click</Badge>
+            <span className="font-mono text-sm font-semibold text-[#4A5550]">
               3 Peran RBAC
             </span>
           </div>
-          <CardTitle className="font-display text-lg font-bold text-white sm:text-xl">
+          <h2 className="font-display text-2xl font-bold text-[#18201D]">
             Akses Demo Instan (Tanpa Ketik Password)
-          </CardTitle>
-          <CardDescription className="text-sm leading-relaxed text-emerald-100/85">
-            Klik salah satu kartu peran di bawah untuk langsung masuk menggunakan
-            akun demo resmi Kabupaten Cirebon.
-          </CardDescription>
-        </CardHeader>
+          </h2>
+          <p className="max-w-[55ch] text-base leading-relaxed text-[#4A5550]">
+            Pilih salah satu peran di bawah untuk langsung masuk ke dashboard
+            sesuai tupoksi akun demo Kabupaten Cirebon.
+          </p>
+        </div>
 
-        <CardContent className="space-y-3.5 pt-5">
+        <div className="space-y-4">
           {DEMO_ROLES.map((item) => {
             const Icon = item.icon;
             const isThisLoading = activeDemoRole === item.role;
@@ -284,45 +286,44 @@ export function LoginForm() {
                 type="button"
                 disabled={isAnyPending}
                 onClick={() => handleDemoLogin(item.role)}
-                className="group flex min-h-[88px] w-full items-center justify-between gap-3 rounded-2xl border border-zinc-200/90 bg-white p-4 text-left transition-colors hover:border-[#0D6E5E] hover:bg-emerald-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6E5E] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="group flex w-full items-center justify-between gap-4 rounded-2xl border border-[#D8D6CC] bg-white p-6 text-left transition-colors hover:border-[#14362B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:p-7"
               >
-                <div className="flex items-start gap-3.5">
-                  <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-[#F4F6F3] text-[#072620] transition-colors group-hover:border-[#0D6E5E] group-hover:bg-[#072620] group-hover:text-[#D9F99D]">
+                <div className="flex items-start gap-4">
+                  <div className="mt-1 text-[#14362B]">
                     {isThisLoading ? (
-                      <Loader2 className="h-5 w-5 animate-spin text-[#0D6E5E] group-hover:text-[#D9F99D]" />
+                      <Loader2 className="h-6 w-6 animate-spin" />
                     ) : (
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-6 w-6" />
                     )}
                   </div>
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-display text-base font-bold text-zinc-950">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="font-display text-lg font-bold text-[#18201D]">
                         {item.title}
                       </span>
                       <span
-                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${roleBadge.badgeClass}`}
+                        className={`inline-flex rounded-full border px-3 py-0.5 text-xs font-semibold ${roleBadge.badgeClass}`}
                       >
-                        {item.role}
+                        {roleBadge.label}
                       </span>
                     </div>
-                    <p className="text-sm leading-relaxed text-zinc-600">
+                    <p className="max-w-[48ch] text-sm leading-relaxed text-[#4A5550] sm:text-base">
                       {item.description}
                     </p>
-                    <p className="font-mono text-xs text-zinc-500">
+                    <p className="font-mono text-sm text-[#4A5550]">
                       {item.email}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1 rounded-full bg-zinc-100 px-3.5 py-1.5 text-xs font-bold text-[#0D6E5E] transition-colors group-hover:bg-[#0D6E5E] group-hover:text-white">
-                  <span>{isThisLoading ? "Masuk..." : "Masuk"}</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </div>
+                <span className="shrink-0 rounded-full bg-[#E7EFEA] px-4 py-2 text-sm font-semibold text-[#14362B] transition-colors group-hover:bg-[#1B614B] group-hover:text-white">
+                  {isThisLoading ? "Masuk..." : "Masuk"}
+                </span>
               </button>
             );
           })}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
