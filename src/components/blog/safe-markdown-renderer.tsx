@@ -22,47 +22,47 @@ function sanitizeHref(href?: string): string {
 
 const markdownComponents: Components = {
   h1: ({ children }) => (
-    <h2 className="mb-4 mt-8 text-2xl font-semibold tracking-tight text-zinc-950">
+    <h2 className="mb-4 mt-8 font-display text-2xl font-bold tracking-tight text-[#18201D]">
       {children}
     </h2>
   ),
   h2: ({ children }) => (
-    <h2 className="mb-3 mt-8 text-xl font-semibold tracking-tight text-zinc-950">
+    <h2 className="mb-3 mt-8 font-display text-xl font-bold tracking-tight text-[#18201D]">
       {children}
     </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="mb-2.5 mt-6 text-lg font-semibold tracking-tight text-zinc-950">
+    <h3 className="mb-2.5 mt-6 font-display text-lg font-bold tracking-tight text-[#18201D]">
       {children}
     </h3>
   ),
   p: ({ children }) => (
-    <p className="mb-5 text-base leading-relaxed text-zinc-800 sm:text-[17px]">
+    <p className="mb-5 max-w-none text-base leading-[1.75] text-[#2B3531] sm:text-[17px]">
       {children}
     </p>
   ),
   ul: ({ children }) => (
-    <ul className="mb-5 list-disc space-y-2 pl-6 text-base leading-relaxed text-zinc-800 sm:text-[17px]">
+    <ul className="mb-5 max-w-none list-disc space-y-2.5 pl-6 text-base leading-[1.7] text-[#2B3531] sm:text-[17px]">
       {children}
     </ul>
   ),
   ol: ({ children }) => (
-    <ol className="mb-5 list-decimal space-y-2 pl-6 text-base leading-relaxed text-zinc-800 sm:text-[17px]">
+    <ol className="mb-5 max-w-none list-decimal space-y-2.5 pl-6 text-base leading-[1.7] text-[#2B3531] sm:text-[17px]">
       {children}
     </ol>
   ),
-  li: ({ children }) => <li className="pl-1">{children}</li>,
+  li: ({ children }) => <li className="max-w-none pl-1">{children}</li>,
   blockquote: ({ children }) => (
-    <blockquote className="my-6 rounded-r-md border-l-2 border-teal-700 bg-zinc-100/70 px-4 py-3 text-sm leading-relaxed text-zinc-700 [&>p]:mb-0">
+    <blockquote className="my-6 max-w-none rounded-none border-l-2 border-[#1B614B] bg-[#F4F7F5] px-5 py-4 text-[15px] leading-[1.65] text-[#18201D] [&>p]:mb-0">
       {children}
     </blockquote>
   ),
   strong: ({ children }) => (
-    <strong className="font-semibold text-zinc-950">{children}</strong>
+    <strong className="font-semibold text-[#18201D]">{children}</strong>
   ),
-  em: ({ children }) => <em className="italic text-zinc-800">{children}</em>,
+  em: ({ children }) => <em className="italic text-[#2B3531]">{children}</em>,
   code: ({ children }) => (
-    <code className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-zinc-900">
+    <code className="rounded bg-[#F4F7F5] px-1.5 py-0.5 font-mono text-xs text-[#14362B]">
       {children}
     </code>
   ),
@@ -75,13 +75,13 @@ const markdownComponents: Components = {
         href={safeUrl}
         rel={isExternal ? "noopener noreferrer nofollow" : undefined}
         target={isExternal ? "_blank" : undefined}
-        className="font-medium text-teal-700 underline underline-offset-4 hover:text-teal-800"
+        className="font-semibold text-[#1B614B] underline underline-offset-4 hover:text-[#144B3A]"
       >
         {children}
       </a>
     );
   },
-  hr: () => <hr className="my-8 border-zinc-200" />,
+  hr: () => <hr className="my-8 border-[#DCE4DF]" />,
 };
 
 /**
