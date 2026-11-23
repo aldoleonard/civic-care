@@ -21,10 +21,10 @@ export function CivicCareLogo({
       ? "h-11 w-11"
       : size === "sm"
         ? "h-8 w-8"
-        : "h-10 w-10";
+        : "h-9 w-9";
 
   return (
-    <div className={cn("inline-flex shrink-0 items-center gap-3", className)}>
+    <div className={cn("inline-flex shrink-0 items-center gap-2.5", className)}>
       <div
         className={cn(
           "relative flex shrink-0 items-center justify-center",
@@ -35,23 +35,23 @@ export function CivicCareLogo({
         <img
           src="/images/logo-kab-cirebon.svg"
           alt="Lambang Pemerintah Kabupaten Cirebon"
-          width={40}
-          height={44}
+          width={36}
+          height={40}
           fetchPriority="high"
           className="h-full w-full object-contain"
         />
       </div>
 
-      <div className="leading-normal">
+      <div className="leading-none">
         <span
           className={cn(
-            "block whitespace-nowrap font-display font-bold leading-[1.25] tracking-tight",
+            "block whitespace-nowrap font-brand font-bold leading-none tracking-[-0.02em] transition-colors duration-200",
             size === "lg"
-              ? "text-2xl"
+              ? "text-[28px]"
               : size === "sm"
-                ? "text-lg"
-                : "text-xl",
-            isDark ? "text-white" : "text-[#18201D]"
+                ? "text-xl"
+                : "text-[24px] sm:text-[26px]",
+            isDark ? "text-white" : "text-[#0E261E]"
           )}
         >
           Civic Care
@@ -59,7 +59,7 @@ export function CivicCareLogo({
         {showSubtitle && (
           <span
             className={cn(
-              "block whitespace-nowrap text-xs font-medium leading-normal",
+              "mt-1 block whitespace-nowrap text-xs font-medium leading-normal",
               isDark ? "text-[#C2CEC8]" : "text-[#4A5550]"
             )}
           >
