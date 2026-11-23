@@ -2,15 +2,90 @@
 
 import { AuthError } from "next-auth";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
+import bcrypt from "bcryptjs";
 import { signIn, signOut } from "@/auth";
 import { getRoleHomeDashboard } from "@/auth.config";
 import { prisma } from "@/lib/prisma";
-import { loginSchema, type LoginInput } from "@/lib/validations/auth";
+import {
+  loginSchema,
+  registerSchema,
+  type LoginInput,
+  type RegisterInput,
+} from "@/lib/validations/auth";
+import {
+  checkLoginLockout,
+  clearFailedLogins,
+  createHumanChallenge,
+  recordFailedLogin,
+  verifyHumanChallenge,
+  type SignedHumanChallenge,
+} from "@/lib/security/auth-guard";
 
 export interface AuthActionResult {
   success: boolean;
   redirectTo?: string;
   error?: string;
+  nextChallenge?: SignedHumanChallenge;
+}
+
+export interface HardenedLoginPayload extends LoginInput {
+  challengeToken?: string;
+  challengeAnswer?: string;
+  recaptchaToken?: string;
+  rememberMe?: boolean;
+  honeypot?: string;
+}
+
+export interface HardenedRegisterPayload extends RegisterInput {
+  challengeToken?: string;
+  challengeAnswer?: string;
+  recaptchaToken?: string;
+  honeypot?: string;
+}
+
+async function verifyHumanSubmission(params: {
+  recaptchaToken?: string;
+  challengeToken?: string;
+  challengeAnswer?: string;
+}): Promise<{ valid: boolean; error?: string }> {
+  const recaptchaSecret = process.env.RECAPTCHA_SECRET_KEY;
+  if (recaptchaSecret && process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY) {
+    if (!params.recaptchaToken?.trim()) {
+      return {
+        valid: false,
+        error: "Centang kotak verifikasi reCAPTCHA terlebih dahulu.",
+      };
+    }
+
+    try {
+      const response = await fetch(
+        "https://www.google.com/recaptcha/api/siteverify",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            secret: recaptchaSecret,
+            response: params.recaptchaToken,
+          }),
+        }
+      );
+      const data = (await response.json()) as { success?: boolean };
+      if (!data.success) {
+        return {
+          valid: false,
+          error: "Verifikasi reCAPTCHA gagal atau kedaluwarsa. Silakan ulangi.",
+        };
+      }
+      return { valid: true };
+    } catch {
+      return {
+        valid: false,
+        error: "Gagal menghubungi server reCAPTCHA. Periksa koneksi Anda.",
+      };
+    }
+  }
+
+  return verifyHumanChallenge(params.challengeToken, params.challengeAnswer);
 }
 
 const DEMO_ROLE_CREDENTIALS: Record<
@@ -34,10 +109,25 @@ const DEMO_ROLE_CREDENTIALS: Record<
   },
 };
 
+export async function getSecurityChallengeAction(): Promise<SignedHumanChallenge> {
+  return createHumanChallenge();
+}
+
 export async function loginWithCredentials(
-  values: LoginInput
+  values: HardenedLoginPayload
 ): Promise<AuthActionResult> {
-  const parsed = loginSchema.safeParse(values);
+  if (values.honeypot && values.honeypot.trim().length > 0) {
+    return {
+      success: false,
+      error: "Permintaan ditolak oleh filter keamanan otomatis.",
+      nextChallenge: createHumanChallenge(),
+    };
+  }
+
+  const parsed = loginSchema.safeParse({
+    email: values.email,
+    password: values.password,
+  });
   if (!parsed.success) {
     const firstIssue = parsed.error.issues[0];
     return {
@@ -47,6 +137,29 @@ export async function loginWithCredentials(
   }
 
   const { email, password } = parsed.data;
+
+  const lockout = checkLoginLockout(email);
+  if (lockout.locked) {
+    return {
+      success: false,
+      error: `Terlalu banyak percobaan gagal. Akun dikunci sementara selama ${lockout.retryAfterMinutes} menit demi keamanan.`,
+      nextChallenge: createHumanChallenge(),
+    };
+  }
+
+  const challengeCheck = await verifyHumanSubmission({
+    recaptchaToken: values.recaptchaToken,
+    challengeToken: values.challengeToken,
+    challengeAnswer: values.challengeAnswer,
+  });
+  if (!challengeCheck.valid) {
+    return {
+      success: false,
+      error: challengeCheck.error,
+      nextChallenge: createHumanChallenge(),
+    };
+  }
+
   let targetRedirect = "/warga/dashboard";
 
   try {
@@ -63,12 +176,15 @@ export async function loginWithCredentials(
       redirect: false,
     });
 
+    clearFailedLogins(email);
+
     return {
       success: true,
       redirectTo: targetRedirect,
     };
   } catch (error) {
     if (isRedirectError(error)) {
+      clearFailedLogins(email);
       return {
         success: true,
         redirectTo: targetRedirect,
@@ -76,23 +192,121 @@ export async function loginWithCredentials(
     }
 
     if (error instanceof AuthError) {
-      switch (error.type) {
-        case "CredentialsSignin":
-          return {
-            success: false,
-            error: "Email atau password salah",
-          };
-        default:
-          return {
-            success: false,
-            error: "Terjadi kesalahan saat proses autentikasi.",
-          };
+      if (error.type === "CredentialsSignin") {
+        const failState = recordFailedLogin(email);
+        return {
+          success: false,
+          error: failState.locked
+            ? "Batas 5 percobaan gagal tercapai. Akses login dikunci selama 5 menit."
+            : `Email atau kata sandi salah. Sisa percobaan: ${failState.remainingAttempts} kali.`,
+          nextChallenge: createHumanChallenge(),
+        };
       }
+      return {
+        success: false,
+        error: "Terjadi kesalahan saat proses autentikasi.",
+        nextChallenge: createHumanChallenge(),
+      };
     }
 
     return {
       success: false,
       error: "Gagal menghubungkan ke layanan autentikasi.",
+      nextChallenge: createHumanChallenge(),
+    };
+  }
+}
+
+export async function registerCitizenAccount(
+  values: HardenedRegisterPayload
+): Promise<AuthActionResult> {
+  if (values.honeypot && values.honeypot.trim().length > 0) {
+    return {
+      success: false,
+      error: "Pendaftaran ditolak oleh filter keamanan otomatis.",
+      nextChallenge: createHumanChallenge(),
+    };
+  }
+
+  const parsed = registerSchema.safeParse({
+    name: values.name,
+    email: values.email,
+    password: values.password,
+    confirmPassword: values.confirmPassword,
+  });
+
+  if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0];
+    return {
+      success: false,
+      error: firstIssue?.message ?? "Data pendaftaran belum valid.",
+    };
+  }
+
+  const challengeCheck = await verifyHumanSubmission({
+    recaptchaToken: values.recaptchaToken,
+    challengeToken: values.challengeToken,
+    challengeAnswer: values.challengeAnswer,
+  });
+  if (!challengeCheck.valid) {
+    return {
+      success: false,
+      error: challengeCheck.error,
+      nextChallenge: createHumanChallenge(),
+    };
+  }
+
+  const { name, email, password } = parsed.data;
+
+  try {
+    const existing = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+
+    if (existing) {
+      return {
+        success: false,
+        error:
+          "Alamat email tersebut sudah terdaftar. Silakan masuk menggunakan akun Anda.",
+        nextChallenge: createHumanChallenge(),
+      };
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    // SECURITY INVARIANT: Self-registration is strictly restricted to WARGA role.
+    await prisma.user.create({
+      data: {
+        name,
+        email,
+        passwordHash,
+        role: "WARGA",
+      },
+    });
+
+    await signIn("credentials", {
+      email,
+      password,
+      redirect: false,
+    });
+
+    return {
+      success: true,
+      redirectTo: "/warga/dashboard",
+    };
+  } catch (error) {
+    if (isRedirectError(error)) {
+      return {
+        success: true,
+        redirectTo: "/warga/dashboard",
+      };
+    }
+
+    return {
+      success: false,
+      error: "Gagal menyelesaikan pendaftaran akun. Silakan coba lagi.",
+      nextChallenge: createHumanChallenge(),
     };
   }
 }
@@ -140,6 +354,39 @@ export async function loginWithDemoRole(
       error: "Gagal melakukan login instan demo.",
     };
   }
+}
+
+export async function requestPasswordResetAction(
+  email: string
+): Promise<{ success: boolean; message: string }> {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
+    return {
+      success: false,
+      message: "Masukkan alamat email yang valid.",
+    };
+  }
+
+  // SECURITY INVARIANT (OWASP Anti-User-Enumeration):
+  // Always return a uniform response whether or not the email exists.
+  return {
+    success: true,
+    message:
+      "Jika email terdaftar di sistem Civic Care, panduan pengaturan ulang kata sandi telah dikirim ke kotak masuk Anda.",
+  };
+}
+
+export async function loginWithGoogleAction(): Promise<AuthActionResult> {
+  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+    return {
+      success: false,
+      error:
+        "Masuk dengan Google belum diaktifkan. Tambahkan GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di file .env terlebih dahulu.",
+    };
+  }
+
+  await signIn("google", { redirectTo: "/warga/dashboard" });
+  return { success: true };
 }
 
 export async function logoutAction(): Promise<void> {

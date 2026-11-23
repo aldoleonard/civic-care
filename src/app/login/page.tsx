@@ -1,39 +1,149 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft, Camera, MapPin, Navigation } from "lucide-react";
+import { createHumanChallenge } from "@/lib/security/auth-guard";
+import { CivicCareLogo } from "@/components/layout/civiccare-logo";
 import { LoginForm } from "@/components/auth/login-form";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
-  title: "Masuk Portal | CivicCare Kabupaten Cirebon",
+  title: "Masuk & Daftar Portal | Civic Care Kabupaten Cirebon",
   description:
-    "Masuk ke Platform Pengaduan Layanan Publik & Surveilans Kesehatan Kabupaten Cirebon menggunakan akun kredensial atau Akses Demo Instan 1-Click.",
+    "Masuk atau daftar akun warga ke Portal Pengaduan Infrastruktur dan Kesehatan Kabupaten Cirebon.",
 };
 
+const PLATFORM_FEATURES = [
+  {
+    icon: MapPin,
+    title: "Kirim Laporan dengan Lokasi",
+    description:
+      "Sertakan foto lapangan dan titik peta agar tim dinas langsung menemukan lokasi.",
+  },
+  {
+    icon: Navigation,
+    title: "Lacak Progres di Peta Cirebon",
+    description:
+      "Lihat status penanganan dari verifikasi sampai pengerjaan tanpa perlu bolak-balik bertanya.",
+  },
+  {
+    icon: Camera,
+    title: "Bukti Foto Setelah Selesai",
+    description:
+      "Setiap tiket ditutup bersama foto hasil perbaikan dan catatan resmi petugas.",
+  },
+];
+
 export default function LoginPage() {
+  const initialChallenge = createHumanChallenge();
+  const googleEnabled = Boolean(
+    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+  );
+  const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "";
+
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-[#F5F4EE]">
-      <div className="border-b border-[#2A5244] bg-[#14362B] py-10 text-white sm:py-12">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <p className="text-sm font-semibold text-[#C2CEC8]">
-            Pemerintah Kabupaten Cirebon · Gerbang Autentikasi Terpadu
-          </p>
-          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-4xl">
-            Portal Akses Warga, Tim Lapangan, &amp; Pusat Pantauan
-          </h1>
-          <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-[#E8ECE9]">
-            Gunakan kredensial resmi Anda atau pilih salah satu peran evaluasi
-            1-Click Demo di sebelah kanan untuk menguji hak akses RBAC secara
-            langsung.
-          </p>
+    <div className="grid min-h-[100dvh] grid-cols-1 bg-white text-[#18201D] lg:grid-cols-12">
+      {/* Left Editorial Brand & Feature Panel (Sticky Full-Viewport on Desktop) */}
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#0E261E] p-10 text-white lg:sticky lg:top-0 lg:col-span-5 lg:flex lg:h-[100dvh] xl:p-14">
+        {/* Clean Cirebon Landscape Photograph (Zero Clashing SVG Overlay) */}
+        <div className="pointer-events-none absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/photos/hero-cirebon.jpg"
+            alt=""
+            aria-hidden="true"
+            className="h-full w-full object-cover object-center opacity-45"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0E261E]/75 via-[#0E261E]/70 to-[#0E261E]/95" />
         </div>
-      </div>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <LoginForm />
+        <div className="relative z-10 flex items-center justify-between">
+          <Link
+            href="/"
+            className="squircle-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <CivicCareLogo size="md" theme="dark" />
+          </Link>
+        </div>
+
+        <div className="relative z-10 my-auto py-12">
+          <p className="text-sm font-semibold text-[#A5D1BC]">
+            Pemerintah Kabupaten Cirebon
+          </p>
+          <h1 className="mt-3 max-w-[18ch] font-display text-4xl font-bold leading-[1.15] tracking-[-0.02em] text-white xl:text-[42px]">
+            Lapor Masalah Lingkungan, Pantau Sampai Tuntas
+          </h1>
+          <p className="mt-4 max-w-[44ch] text-base leading-[1.65] text-[#DCE6E1]">
+            Dari jalan rusak dan lampu padam hingga temuan jentik DBD, setiap
+            aduan warga tercatat dan dipantau langsung.
+          </p>
+
+          <ul className="mt-10 space-y-5 border-t border-white/15 pt-8">
+            {PLATFORM_FEATURES.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li
+                  key={item.title}
+                  className="flex w-full max-w-none items-start gap-4"
+                >
+                  <span className="squircle-sm mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center bg-white/10 text-[#A5D1BC] ring-1 ring-white/15">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-sm font-bold text-white">
+                      {item.title}
+                    </h2>
+                    <p className="mt-1 text-sm leading-[1.55] text-[#DCE6E1]">
+                      {item.description}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <p className="relative z-10 text-xs text-[#A5D1BC]">
+          &copy; {new Date().getFullYear()} Civic Care, Pemerintah Kabupaten
+          Cirebon.
+        </p>
+      </aside>
+
+      {/* Right Auth Workspace */}
+      <main
+        id="konten-utama"
+        className="flex flex-col justify-between px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-5 sm:px-8 sm:py-6 lg:col-span-7 lg:justify-start lg:px-12 lg:py-8 xl:px-16"
+      >
+        {/* Top Navigation Row */}
+        <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-4">
+          <Link href="/" className="lg:hidden">
+            <CivicCareLogo size="sm" theme="light" />
+          </Link>
+
+          <Link
+            href="/"
+            className="civic-link-underline-tight inline-flex items-center gap-1.5 text-base font-semibold text-[#1B614B] transition-colors duration-150 hover:text-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] lg:ml-auto"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Kembali ke Beranda</span>
+          </Link>
+        </div>
+
+        {/* Auth Form Anchored at Fixed Top Offset (Zero Vertical Jump Between Masuk & Daftar) */}
+        <div className="mx-auto mt-6 w-full max-w-xl sm:mt-8">
+          <LoginForm
+            initialChallenge={initialChallenge}
+            googleEnabled={googleEnabled}
+            recaptchaSiteKey={recaptchaSiteKey}
+          />
+        </div>
+
+        {/* Mobile/Tablet Quiet Footer */}
+        <p className="mx-auto w-full max-w-xl border-t border-[#DCE4DF] pt-5 text-center text-xs text-[#4A5550] lg:hidden">
+          &copy; {new Date().getFullYear()} Civic Care, Pemerintah Kabupaten
+          Cirebon.
+        </p>
       </main>
-
-      <footer className="border-t border-[#D8D6CC] bg-white py-6 text-center text-sm text-[#4A5550]">
-        CivicCare Kabupaten Cirebon · Dilindungi Kontrol Akses RBAC &amp; Buku
-        Besar Audit Permanen
-      </footer>
     </div>
   );
 }
