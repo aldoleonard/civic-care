@@ -3,42 +3,242 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import type { CategoryDomain, PriorityLevel, ReportStatus } from "@prisma/client";
-import { MapPin, RotateCcw } from "lucide-react";
+import { Check, ChevronDown, MapPin, RotateCcw } from "lucide-react";
 import type { SpatialMapRecord } from "@/components/maps/spatial-surveillance-map";
 import {
   REPORT_STATUS_CONFIG,
   PRIORITY_LEVEL_CONFIG,
   CATEGORY_DOMAIN_CONFIG,
 } from "@/lib/status-meta";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 const SpatialSurveillanceMap = dynamic(
   () => import("./spatial-surveillance-map"),
   {
     ssr: false,
     loading: () => (
-      <div className="relative h-[380px] w-full overflow-hidden rounded-[10px] border border-[#D8D6CC] sm:h-[460px] lg:h-[540px]">
-        <Skeleton className="h-full w-full rounded-none" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[#4A5550]">
-          <MapPin className="h-6 w-6 text-[#4A5550]" aria-hidden="true" />
-          <span className="font-mono text-sm">
-            Memuat peta surveilans Kabupaten Cirebon...
-          </span>
+      <div
+        aria-busy="true"
+        aria-label="Memuat peta Kabupaten Cirebon"
+        className="squircle-lg relative h-[380px] w-full overflow-hidden border border-[#DCE4DF] bg-[#F2F6F3] sm:h-[460px] lg:h-[520px]"
+      >
+        {/* Subtle Cartographic Contour & Road Grid Skeleton */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 960 520"
+          fill="none"
+          preserveAspectRatio="xMidYMid slice"
+          className="absolute inset-0 h-full w-full"
+        >
+          <path
+            d="M-40 120 C 180 90, 320 180, 560 140 C 740 110, 860 160, 1000 130"
+            stroke="#DCE6DF"
+            strokeWidth="2"
+          />
+          <path
+            d="M-40 280 C 200 240, 380 340, 620 270 C 780 220, 880 290, 1000 260"
+            stroke="#DCE6DF"
+            strokeWidth="2"
+          />
+          <path
+            d="M-40 420 C 210 380, 410 460, 660 400 C 800 370, 900 410, 1000 390"
+            stroke="#E3ECE6"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M220 -20 C 240 160, 200 320, 260 540"
+            stroke="#DCE6DF"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M540 -20 C 510 180, 580 340, 530 540"
+            stroke="#DCE6DF"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M780 -20 C 760 150, 820 310, 770 540"
+            stroke="#E3ECE6"
+            strokeWidth="1.5"
+          />
+        </svg>
+
+        {/* Subtle Pulsing Marker Placeholders */}
+        <span
+          aria-hidden="true"
+          className="absolute left-[26%] top-[34%] h-3.5 w-3.5 animate-pulse rounded-full bg-[#1B614B]/35 ring-4 ring-[#1B614B]/10"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute left-[62%] top-[28%] h-3.5 w-3.5 animate-pulse rounded-full bg-[#0284C7]/35 ring-4 ring-[#0284C7]/10"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute left-[48%] top-[68%] h-3.5 w-3.5 animate-pulse rounded-full bg-[#D97706]/35 ring-4 ring-[#D97706]/10"
+        />
+
+        {/* Mock Zoom Control Placeholder */}
+        <div
+          aria-hidden="true"
+          className="squircle-sm absolute left-4 top-4 flex flex-col overflow-hidden border border-[#DCE4DF] bg-white/90"
+        >
+          <span className="h-8 w-8 border-b border-[#DCE4DF]" />
+          <span className="h-8 w-8" />
+        </div>
+
+        {/* Clean Centered Loading Indicator */}
+        <div className="absolute inset-0 flex items-center justify-center p-4">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-[#DCE4DF] bg-white px-5 py-2.5 text-sm font-semibold text-[#14362B] shadow-[0_6px_20px_rgba(14,38,30,0.08)]">
+            <MapPin
+              className="h-4 w-4 animate-pulse text-[#1B614B]"
+              aria-hidden="true"
+            />
+            <span>Memuat peta Kabupaten Cirebon...</span>
+          </div>
         </div>
       </div>
     ),
   }
 );
+
+interface FilterOption {
+  value: string;
+  label: string;
+}
+
+interface NonBlockingFilterSelectProps {
+  ariaLabel: string;
+  value: string;
+  options: FilterOption[];
+  onChange: (value: string) => void;
+  className?: string;
+}
+
+/**
+ * Lightweight accessible dropdown that never locks body scroll and
+ * automatically closes when the user scrolls the page.
+ */
+function NonBlockingFilterSelect({
+  ariaLabel,
+  value,
+  options,
+  onChange,
+  className,
+}: NonBlockingFilterSelectProps) {
+  const [open, setOpen] = React.useState(false);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  const selectedLabel =
+    options.find((opt) => opt.value === value)?.label ?? options[0]?.label ?? "";
+
+  React.useEffect(() => {
+    if (!open) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+
+    const handleScroll = (event: Event) => {
+      if (
+        containerRef.current &&
+        event.target instanceof Node &&
+        containerRef.current.contains(event.target)
+      ) {
+        return;
+      }
+      setOpen(false);
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [open]);
+
+  return (
+    <div ref={containerRef} className={cn("relative", className)}>
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className={cn(
+          "squircle-md flex min-h-11 w-full items-center justify-between gap-2 whitespace-nowrap border bg-white px-4 py-2.5 text-sm font-medium text-[#18201D] transition-colors focus:outline-none",
+          open
+            ? "border-[#1B614B]"
+            : "border-[#DCE4DF] hover:border-[#1B614B]"
+        )}
+      >
+        <span className="truncate">{selectedLabel}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            "h-4 w-4 shrink-0 text-[#4A5550] transition-transform duration-200 ease-out",
+            open && "rotate-180 text-[#1B614B]"
+          )}
+        />
+      </button>
+
+      {open && (
+        <ul
+          role="listbox"
+          aria-label={ariaLabel}
+          className="squircle-md absolute left-0 top-[calc(100%+6px)] z-[450] max-h-64 w-max min-w-full max-w-[min(340px,calc(100vw-2rem))] overflow-y-auto overflow-x-hidden overscroll-contain border border-[#DCE4DF] bg-white p-1.5 shadow-[0_10px_28px_-4px_rgba(14,38,30,0.14)]"
+        >
+          {options.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <li
+                key={opt.value}
+                role="option"
+                aria-selected={isSelected}
+                className="w-full max-w-none"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                  className={cn(
+                    "squircle-sm flex w-full items-center justify-between gap-3 whitespace-nowrap px-3 py-2.5 text-left text-sm font-medium transition-colors",
+                    isSelected
+                      ? "bg-[#E7EFEA] font-semibold text-[#14362B]"
+                      : "text-[#18201D] hover:bg-[#F4F7F5]"
+                  )}
+                >
+                  <span>{opt.label}</span>
+                  {isSelected && (
+                    <Check
+                      className="h-4 w-4 shrink-0 text-[#1B614B]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export interface SpatialMapWrapperProps {
   reports: SpatialMapRecord[];
@@ -77,7 +277,7 @@ export function SpatialMapWrapper({
   districts,
   allowedStatuses = DEFAULT_STATUSES,
   detailBasePath = null,
-  heightClass = "h-[380px] sm:h-[460px] lg:h-[540px]",
+  heightClass = "h-[380px] sm:h-[460px] lg:h-[520px]",
 }: SpatialMapWrapperProps) {
   const [domainFilter, setDomainFilter] = React.useState<"ALL" | CategoryDomain>(
     "ALL"
@@ -135,154 +335,156 @@ export function SpatialMapWrapper({
     Boolean(categoryFilter) ||
     Boolean(districtFilter);
 
+  const categoryOptions: FilterOption[] = React.useMemo(
+    () => [
+      { value: "ALL", label: "Semua Kategori" },
+      ...visibleCategories.map((c) => ({ value: c.id, label: c.name })),
+    ],
+    [visibleCategories]
+  );
+
+  const districtOptions: FilterOption[] = React.useMemo(
+    () => [
+      { value: "ALL", label: "Semua Kecamatan" },
+      ...districts.map((d) => ({ value: d.id, label: d.name })),
+    ],
+    [districts]
+  );
+
+  const statusOptions: FilterOption[] = React.useMemo(
+    () => [
+      { value: "ALL", label: "Semua Status" },
+      ...allowedStatuses.map((st) => ({
+        value: st,
+        label: REPORT_STATUS_CONFIG[st].label,
+      })),
+    ],
+    [allowedStatuses]
+  );
+
+  const priorityOptions: FilterOption[] = React.useMemo(
+    () => [
+      { value: "ALL", label: "Semua Prioritas" },
+      ...ALL_PRIORITIES.map((prio) => ({
+        value: prio,
+        label: `Prioritas ${PRIORITY_LEVEL_CONFIG[prio].label}`,
+      })),
+    ],
+    []
+  );
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <Tabs
-          value={domainFilter}
-          onValueChange={(val) =>
-            handleDomainChange(val as "ALL" | CategoryDomain)
-          }
+    <div className="space-y-5">
+      {/* Top Bar: Wrapping Mobile-Safe Brand Domain Pills */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          role="tablist"
+          aria-label="Filter Domain Laporan"
+          className="flex flex-wrap items-center gap-2"
         >
-          <TabsList className="overflow-x-auto">
-            {DOMAIN_TABS.map((tab) => (
-              <TabsTrigger key={tab.key} value={tab.key}>
+          {DOMAIN_TABS.map((tab) => {
+            const isActive = domainFilter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleDomainChange(tab.key)}
+                className={cn(
+                  "inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                  isActive
+                    ? "border-[#1B614B] bg-[#1B614B] text-white"
+                    : "border-[#DCE4DF] bg-white text-[#4A5550] hover:border-[#1B614B] hover:text-[#14362B]"
+                )}
+              >
                 {tab.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+              </button>
+            );
+          })}
+        </div>
 
-        <Badge
-          variant="secondary"
-          className="px-4 py-1.5 font-mono text-sm font-semibold tabular-nums"
-        >
-          Menampilkan {filteredReports.length} dari {reports.length} titik
-        </Badge>
-      </div>
-
-      <div className="flex flex-col gap-3 border-b border-[#D8D6CC] pb-6 lg:flex-row lg:items-center lg:justify-between">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
-          <Select
-            value={categoryFilter || "ALL"}
-            onValueChange={(val) =>
-              setCategoryFilter(val === "ALL" ? "" : val)
-            }
-          >
-            <SelectTrigger
-              aria-label="Filter Kategori"
-              className="w-full lg:w-[225px]"
-            >
-              <SelectValue placeholder="Semua Kategori" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">Semua Kategori</SelectItem>
-              {visibleCategories.map((cat) => (
-                <SelectItem key={cat.id} value={cat.id}>
-                  {cat.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={districtFilter || "ALL"}
-            onValueChange={(val) =>
-              setDistrictFilter(val === "ALL" ? "" : val)
-            }
-          >
-            <SelectTrigger
-              aria-label="Filter Kecamatan"
-              className="w-full lg:w-[195px]"
-            >
-              <SelectValue placeholder="Semua Kecamatan" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">Semua Kecamatan</SelectItem>
-              {districts.map((dist) => (
-                <SelectItem key={dist.id} value={dist.id}>
-                  {dist.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={statusFilter}
-            onValueChange={(val) =>
-              setStatusFilter(val as "ALL" | ReportStatus)
-            }
-          >
-            <SelectTrigger
-              aria-label="Filter Status"
-              className="w-full lg:w-[195px]"
-            >
-              <SelectValue placeholder="Semua Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">Semua Status</SelectItem>
-              {allowedStatuses.map((st) => (
-                <SelectItem key={st} value={st}>
-                  {REPORT_STATUS_CONFIG[st].label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={priorityFilter}
-            onValueChange={(val) =>
-              setPriorityFilter(val as "ALL" | PriorityLevel)
-            }
-          >
-            <SelectTrigger
-              aria-label="Filter Prioritas"
-              className="w-full lg:w-[180px]"
-            >
-              <SelectValue placeholder="Semua Prioritas" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">Semua Prioritas</SelectItem>
-              {ALL_PRIORITIES.map((prio) => (
-                <SelectItem key={prio} value={prio}>
-                  Prioritas {PRIORITY_LEVEL_CONFIG[prio].label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {hasFilter && (
-            <Button
-              type="button"
-              variant="outline"
-              size="default"
-              onClick={() => {
-                setDomainFilter("ALL");
-                setStatusFilter("ALL");
-                setPriorityFilter("ALL");
-                setCategoryFilter("");
-                setDistrictFilter("");
-              }}
-            >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>Reset Filter</span>
-            </Button>
-          )}
+        <div className="flex items-baseline gap-2 border-l-2 border-[#1B614B] pl-3">
+          <span className="font-display text-lg font-bold tabular-nums text-[#0E261E]">
+            {filteredReports.length}
+            <span className="font-normal text-[#4A5550]">
+              /{reports.length}
+            </span>
+          </span>
+          <span className="text-sm font-medium text-[#4A5550]">
+            titik terpantau
+          </span>
         </div>
       </div>
 
-      <SpatialSurveillanceMap
-        reports={filteredReports}
-        detailBasePath={detailBasePath}
-        heightClass={heightClass}
-      />
+      {/* Filter Row: Non-Scroll-Locking Dropdowns That Auto-Close on Page Scroll */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+        <NonBlockingFilterSelect
+          ariaLabel="Filter Kategori"
+          value={categoryFilter || "ALL"}
+          options={categoryOptions}
+          onChange={(val) => setCategoryFilter(val === "ALL" ? "" : val)}
+          className="w-full lg:w-[225px]"
+        />
 
+        <NonBlockingFilterSelect
+          ariaLabel="Filter Kecamatan"
+          value={districtFilter || "ALL"}
+          options={districtOptions}
+          onChange={(val) => setDistrictFilter(val === "ALL" ? "" : val)}
+          className="w-full lg:w-[195px]"
+        />
+
+        <NonBlockingFilterSelect
+          ariaLabel="Filter Status"
+          value={statusFilter}
+          options={statusOptions}
+          onChange={(val) => setStatusFilter(val as "ALL" | ReportStatus)}
+          className="w-full lg:w-[195px]"
+        />
+
+        <NonBlockingFilterSelect
+          ariaLabel="Filter Prioritas"
+          value={priorityFilter}
+          options={priorityOptions}
+          onChange={(val) => setPriorityFilter(val as "ALL" | PriorityLevel)}
+          className="w-full lg:w-[180px]"
+        />
+
+        {hasFilter && (
+          <button
+            type="button"
+            onClick={() => {
+              setDomainFilter("ALL");
+              setStatusFilter("ALL");
+              setPriorityFilter("ALL");
+              setCategoryFilter("");
+              setDistrictFilter("");
+            }}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#1B614B] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            <span>Reset Filter</span>
+          </button>
+        )}
+      </div>
+
+      {/* Interactive Map Canvas */}
+      <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white">
+        <SpatialSurveillanceMap
+          reports={filteredReports}
+          detailBasePath={detailBasePath}
+          heightClass={heightClass}
+        />
+      </div>
+
+      {/* Distinct Semantic Pin Legend */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-sm font-medium text-[#4A5550]">
-        <span className="font-semibold text-[#18201D]">Keterangan Pin Peta:</span>
+        <span className="font-semibold text-[#18201D]">Keterangan Pin:</span>
         {allowedStatuses.map((st) => (
           <span key={st} className="inline-flex items-center gap-2">
             <span
-              className="h-3 w-3 rounded-full border border-white"
+              className="h-3 w-3 rounded-full ring-2 ring-white"
               style={{ backgroundColor: REPORT_STATUS_CONFIG[st].hex }}
             />
             {REPORT_STATUS_CONFIG[st].label}

@@ -47,12 +47,20 @@
 
   html {
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
     scroll-padding-top: 5.5rem;
     line-height: 1.65;
   }
 
+  /* Higher specificity than Radix react-remove-scroll so scrollbar never disappears or shifts the page */
+  html body[data-scroll-locked] {
+    overflow: visible !important;
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+  }
+
   body {
-    @apply bg-[#F5F4EE] text-[#18201D] antialiased selection:bg-[#1B614B] selection:text-white;
+    @apply bg-white text-[#18201D] antialiased selection:bg-[#1B614B] selection:text-white;
     line-height: 1.65;
   }
 
@@ -113,6 +121,38 @@
   }
 }
 
+/* Crisp drawn-underline hover: zero linear-gradient (avoids contrast-checker false positives) and zero scaleX GPU thickness flicker */
+.civic-link-underline,
+.civic-link-underline-tight {
+  position: relative;
+}
+
+.civic-link-underline::after,
+.civic-link-underline-tight::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 1px;
+  width: 0;
+  background-color: currentColor;
+  transition: width 200ms var(--ease-out);
+}
+
+.civic-link-underline::after {
+  bottom: 8px;
+}
+
+.civic-link-underline-tight::after {
+  bottom: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .civic-link-underline:hover::after,
+  .civic-link-underline-tight:hover::after {
+    width: 100%;
+  }
+}
+
 /* Apple iOS Continuous Corner Smoothing (Squircle progressive enhancement + concentric radii) */
 .squircle-xl {
   border-radius: 28px;
@@ -163,8 +203,59 @@
   border: none;
 }
 
+.leaflet-popup {
+  filter: drop-shadow(0 10px 24px rgb(14 38 30 / 0.16));
+}
+
 .leaflet-popup-content-wrapper {
-  border-radius: 0.625rem;
-  border: 1px solid #d8d6cc;
-  box-shadow: 0 2px 6px 0 rgb(0 0 0 / 0.08);
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 16px !important;
+  corner-shape: squircle;
+  border: none !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  width: 272px !important;
+  line-height: 1.5;
+}
+
+.leaflet-popup-tip-container {
+  margin-top: -2px !important;
+  z-index: 1 !important;
+}
+
+.leaflet-popup-tip {
+  background: #ffffff !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin-top: -10px !important;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  top: 10px !important;
+  right: 10px !important;
+  z-index: 20 !important;
+  width: 28px !important;
+  height: 28px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px !important;
+  background: #ffffff !important;
+  color: #18201d !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  box-shadow: 0 2px 8px rgb(14 38 30 / 0.22) !important;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+  background: #1b614b !important;
+  color: #ffffff !important;
 }

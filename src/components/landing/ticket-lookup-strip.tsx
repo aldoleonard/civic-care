@@ -5,20 +5,22 @@ import type { CategoryDomain, PriorityLevel, ReportStatus } from "@prisma/client
 import {
   Search,
   CheckCircle2,
-  Clock,
-  MapPin,
-  Tag,
   X,
   Link2,
   Check,
   ShieldCheck,
+  FileText,
+  Wrench,
+  ImageIcon,
 } from "lucide-react";
-import { StatusBadge } from "@/components/reports/status-badge";
-import { DomainBadge } from "@/components/reports/domain-badge";
-import { PriorityBadge } from "@/components/reports/priority-badge";
+import { REPORT_STATUS_CONFIG, PRIORITY_LEVEL_CONFIG } from "@/lib/status-meta";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 export interface PublicLookupTicket {
@@ -41,13 +43,19 @@ export interface PublicLookupTicket {
 
 export interface TicketLookupStripProps {
   tickets: PublicLookupTicket[];
+  centered?: boolean;
 }
 
-const STEP_LABELS: Array<{ key: ReportStatus; step: string; label: string }> = [
-  { key: "SUBMITTED", step: "01", label: "Laporan Masuk" },
-  { key: "VERIFIED", step: "02", label: "Diverifikasi" },
-  { key: "IN_PROGRESS", step: "03", label: "Dikerjakan" },
-  { key: "RESOLVED", step: "04", label: "Selesai" },
+const STEP_LABELS: Array<{
+  key: ReportStatus;
+  step: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { key: "SUBMITTED", step: "01", label: "Laporan Masuk", icon: FileText },
+  { key: "VERIFIED", step: "02", label: "Diverifikasi", icon: ShieldCheck },
+  { key: "IN_PROGRESS", step: "03", label: "Dikerjakan", icon: Wrench },
+  { key: "RESOLVED", step: "04", label: "Selesai", icon: CheckCircle2 },
 ];
 
 function getStepIndex(status: ReportStatus): number {
@@ -65,7 +73,10 @@ function getStepIndex(status: ReportStatus): number {
   }
 }
 
-export function TicketLookupStrip({ tickets }: TicketLookupStripProps) {
+export function TicketLookupStrip({
+  tickets,
+  centered = false,
+}: TicketLookupStripProps) {
   const [query, setQuery] = React.useState("");
   const [selectedTicket, setSelectedTicket] =
     React.useState<PublicLookupTicket | null>(null);
@@ -73,7 +84,36 @@ export function TicketLookupStrip({ tickets }: TicketLookupStripProps) {
   const [modalOpen, setModalOpen] = React.useState(false);
   const [copiedLink, setCopiedLink] = React.useState(false);
 
-  const sampleTickets = React.useMemo(() => tickets.slice(0, 3), [tickets]);
+  const sampleTickets = React.useMemo(() => {
+    const resolvedWithBothPhotos = tickets.find(
+      (t) =>
+        t.status === "RESOLVED" &&
+        Boolean(t.evidenceImageUrl) &&
+        Boolean(t.resolutionImageUrl)
+    );
+    const inProgress = tickets.find(
+      (t) => t.status === "IN_PROGRESS" && t.id !== resolvedWithBothPhotos?.id
+    );
+    const verified = tickets.find(
+      (t) =>
+        t.status === "VERIFIED" &&
+        t.id !== resolvedWithBothPhotos?.id &&
+        t.id !== inProgress?.id
+    );
+
+    const picked = [resolvedWithBothPhotos, inProgress, verified].filter(
+      (t): t is PublicLookupTicket => Boolean(t)
+    );
+    if (picked.length < 3) {
+      for (const t of tickets) {
+        if (picked.length >= 3) break;
+        if (!picked.some((p) => p.id === t.id)) {
+          picked.push(t);
+        }
+      }
+    }
+    return picked;
+  }, [tickets]);
 
   React.useEffect(() => {
     if (typeof window === "undefined") return;
@@ -168,9 +208,18 @@ export function TicketLookupStrip({ tickets }: TicketLookupStripProps) {
   const activeStepIdx = selectedTicket
     ? getStepIndex(selectedTicket.status)
     : 0;
+  const selectedStatusCfg = selectedTicket
+    ? REPORT_STATUS_CONFIG[selectedTicket.status]
+    : null;
+  const selectedPriorityCfg = selectedTicket
+    ? PRIORITY_LEVEL_CONFIG[selectedTicket.priority]
+    : null;
 
   return (
-    <div id="lacak-tiket" className="w-full max-w-2xl">
+    <div
+      id="lacak-tiket"
+      className={cn("w-full max-w-3xl", centered && "mx-auto text-center")}
+    >
       <label
         htmlFor="ticket-lookup-input"
         className="mb-2.5 block text-sm font-medium text-[#C2CEC8]"
@@ -180,7 +229,7 @@ export function TicketLookupStrip({ tickets }: TicketLookupStripProps) {
 
       <form
         onSubmit={handleLookup}
-        className="squircle-lg flex flex-col gap-2 bg-white p-2 shadow-lg sm:flex-row sm:items-center"
+        className="squircle-lg flex flex-col gap-2 bg-white p-2 text-left shadow-lg sm:flex-row sm:items-center"
       >
         <div className="relative flex flex-1 items-center">
           <Search
@@ -189,14 +238,14 @@ export function TicketLookupStrip({ tickets }: TicketLookupStripProps) {
           />
           <input
             id="ticket-lookup-input"
-            type="search"
+            type="text"
             inputMode="search"
             enterKeyHint="search"
             autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ketik nomor tiket atau kecamatan (misal: Kedawung)"
-            className="squircle-md h-12 min-h-[48px] w-full bg-transparent pl-11 pr-10 text-base text-[#18201D] placeholder:text-[#4A5550]/80 focus:outline-none"
+            className="squircle-md h-12 min-h-[48px] w-full bg-transparent pl-11 pr-11 text-base text-[#18201D] placeholder:text-[#4A5550]/80 focus:outline-none"
           />
           {query && (
             <button
@@ -208,7 +257,7 @@ export function TicketLookupStrip({ tickets }: TicketLookupStripProps) {
                 syncUrlQuery(null);
               }}
               aria-label="Hapus teks pencarian"
-              className="squircle-sm absolute right-1.5 flex h-9 w-9 items-center justify-center text-[#4A5550] hover:bg-[#F5F4EE] hover:text-[#18201D]"
+              className="absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-full text-[#4A5550] transition-colors hover:bg-[#F4F7F5] hover:text-[#18201D]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -226,35 +275,49 @@ export function TicketLookupStrip({ tickets }: TicketLookupStripProps) {
       </form>
 
       {sampleTickets.length > 0 && (
-        <div className="mt-3.5 flex flex-wrap items-center gap-2">
+        <div
+          className={cn(
+            "mt-4 flex flex-wrap items-center gap-2",
+            centered && "justify-center"
+          )}
+        >
           <span className="text-sm text-[#C2CEC8]">Coba lihat contoh:</span>
-          {sampleTickets.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handlePickSample(item)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium text-white transition-colors hover:border-white/40 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              <span className="font-mono">{item.ticketNumber}</span>
-              <span className="text-[#C2CEC8]">
-                · {item.districtName.replace("Kecamatan ", "")}
-              </span>
-            </button>
-          ))}
+          {sampleTickets.map((item) => {
+            const statusLabel = REPORT_STATUS_CONFIG[item.status]?.label ?? "";
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handlePickSample(item)}
+                className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#2A5244] bg-[#14362B] px-3.5 py-1 text-sm font-medium text-white transition-colors hover:border-[#1B614B] hover:bg-[#1B614B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <span className="font-mono">{item.ticketNumber}</span>
+                <span aria-hidden="true" className="text-[#8AB8A2]">
+                  ·
+                </span>
+                <span className="text-[#E8ECE9]">{statusLabel}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 
-      {/* Centered Modal for Ticket Status & Before/After Proof (Zero Page Layout Shift) */}
+      {/* Spacious Responsive Editorial Ticket Detail Modal (Zero Shift, Zero Scrollbar) */}
       <Dialog
         open={modalOpen}
         onOpenChange={handleCloseModal}
-        maxWidthClass="max-w-3xl"
+        maxWidthClass="max-w-4xl"
+        mobileFullscreen
       >
-        <DialogContent onClose={() => handleCloseModal(false)}>
+        <DialogContent
+          onClose={() => handleCloseModal(false)}
+          mobileFullscreen
+          className="flex flex-col p-0 sm:block sm:p-0"
+        >
           {notFoundQuery ? (
-            <div className="py-4">
+            <div className="p-6 sm:p-8">
               <DialogHeader>
-                <DialogTitle className="text-xl text-[#18201D]">
+                <DialogTitle className="text-2xl text-[#18201D]">
                   Tiket Tidak Ditemukan
                 </DialogTitle>
               </DialogHeader>
@@ -265,7 +328,7 @@ export function TicketLookupStrip({ tickets }: TicketLookupStripProps) {
                 </span>{" "}
                 belum ditemukan atau masih menunggu verifikasi petugas.
               </p>
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div className="mt-6 flex flex-wrap gap-2.5">
                 {sampleTickets.map((item) => (
                   <Button
                     key={item.id}
@@ -279,53 +342,227 @@ export function TicketLookupStrip({ tickets }: TicketLookupStripProps) {
                 ))}
               </div>
             </div>
-          ) : selectedTicket ? (
-            <div>
-              <DialogHeader>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-[#D8D6CC] bg-[#F5F4EE] px-3.5 py-1 font-mono text-sm font-bold text-[#0E261E]">
-                    {selectedTicket.ticketNumber}
-                  </span>
-                  <DomainBadge domain={selectedTicket.categoryDomain} />
-                  <PriorityBadge priority={selectedTicket.priority} />
-                  <StatusBadge status={selectedTicket.status} />
+          ) : selectedTicket && selectedStatusCfg && selectedPriorityCfg ? (
+            <div className="flex min-h-full flex-col justify-between">
+              {/* Main Content Area */}
+              <div className="space-y-4 px-5 py-5 sm:space-y-5 sm:px-7 sm:py-6">
+                {/* Band 1: Ticket Code + Status + Priority + Title */}
+                <DialogHeader className="space-y-2 border-b border-[#DCE4DF] pb-4">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm">
+                    <span className="font-mono font-bold text-[#0E261E]">
+                      {selectedTicket.ticketNumber}
+                    </span>
+                    <span className="inline-flex items-center gap-2 font-semibold text-[#18201D]">
+                      <span
+                        aria-hidden="true"
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: selectedStatusCfg.hex }}
+                      />
+                      {selectedStatusCfg.label}
+                    </span>
+                    <span className="font-medium text-[#4A5550]">
+                      Prioritas {selectedPriorityCfg.label}
+                    </span>
+                  </div>
+
+                  <DialogTitle className="max-w-[44ch] text-xl leading-[1.25] text-[#18201D] sm:text-2xl">
+                    {selectedTicket.title}
+                  </DialogTitle>
+                </DialogHeader>
+
+                {/* Band 2: Full-Width 4-Step Progress Rail */}
+                <div>
+                  <p className="mb-3 text-sm font-bold text-[#18201D]">
+                    Progres Penanganan
+                  </p>
+                  <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+                    {STEP_LABELS.map((st, idx) => {
+                      const isDone = idx <= activeStepIdx;
+                      const StepIcon = st.icon;
+                      return (
+                        <div
+                          key={st.key}
+                          className={cn(
+                            "border-t-2 pt-2.5",
+                            isDone ? "border-[#1B614B]" : "border-[#DCE4DF]"
+                          )}
+                        >
+                          <div className="flex items-center gap-2">
+                            <StepIcon
+                              className={cn(
+                                "h-[18px] w-[18px] shrink-0",
+                                isDone ? "text-[#1B614B]" : "text-[#8C9993]"
+                              )}
+                              aria-hidden="true"
+                            />
+                            <span
+                              className={cn(
+                                "font-mono text-base font-bold",
+                                isDone ? "text-[#1B614B]" : "text-[#8C9993]"
+                              )}
+                            >
+                              {st.step}
+                            </span>
+                          </div>
+                          <p
+                            className={cn(
+                              "mt-1 text-sm leading-[1.35]",
+                              isDone
+                                ? "font-bold text-[#18201D]"
+                                : "font-medium text-[#6B7671]"
+                            )}
+                          >
+                            {st.label}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <DialogTitle className="mt-3 text-xl leading-[1.3] text-[#18201D] sm:text-2xl">
-                  {selectedTicket.title}
-                </DialogTitle>
-              </DialogHeader>
+                {/* Band 3: 4-Column Horizontal Metadata Strip */}
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-3.5 border-t border-[#DCE4DF] pt-4 lg:grid-cols-4">
+                  <div>
+                    <dt className="text-sm font-medium text-[#4A5550]">
+                      Wilayah &amp; Lokasi
+                    </dt>
+                    <dd className="mt-0.5 text-sm font-bold leading-[1.45] text-[#18201D]">
+                      {selectedTicket.districtName}
+                      {selectedTicket.addressDetail && (
+                        <span className="mt-0.5 block font-normal text-[#4A5550]">
+                          {selectedTicket.addressDetail}
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-medium text-[#4A5550]">
+                      Kategori Layanan
+                    </dt>
+                    <dd className="mt-0.5 text-sm font-bold leading-[1.45] text-[#18201D]">
+                      {selectedTicket.categoryName}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-medium text-[#4A5550]">
+                      Laporan Masuk
+                    </dt>
+                    <dd className="mt-0.5 text-sm font-bold tabular-nums text-[#18201D]">
+                      {selectedTicket.createdAtLabel}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-medium text-[#4A5550]">
+                      Target Penyelesaian
+                    </dt>
+                    <dd className="mt-0.5 text-sm font-bold tabular-nums text-[#18201D]">
+                      {selectedTicket.targetDateLabel ?? "Menunggu jadwal"}
+                    </dd>
+                  </div>
+                </dl>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-b border-[#ECEAE2] pb-5">
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#4A5550]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Tag className="h-4 w-4 text-[#18201D]" aria-hidden="true" />
-                    {selectedTicket.categoryName}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4 text-[#18201D]" aria-hidden="true" />
-                    {selectedTicket.districtName}
-                    {selectedTicket.addressDetail
-                      ? `, ${selectedTicket.addressDetail}`
-                      : ""}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="h-4 w-4 text-[#4A5550]" aria-hidden="true" />
-                    Masuk: {selectedTicket.createdAtLabel}
-                  </span>
-                  {selectedTicket.targetDateLabel &&
-                    selectedTicket.targetDateLabel !== "Belum ditetapkan" && (
-                      <Badge variant="secondary" className="text-sm">
-                        Target: {selectedTicket.targetDateLabel}
-                      </Badge>
+                {/* Officer Resolution Note (if resolved) */}
+                {selectedTicket.resolutionNote && (
+                  <div className="border-l-2 border-[#1B614B] pl-4">
+                    <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#0E261E]">
+                      <ShieldCheck
+                        className="h-4 w-4 text-[#1B614B]"
+                        aria-hidden="true"
+                      />
+                      <span>Catatan Petugas</span>
+                      {selectedTicket.resolvedAtLabel &&
+                        selectedTicket.resolvedAtLabel !==
+                          "Belum ditetapkan" && (
+                          <span className="font-normal text-[#4A5550]">
+                            (Selesai {selectedTicket.resolvedAtLabel})
+                          </span>
+                        )}
+                    </div>
+                    <p className="mt-1 max-w-none text-sm leading-[1.55] text-[#18201D]">
+                      {selectedTicket.resolutionNote}
+                    </p>
+                  </div>
+                )}
+
+                {/* Band 4: Side-by-Side Before & After Field Evidence Photos */}
+                <div className="grid grid-cols-1 gap-4 border-t border-[#DCE4DF] pt-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[#4A5550]">
+                      <span
+                        aria-hidden="true"
+                        className="h-2.5 w-2.5 rounded-full bg-[#64748B]"
+                      />
+                      <span>Foto Laporan (Sebelum)</span>
+                    </div>
+                    {selectedTicket.evidenceImageUrl ? (
+                      <div className="squircle-md aspect-[16/9] w-full overflow-hidden bg-[#F4F7F5]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={selectedTicket.evidenceImageUrl}
+                          alt={`Foto laporan awal tiket ${selectedTicket.ticketNumber}`}
+                          width={640}
+                          height={360}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="squircle-md flex aspect-[16/9] items-center justify-center border border-dashed border-[#CBD5CE] bg-[#F8FAF8] p-5 text-center">
+                        <p className="text-sm text-[#4A5550]">
+                          Tidak ada lampiran foto awal.
+                        </p>
+                      </div>
                     )}
-                </div>
+                  </div>
 
-                <Button
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[#14362B]">
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "h-2.5 w-2.5 rounded-full",
+                          selectedTicket.resolutionImageUrl
+                            ? "bg-[#1B614B]"
+                            : "bg-[#CBD5CE]"
+                        )}
+                      />
+                      <span>Foto Perbaikan (Sesudah)</span>
+                    </div>
+
+                    {selectedTicket.resolutionImageUrl ? (
+                      <div className="squircle-md aspect-[16/9] w-full overflow-hidden bg-[#F4F7F5]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={selectedTicket.resolutionImageUrl}
+                          alt={`Foto hasil perbaikan tiket ${selectedTicket.ticketNumber}`}
+                          width={640}
+                          height={360}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="squircle-md flex aspect-[16/9] flex-col items-center justify-center gap-3 border border-dashed border-[#CBD5CE] bg-[#F8FAF8] px-6 text-center">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#6B7671] ring-1 ring-[#DCE4DF]">
+                          <ImageIcon className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <p className="max-w-[30ch] text-sm leading-[1.5] text-[#4A5550]">
+                          Foto bukti selesai akan tampil di sini setelah petugas
+                          menuntaskan penanganan.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Seamless Pure White Symmetrical Modal Footer */}
+              <div className="flex flex-col items-stretch justify-between gap-3 border-t border-[#DCE4DF] bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-4 sm:flex-row sm:items-center sm:px-7 sm:py-4">
+                <span className="text-sm text-[#4A5550]">
+                  Identitas pelapor disembunyikan demi privasi warga.
+                </span>
+                <button
                   type="button"
-                  variant="outline"
-                  size="sm"
                   onClick={handleCopyDeepLink}
+                  className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#DCE4DF] bg-white px-5 text-sm font-semibold text-[#18201D] transition-colors hover:border-[#1B614B] hover:text-[#1B614B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:w-auto"
                 >
                   {copiedLink ? (
                     <>
@@ -333,114 +570,16 @@ export function TicketLookupStrip({ tickets }: TicketLookupStripProps) {
                         className="h-4 w-4 text-[#1B614B]"
                         aria-hidden="true"
                       />
-                      <span>Tersalin</span>
+                      <span>Tautan Tersalin</span>
                     </>
                   ) : (
                     <>
                       <Link2 className="h-4 w-4" aria-hidden="true" />
-                      <span>Salin Tautan</span>
+                      <span>Salin Tautan Tiket</span>
                     </>
                   )}
-                </Button>
+                </button>
               </div>
-
-              {/* 4-Step Progress Tracker */}
-              <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {STEP_LABELS.map((st, idx) => {
-                  const isDone = idx <= activeStepIdx;
-                  return (
-                    <div
-                      key={st.key}
-                      className={cn(
-                        "border-t-4 pt-3",
-                        isDone ? "border-[#1B614B]" : "border-[#D8D6CC]"
-                      )}
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <CheckCircle2
-                          className={cn(
-                            "h-4 w-4 shrink-0",
-                            isDone ? "text-[#1B614B]" : "text-[#9A988E]"
-                          )}
-                          aria-hidden="true"
-                        />
-                        <span className="font-mono text-sm font-semibold text-[#4A5550]">
-                          {st.step}
-                        </span>
-                      </div>
-                      <p
-                        className={cn(
-                          "mt-1 text-base font-bold",
-                          isDone ? "text-[#18201D]" : "text-[#4A5550]"
-                        )}
-                      >
-                        {st.label}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {(selectedTicket.resolutionNote ||
-                selectedTicket.evidenceImageUrl ||
-                selectedTicket.resolutionImageUrl) && (
-                <div className="mt-6 space-y-5 border-t border-[#ECEAE2] pt-5">
-                  {selectedTicket.resolutionNote && (
-                    <div className="border-l-4 border-[#1B614B] pl-4">
-                      <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#0E261E]">
-                        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                        <span>Catatan Petugas</span>
-                        {selectedTicket.resolvedAtLabel &&
-                          selectedTicket.resolvedAtLabel !==
-                            "Belum ditetapkan" && (
-                            <span className="font-normal text-[#4A5550]">
-                              (Selesai {selectedTicket.resolvedAtLabel})
-                            </span>
-                          )}
-                      </div>
-                      <p className="mt-1.5 max-w-[58ch] text-base leading-[1.65] text-[#18201D]">
-                        {selectedTicket.resolutionNote}
-                      </p>
-                    </div>
-                  )}
-
-                  {(selectedTicket.evidenceImageUrl ||
-                    selectedTicket.resolutionImageUrl) && (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      {selectedTicket.evidenceImageUrl && (
-                        <div className="squircle-md relative aspect-[16/10] w-full overflow-hidden bg-[#F5F4EE]">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={selectedTicket.evidenceImageUrl}
-                            alt={`Foto laporan awal tiket ${selectedTicket.ticketNumber}`}
-                            width={640}
-                            height={400}
-                            className="h-full w-full object-cover"
-                          />
-                          <span className="absolute bottom-3 left-3 rounded-full bg-[#0E261E]/85 px-3 py-1 text-xs font-semibold text-white">
-                            Sebelum
-                          </span>
-                        </div>
-                      )}
-                      {selectedTicket.resolutionImageUrl && (
-                        <div className="squircle-md relative aspect-[16/10] w-full overflow-hidden bg-[#F5F4EE]">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={selectedTicket.resolutionImageUrl}
-                            alt={`Foto hasil perbaikan tiket ${selectedTicket.ticketNumber}`}
-                            width={640}
-                            height={400}
-                            className="h-full w-full object-cover"
-                          />
-                          <span className="absolute bottom-3 left-3 rounded-full bg-[#1B614B] px-3 py-1 text-xs font-semibold text-white">
-                            Sesudah
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
           ) : null}
         </DialogContent>

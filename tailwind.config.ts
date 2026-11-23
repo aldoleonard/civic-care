@@ -2,6 +2,9 @@ import type { Config } from "tailwindcss";
 
 const config: Config = {
   darkMode: ["class"],
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -21,6 +24,13 @@ const config: Config = {
         ],
         display: [
           '"Bricolage Grotesque"',
+          '"DM Sans"',
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        brand: [
+          '"Outfit"',
           '"DM Sans"',
           "ui-sans-serif",
           "system-ui",
