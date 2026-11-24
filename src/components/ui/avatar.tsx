@@ -8,7 +8,7 @@ const Avatar = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "relative flex h-9 w-9 shrink-0 overflow-hidden rounded-full border border-slate-200 bg-slate-100",
+      "relative flex h-9 w-9 shrink-0 overflow-hidden rounded-full bg-[#E7EFEA]",
       className
     )}
     {...props}
@@ -23,7 +23,7 @@ const AvatarFallback = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "flex h-full w-full items-center justify-center rounded-full bg-slate-900 text-xs font-semibold uppercase text-white",
+      "flex h-full w-full items-center justify-center rounded-full bg-[#1B614B] text-xs font-semibold uppercase leading-none tracking-[-0.02em] text-white select-none",
       className
     )}
     {...props}

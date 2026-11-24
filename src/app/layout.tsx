@@ -13,10 +13,17 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title:
-    "CivicCare Kabupaten Cirebon | Portal Pengaduan Infrastruktur & Kesehatan",
+  title: {
+    default: "Civic Care | Portal Layanan Kabupaten Cirebon",
+    template: "%s | Civic Care",
+  },
   description:
     "Lapor jalan rusak, lampu PJU padam, banjir, hingga kasus DBD di Kabupaten Cirebon. Pantau batas waktu pengerjaan dan bukti foto perbaikan langsung di peta.",
+  icons: {
+    icon: [{ url: "/images/logo-kab-cirebon.svg", type: "image/svg+xml" }],
+    shortcut: "/images/logo-kab-cirebon.svg",
+    apple: "/images/logo-kab-cirebon.svg",
+  },
 };
 
 export default function RootLayout({
