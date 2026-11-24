@@ -190,7 +190,7 @@ export default function SpatialSurveillanceMap({
                       opacity={1}
                       className="civic-map-tooltip"
                     >
-                      <div className="min-w-[176px] space-y-1.5">
+                      <div className="min-w-[176px] space-y-1.5 font-sans">
                         <div className="flex items-center gap-2">
                           <svg
                             width="8"
@@ -201,7 +201,7 @@ export default function SpatialSurveillanceMap({
                           >
                             <circle cx="4" cy="4" r="4" fill={style.color} />
                           </svg>
-                          <p className="max-w-none font-display text-sm font-bold leading-snug text-[#18201D]">
+                          <p className="max-w-none font-sans text-sm font-semibold leading-snug text-[#18201D]">
                             {zone.districtName}
                           </p>
                         </div>

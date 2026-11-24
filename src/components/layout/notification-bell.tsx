@@ -165,7 +165,7 @@ export function NotificationBell() {
             )}
           </div>
 
-          <div className="max-h-[360px] overflow-y-auto divide-y divide-[#EEF2EF]">
+          <div className="civic-hover-scroll max-h-[360px] overflow-y-auto divide-y divide-[#EEF2EF]">
             {!loaded ? (
               <div className="space-y-3 p-4">
                 <div className="h-14 animate-pulse rounded-lg bg-[#F4F7F5]" />
