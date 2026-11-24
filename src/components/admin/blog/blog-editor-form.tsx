@@ -7,14 +7,15 @@ import type { BlogStatus } from "@prisma/client";
 import {
   AlertCircle,
   Archive,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Eye,
   FileText,
   ImagePlus,
   Loader2,
   Save,
   Send,
-  ShieldCheck,
   Sparkles,
   Trash2,
 } from "lucide-react";
@@ -24,19 +25,13 @@ import {
   updateBlogPostAction,
 } from "@/actions/blog-actions";
 import { SafeMarkdownRenderer } from "@/components/blog/safe-markdown-renderer";
+import { RichTextEditor } from "@/components/admin/blog/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export interface BlogEditorInitialData {
   id: string;
@@ -55,8 +50,144 @@ export interface BlogEditorFormProps {
   categories: Array<{ id: string; name: string }>;
 }
 
+type EditorView = "editor" | "preview";
+
 const MAX_CLIENT_BYTES = 2 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+function CategoryDropdown({
+  value,
+  categories,
+  disabled,
+  onChange,
+}: {
+  value: string;
+  categories: Array<{ id: string; name: string }>;
+  disabled: boolean;
+  onChange: (next: string) => void;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  const options = React.useMemo(
+    () => [
+      { value: "", label: "Umum / Lintas Layanan" },
+      ...categories.map((c) => ({ value: c.id, label: c.name })),
+    ],
+    [categories]
+  );
+
+  const selectedLabel =
+    options.find((opt) => opt.value === value)?.label ?? options[0].label;
+
+  React.useEffect(() => {
+    if (!open) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+
+    const handleScroll = (event: Event) => {
+      if (
+        containerRef.current &&
+        event.target instanceof Node &&
+        containerRef.current.contains(event.target)
+      ) {
+        return;
+      }
+      setOpen(false);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+      capture: true,
+    });
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("scroll", handleScroll, true);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        id="blog-category"
+        type="button"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className={cn(
+          "squircle-md flex h-12 w-full items-center justify-between gap-2 border bg-white px-4 text-left text-sm font-medium text-[#18201D] transition-colors focus:outline-none focus-visible:border-[#1B614B] focus-visible:ring-1 focus-visible:ring-[#1B614B] disabled:opacity-50",
+          open ? "border-[#1B614B]" : "border-[#DCE4DF] hover:border-[#1B614B]"
+        )}
+      >
+        <span className="truncate">{selectedLabel}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            "h-4 w-4 shrink-0 text-[#4A5550] transition-transform duration-200 ease-out",
+            open && "rotate-180 text-[#1B614B]"
+          )}
+        />
+      </button>
+
+      {open && (
+        <ul
+          role="listbox"
+          aria-label="Pilih kategori buletin"
+          className="squircle-md absolute left-0 top-[calc(100%+6px)] z-30 max-h-64 w-full overflow-y-auto overflow-x-hidden overscroll-contain border border-[#DCE4DF] bg-white p-1.5 shadow-[0_10px_28px_-4px_rgba(14,38,30,0.14)]"
+        >
+          {options.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <li
+                key={opt.value || "ALL"}
+                role="option"
+                aria-selected={isSelected}
+                className="w-full max-w-none"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                  className={cn(
+                    "squircle-sm flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm font-medium transition-colors",
+                    isSelected
+                      ? "bg-[#E7EFEA] font-semibold text-[#14362B]"
+                      : "text-[#18201D] hover:bg-[#F4F7F5]"
+                  )}
+                >
+                  <span className="truncate">{opt.label}</span>
+                  {isSelected && (
+                    <Check
+                      className="h-4 w-4 shrink-0 text-[#1B614B]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export function BlogEditorForm({
   mode,
@@ -70,11 +201,12 @@ export function BlogEditorForm({
   const [excerpt, setExcerpt] = React.useState(initialData?.excerpt ?? "");
   const [content, setContent] = React.useState(
     initialData?.content ??
-      `## Situasi Terkini di Kabupaten Cirebon\n\nTuliskan informasi pencegahan penyakit, langkah edukasi warga, atau imbauan resmi Dinas Kesehatan Kabupaten Cirebon di sini.\n\n### Langkah Pencegahan yang Dianjurkan\n- Menjaga kebersihan lingkungan sekitar rumah dan saluran air.\n- Segera melaporkan temuan potensi wabah melalui portal CivicCare.\n- Menghubungi Puskesmas kecamatan setempat bila mengalami gejala.`
+      `## Situasi Terkini di Kabupaten Cirebon\n\nTuliskan informasi edukasi warga, kabar perbaikan layanan, atau imbauan resmi Pemerintah Kabupaten Cirebon di sini.\n\n### Langkah yang Dianjurkan\n- Menjaga kebersihan lingkungan sekitar rumah dan saluran air.\n- Melaporkan temuan kerusakan atau potensi wabah melalui portal Civic Care.\n- Menghubungi Puskesmas kecamatan setempat bila mengalami gejala.`
   );
   const [categoryId, setCategoryId] = React.useState(
     initialData?.categoryId ?? ""
   );
+  const [editorView, setEditorView] = React.useState<EditorView>("editor");
 
   const [coverFile, setCoverFile] = React.useState<File | null>(null);
   const [coverPreviewUrl, setCoverPreviewUrl] = React.useState<string | null>(
@@ -115,7 +247,7 @@ export function BlogEditorForm({
     }
 
     if (file.size > MAX_CLIENT_BYTES) {
-      setErrorMsg("Ukuran gambar sampul maksimal adalah 2MB.");
+      setErrorMsg("Ukuran gambar sampul maksimal adalah 2 MB.");
       e.target.value = "";
       return;
     }
@@ -153,7 +285,7 @@ export function BlogEditorForm({
       return "Ringkasan buletin harus antara 20 hingga 300 karakter.";
     }
     if (content.trim().length < 50) {
-      return "Konten Markdown buletin minimal 50 karakter.";
+      return "Isi artikel buletin minimal 50 karakter.";
     }
     return null;
   };
@@ -192,7 +324,7 @@ export function BlogEditorForm({
     setSubmittingStatus(null);
 
     if (!result.success) {
-      setErrorMsg(result.error ?? "Gagal menyimpan buletin kesehatan.");
+      setErrorMsg(result.error ?? "Gagal menyimpan buletin.");
       return;
     }
 
@@ -204,165 +336,176 @@ export function BlogEditorForm({
   const isBusy = submittingStatus !== null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-10">
       {errorMsg && (
         <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
+          <AlertCircle className="h-4 w-4" aria-hidden="true" />
           <AlertDescription>{errorMsg}</AlertDescription>
         </Alert>
       )}
 
       {successMsg && (
         <Alert variant="success">
-          <CheckCircle2 className="h-4 w-4" />
+          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           <AlertDescription>{successMsg}</AlertDescription>
         </Alert>
       )}
 
-      {/* Metadata Card */}
-      <Card>
-        <CardHeader className="border-b border-zinc-200/80 pb-3.5">
-          <CardTitle>Informasi &amp; Metadata Buletin</CardTitle>
-          <CardDescription>
-            Lengkapi judul, slug URL permanen, kategori penyakit terkait, dan
-            gambar sampul resmi.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4 pt-4">
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="space-y-1.5 lg:col-span-7">
-              <Label htmlFor="blog-title" className="text-xs font-medium text-zinc-700">
-                Judul Buletin <span className="text-rose-600">*</span>
-              </Label>
+      {/* Section 1: Metadata & Cover Image */}
+      <section className="space-y-6 border-t border-[#DCE4DF] pt-8">
+        <div>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[#18201D]">
+            Informasi &amp; Sampul Buletin
+          </h2>
+          <p className="mt-1.5 max-w-[58ch] text-base text-[#4A5550]">
+            Lengkapi judul, tautan artikel, kategori terkait, dan gambar sampul.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="space-y-5 lg:col-span-7">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <Label
+                  htmlFor="blog-title"
+                  className="text-sm font-semibold text-[#18201D]"
+                >
+                  Judul Buletin <span className="text-[#DC2626]">*</span>
+                </Label>
+                <span className="text-sm tabular-nums text-[#6B7671]">
+                  {title.trim().length}/150
+                </span>
+              </div>
               <Input
                 id="blog-title"
                 value={title}
                 disabled={isBusy}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Contoh: Panduan Pemberantasan Sarang Nyamuk 3M Plus di Musim Hujan"
-              />
-              <p className="font-mono text-[11px] text-zinc-400">
-                {title.trim().length}/150 karakter (min. 10)
-              </p>
-            </div>
-
-            <div className="space-y-1.5 lg:col-span-5">
-              <Label htmlFor="blog-category" className="text-xs font-medium text-zinc-700">
-                Kategori Penyakit Terkait (Opsional)
-              </Label>
-              <select
-                id="blog-category"
-                value={categoryId}
-                disabled={isBusy}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm text-zinc-900 focus-visible:border-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700/20"
-              >
-                <option value="">Umum / Lintas Penyakit</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <Label htmlFor="blog-slug" className="text-xs font-medium text-zinc-700">
-                Slug URL Permanen <span className="text-rose-600">*</span>
-              </Label>
-              <button
-                type="button"
-                disabled={isBusy || !title.trim()}
-                onClick={() => {
-                  setSlug(slugifyBlogTitle(title));
-                  setSlugTouched(false);
-                }}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 hover:underline disabled:opacity-50"
-              >
-                <Sparkles className="h-3 w-3" />
-                Buat otomatis dari judul
-              </button>
-            </div>
-            <div className="flex items-center rounded-md border border-zinc-200 bg-zinc-50 focus-within:border-teal-700 focus-within:ring-2 focus-within:ring-teal-700/20">
-              <span className="select-none border-r border-zinc-200 px-3 py-2 font-mono text-xs text-zinc-500">
-                /blog/
-              </span>
-              <input
-                id="blog-slug"
-                type="text"
-                value={slug}
-                disabled={isBusy}
-                onChange={(e) => {
-                  setSlugTouched(true);
-                  setSlug(e.target.value.toLowerCase());
-                }}
-                placeholder="panduan-psn-3m-plus-cirebon"
-                className="h-9 w-full bg-white px-3 font-mono text-xs text-zinc-900 focus:outline-none"
+                className="text-base sm:text-sm"
               />
             </div>
-            <p className="text-[11px] text-zinc-500">
-              Hanya huruf kecil (a–z), angka (0–9), dan tanda hubung (-).
-            </p>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label
+                  htmlFor="blog-category"
+                  className="text-sm font-semibold text-[#18201D]"
+                >
+                  Kategori Layanan
+                </Label>
+                <CategoryDropdown
+                  value={categoryId}
+                  categories={categories}
+                  disabled={isBusy}
+                  onChange={setCategoryId}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Label
+                    htmlFor="blog-slug"
+                    className="text-sm font-semibold text-[#18201D]"
+                  >
+                    Tautan Slug <span className="text-[#DC2626]">*</span>
+                  </Label>
+                  <button
+                    type="button"
+                    disabled={isBusy || !title.trim()}
+                    onClick={() => {
+                      setSlug(slugifyBlogTitle(title));
+                      setSlugTouched(false);
+                    }}
+                    className="civic-link-underline-tight inline-flex items-center gap-1.5 text-sm font-semibold text-[#1B614B] hover:text-[#144B3A] disabled:opacity-50"
+                  >
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    <span>Dari judul</span>
+                  </button>
+                </div>
+                <div className="squircle-md flex h-12 items-center overflow-hidden border border-[#DCE4DF] bg-white transition-colors focus-within:border-[#1B614B] focus-within:ring-1 focus-within:ring-[#1B614B]">
+                  <span className="flex h-full select-none items-center border-r border-[#EEF2EF] bg-[#FAFBF9] px-3 font-mono text-xs text-[#6B7671]">
+                    /blog/
+                  </span>
+                  <input
+                    id="blog-slug"
+                    type="text"
+                    value={slug}
+                    disabled={isBusy}
+                    onChange={(e) => {
+                      setSlugTouched(true);
+                      setSlug(e.target.value.toLowerCase());
+                    }}
+                    placeholder="panduan-psn-3m-plus"
+                    className="h-full w-full bg-white px-3 font-mono text-sm text-[#18201D] placeholder:text-[#4A5550]/65 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <Label
+                  htmlFor="blog-excerpt"
+                  className="text-sm font-semibold text-[#18201D]"
+                >
+                  Ringkasan Singkat <span className="text-[#DC2626]">*</span>
+                </Label>
+                <span className="text-sm tabular-nums text-[#6B7671]">
+                  {excerpt.trim().length}/300
+                </span>
+              </div>
+              <Textarea
+                id="blog-excerpt"
+                rows={3}
+                value={excerpt}
+                disabled={isBusy}
+                onChange={(e) => setExcerpt(e.target.value)}
+                className="min-h-[100px] text-base sm:text-sm"
+                placeholder="Ringkasan 1-2 kalimat yang tampil pada kartu buletin di beranda dan halaman publik..."
+              />
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="blog-excerpt" className="text-xs font-medium text-zinc-700">
-              Ringkasan Singkat (Excerpt) <span className="text-rose-600">*</span>
-            </Label>
-            <Textarea
-              id="blog-excerpt"
-              rows={2}
-              value={excerpt}
-              disabled={isBusy}
-              onChange={(e) => setExcerpt(e.target.value)}
-              placeholder="Ringkasan 1–2 kalimat yang tampil pada kartu buletin di beranda dan direktori /blog..."
-            />
-            <p className="font-mono text-[11px] text-zinc-400">
-              {excerpt.trim().length}/300 karakter (min. 20)
-            </p>
-          </div>
-
-          {/* Cover Image Upload */}
-          <div className="space-y-2">
-            <Label className="text-xs font-medium text-zinc-700">
-              Gambar Sampul (Opsional, maks. 2MB • JPG/PNG/WEBP)
+          {/* Right Column: Cover Image */}
+          <div className="space-y-2 lg:col-span-5">
+            <Label className="text-sm font-semibold text-[#18201D]">
+              Gambar Sampul (Opsional)
             </Label>
 
             {coverPreviewUrl ? (
-              <div className="relative overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={coverPreviewUrl}
-                  alt="Pratinjau sampul buletin"
-                  className="h-48 w-full object-cover sm:h-56"
-                />
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 bg-white px-3 py-2 text-xs">
-                  <span className="truncate font-mono text-[11px] text-zinc-500">
+              <div className="space-y-3">
+                <div className="squircle-md aspect-[16/10] w-full overflow-hidden bg-[#F4F7F5] ring-1 ring-[#DCE4DF]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={coverPreviewUrl}
+                    alt="Pratinjau sampul buletin"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+                  <span className="truncate font-medium text-[#4A5550]">
                     {coverFile ? coverFile.name : "Sampul tersimpan"}
                   </span>
-                  <div className="flex items-center gap-2">
-                    <Button
+                  <div className="flex items-center gap-4">
+                    <button
                       type="button"
-                      variant="outline"
-                      size="sm"
                       disabled={isBusy}
                       onClick={() => fileInputRef.current?.click()}
+                      className="civic-link-underline-tight inline-flex items-center gap-1.5 font-semibold text-[#1B614B] hover:text-[#144B3A]"
                     >
-                      <ImagePlus className="h-3.5 w-3.5" />
+                      <ImagePlus className="h-4 w-4" aria-hidden="true" />
                       <span>Ganti</span>
-                    </Button>
-                    <Button
+                    </button>
+                    <button
                       type="button"
-                      variant="destructiveOutline"
-                      size="sm"
                       disabled={isBusy}
                       onClick={handleClearCover}
+                      className="civic-link-underline-tight inline-flex items-center gap-1.5 font-semibold text-[#B91C1C] hover:text-[#991B1B]"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                       <span>Hapus</span>
-                    </Button>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -371,14 +514,16 @@ export function BlogEditorForm({
                 type="button"
                 disabled={isBusy}
                 onClick={() => fileInputRef.current?.click()}
-                className="flex w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-zinc-300 bg-zinc-50/70 px-4 py-6 text-center transition-colors hover:border-teal-700/60 hover:bg-zinc-50"
+                className="squircle-md flex aspect-[16/10] w-full flex-col items-center justify-center gap-2 border border-dashed border-[#CBD5CE] bg-[#F8FAF8] px-6 text-center transition-colors hover:border-[#1B614B] hover:bg-[#E7EFEA]/35"
               >
-                <ImagePlus className="h-5 w-5 text-zinc-400" />
-                <span className="text-xs font-medium text-zinc-700">
-                  Klik untuk unggah gambar sampul buletin
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#1B614B] ring-1 ring-[#DCE4DF]">
+                  <ImagePlus className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <span className="text-[11px] text-zinc-500">
-                  Format JPG, PNG, atau WEBP • Maksimal 2MB • Disimpan lokal aman
+                <span className="text-sm font-semibold text-[#18201D]">
+                  Unggah gambar sampul buletin
+                </span>
+                <span className="text-sm text-[#4A5550]">
+                  Format JPG, PNG, atau WEBP maksimal 2 MB
                 </span>
               </button>
             )}
@@ -391,132 +536,109 @@ export function BlogEditorForm({
               className="hidden"
             />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      {/* Split / Tabbed XSS-Safe Markdown Editor Card */}
-      <Card>
-        <CardHeader className="border-b border-zinc-200/80 pb-3.5">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-            <div>
-              <CardTitle>Konten Artikel (Markdown Anti-XSS)</CardTitle>
-              <CardDescription>
-                Gunakan sintaks Markdown standar (`##`, `###`, `-`, `**tebal**`,
-                `&gt; kutipan`). HTML mentah tidak akan dieksekusi.
-              </CardDescription>
-            </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-teal-800">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Anti-XSS SafeMarkdown
-            </span>
+      {/* Section 2: Visual WYSIWYG Rich Text Editor (Word-Like Toolbar) */}
+      <section className="space-y-5 border-t border-[#DCE4DF] pt-8">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-[#18201D]">
+              Isi Artikel Buletin
+            </h2>
+            <p className="mt-1.5 max-w-[58ch] text-base text-[#4A5550]">
+              Tulis dan format artikel langsung seperti pengolah kata tanpa kode
+              manual.
+            </p>
           </div>
-        </CardHeader>
-        <CardContent className="pt-4">
-          <Tabs defaultValue="split" className="w-full">
-            <TabsList className="mb-3 bg-zinc-100">
-              <TabsTrigger value="split" className="hidden text-xs lg:inline-flex">
-                Tampilan Pisah
-              </TabsTrigger>
-              <TabsTrigger value="write" className="text-xs">
-                <FileText className="mr-1.5 h-3.5 w-3.5" />
-                Tulis Markdown
-              </TabsTrigger>
-              <TabsTrigger value="preview" className="text-xs">
-                <Eye className="mr-1.5 h-3.5 w-3.5" />
-                Pratinjau Aman
-              </TabsTrigger>
-            </TabsList>
 
-            <TabsContent value="split" className="mt-0">
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label
-                    htmlFor="blog-content-split"
-                    className="text-xs font-medium text-zinc-600"
-                  >
-                    Editor Markdown
-                  </Label>
-                  <Textarea
-                    id="blog-content-split"
-                    rows={16}
-                    disabled={isBusy}
-                    value={content}
-                    onChange={(e) => setContent(e.target.value)}
-                    className="min-h-[360px] font-mono text-xs leading-relaxed"
-                    placeholder="Tulis isi buletin dalam format Markdown..."
-                  />
-                  <p className="font-mono text-[11px] text-zinc-400">
-                    {content.trim().length}/20.000 karakter (min. 50)
-                  </p>
-                </div>
+          {/* Apple-Style Segmented Mode Switcher */}
+          <div
+            role="tablist"
+            aria-label="Mode tampilan artikel"
+            className="inline-flex items-center gap-1 self-start rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1 sm:self-auto"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={editorView === "editor"}
+              onClick={() => setEditorView("editor")}
+              className={cn(
+                "inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-sm transition-colors",
+                editorView === "editor"
+                  ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
+                  : "font-medium text-[#4A5550] hover:text-[#18201D]"
+              )}
+            >
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Editor</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={editorView === "preview"}
+              onClick={() => setEditorView("preview")}
+              className={cn(
+                "inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-sm transition-colors",
+                editorView === "preview"
+                  ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
+                  : "font-medium text-[#4A5550] hover:text-[#18201D]"
+              )}
+            >
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Pratinjau Publik</span>
+            </button>
+          </div>
+        </div>
 
-                <div className="space-y-1.5">
-                  <p className="text-xs font-medium text-zinc-600">
-                    Pratinjau Langsung (SafeMarkdownRenderer)
-                  </p>
-                  <div className="min-h-[360px] max-h-[460px] overflow-y-auto rounded-md border border-zinc-200 bg-zinc-50/50 p-4">
-                    {content.trim() ? (
-                      <SafeMarkdownRenderer content={content} />
-                    ) : (
-                      <p className="text-xs text-zinc-400">
-                        Pratinjau artikel akan muncul di sini saat Anda mengetik.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </TabsContent>
+        {/* Keep RichTextEditor mounted so undo history & cursor stay intact when toggling preview */}
+        <div className={editorView === "editor" ? "block" : "hidden"}>
+          <RichTextEditor
+            initialMarkdown={content}
+            disabled={isBusy}
+            onChange={setContent}
+          />
+        </div>
 
-            <TabsContent value="write" className="mt-0 space-y-1.5">
-              <Textarea
-                rows={16}
-                disabled={isBusy}
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                className="min-h-[360px] font-mono text-xs leading-relaxed"
-                placeholder="Tulis isi buletin dalam format Markdown..."
-              />
-              <p className="font-mono text-[11px] text-zinc-400">
-                {content.trim().length}/20.000 karakter (min. 50)
+        {editorView === "preview" && (
+          <div className="squircle-lg min-h-[420px] border border-[#DCE4DF] bg-white p-6 sm:p-8">
+            {content.trim() ? (
+              <SafeMarkdownRenderer content={content} />
+            ) : (
+              <p className="text-sm text-[#6B7671]">
+                Belum ada konten untuk dipratinjau.
               </p>
-            </TabsContent>
+            )}
+          </div>
+        )}
+      </section>
 
-            <TabsContent value="preview" className="mt-0">
-              <div className="min-h-[360px] rounded-md border border-zinc-200 bg-white p-5">
-                {content.trim() ? (
-                  <SafeMarkdownRenderer content={content} />
-                ) : (
-                  <p className="text-xs text-zinc-400">
-                    Belum ada konten untuk dipratinjau.
-                  </p>
-                )}
-              </div>
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
-
-      {/* Action Footer */}
-      <div className="flex flex-col-reverse justify-between gap-3 rounded-lg border border-zinc-200 bg-white p-4 sm:flex-row sm:items-center">
+      {/* Section 3: Clean Action Footer Strip */}
+      <div className="flex flex-col-reverse justify-between gap-3 border-t border-[#DCE4DF] pt-6 sm:flex-row sm:items-center">
         <Link href="/admin/blog">
-          <Button type="button" variant="outline" disabled={isBusy} className="w-full sm:w-auto">
-            Kembali ke Daftar
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isBusy}
+            className="min-h-11 w-full border-[#DCE4DF] bg-white px-6 text-sm text-[#18201D] hover:border-[#C5D6CC] hover:bg-[#F4F7F5] sm:w-auto"
+          >
+            Batal
           </Button>
         </Link>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           {mode === "edit" && initialData?.status !== "ARCHIVED" && (
             <Button
               type="button"
               variant="outline"
               disabled={isBusy}
               onClick={() => submitWithStatus("ARCHIVED")}
-              className="min-h-10 sm:min-h-9"
+              className="min-h-11 border-[#DCE4DF] bg-white px-5 text-sm text-[#18201D] hover:border-[#C5D6CC] hover:bg-[#F4F7F5]"
             >
               {submittingStatus === "ARCHIVED" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
-                <Archive className="h-4 w-4" />
+                <Archive className="h-4 w-4" aria-hidden="true" />
               )}
               <span>Arsipkan</span>
             </Button>
@@ -527,32 +649,32 @@ export function BlogEditorForm({
             variant="outline"
             disabled={isBusy}
             onClick={() => submitWithStatus("DRAFT")}
-            className="min-h-10 sm:min-h-9"
+            className="min-h-11 border-[#DCE4DF] bg-white px-5 text-sm text-[#18201D] hover:border-[#C5D6CC] hover:bg-[#F4F7F5]"
           >
             {submittingStatus === "DRAFT" ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
-              <Save className="h-4 w-4" />
+              <Save className="h-4 w-4" aria-hidden="true" />
             )}
-            <span>Simpan sebagai Draf</span>
+            <span>Simpan Draf</span>
           </Button>
 
           <Button
             type="button"
-            variant="primary"
+            variant="default"
             disabled={isBusy}
             onClick={() => submitWithStatus("PUBLISHED")}
-            className="min-h-10 sm:min-h-9"
+            className="min-h-11 px-6 text-sm"
           >
             {submittingStatus === "PUBLISHED" ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
-              <Send className="h-4 w-4" />
+              <Send className="h-4 w-4" aria-hidden="true" />
             )}
             <span>
               {mode === "edit" && initialData?.status === "PUBLISHED"
-                ? "Simpan Perubahan (Terbit)"
-                : "Terbitkan ke Portal Publik"}
+                ? "Simpan & Terbitkan"
+                : "Terbitkan Buletin"}
             </span>
           </Button>
         </div>

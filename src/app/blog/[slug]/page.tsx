@@ -45,11 +45,11 @@ export async function generateMetadata({
   });
 
   if (!post) {
-    return { title: "Buletin Tidak Ditemukan | Civic Care" };
+    return { title: "Buletin Tidak Ditemukan" };
   }
 
   return {
-    title: `${post.title} | Buletin Civic Care`,
+    title: post.title,
     description: post.excerpt,
   };
 }

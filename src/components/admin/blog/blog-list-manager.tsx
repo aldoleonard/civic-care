@@ -3,26 +3,24 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { BlogStatus } from "@prisma/client";
+import type { BlogStatus, CategoryDomain } from "@prisma/client";
 import {
-  Archive,
+  AlertCircle,
   BookOpen,
   CheckCircle2,
-  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Loader2,
-  Pencil,
   PenSquare,
-  Search,
-  Send,
   RotateCcw,
+  Search,
+  X,
 } from "lucide-react";
 import { BLOG_STATUS_CONFIG, formatDateTimeWIB } from "@/lib/status-meta";
 import { transitionBlogStatusAction } from "@/actions/blog-actions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
   TableBody,
@@ -31,6 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 
 export interface AdminBlogListItem {
   id: string;
@@ -39,6 +38,7 @@ export interface AdminBlogListItem {
   excerpt: string;
   status: BlogStatus;
   categoryName: string | null;
+  categoryDomain: CategoryDomain | null;
   authorName: string;
   publishedAt: string | null;
   updatedAt: string;
@@ -46,10 +46,28 @@ export interface AdminBlogListItem {
 
 type StatusTab = "ALL" | BlogStatus;
 
+const PAGE_SIZE = 10;
+
+const STATUS_DOT_COLORS: Record<BlogStatus, string> = {
+  PUBLISHED: "#1B614B",
+  DRAFT: "#D97706",
+  ARCHIVED: "#64748B",
+};
+
+const DOMAIN_DOT_COLORS: Record<CategoryDomain, string> = {
+  INFRASTRUCTURE: "#C48329",
+  HEALTH_SANITATION: "#1B614B",
+};
+
+function formatShortName(raw: string): string {
+  return raw.replace(/\s*\([^)]*\)\s*/g, "").trim() || raw;
+}
+
 export function BlogListManager({ posts }: { posts: AdminBlogListItem[] }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = React.useState<StatusTab>("ALL");
   const [query, setQuery] = React.useState("");
+  const [page, setPage] = React.useState(1);
   const [busyId, setBusyId] = React.useState<string | null>(null);
   const [feedback, setFeedback] = React.useState<{
     type: "success" | "error";
@@ -65,7 +83,7 @@ export function BlogListManager({ posts }: { posts: AdminBlogListItem[] }) {
       else if (p.status === "DRAFT") draft += 1;
       else if (p.status === "ARCHIVED") archived += 1;
     }
-    return { all: posts.length, published, draft, archived };
+    return { ALL: posts.length, PUBLISHED: published, DRAFT: draft, ARCHIVED: archived };
   }, [posts]);
 
   const filteredPosts = React.useMemo(() => {
@@ -73,14 +91,31 @@ export function BlogListManager({ posts }: { posts: AdminBlogListItem[] }) {
     return posts.filter((post) => {
       if (activeTab !== "ALL" && post.status !== activeTab) return false;
       if (q) {
-        const hay = `${post.title} ${post.slug} ${post.categoryName ?? ""}`.toLowerCase();
+        const hay =
+          `${post.title} ${post.slug} ${post.categoryName ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
   }, [posts, activeTab, query]);
 
-  const handleTransition = async (post: AdminBlogListItem, nextStatus: BlogStatus) => {
+  React.useEffect(() => {
+    setPage(1);
+  }, [activeTab, query]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredPosts.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * PAGE_SIZE;
+  const visiblePosts = filteredPosts.slice(startIdx, startIdx + PAGE_SIZE);
+  const rangeStart = filteredPosts.length === 0 ? 0 : startIdx + 1;
+  const rangeEnd = Math.min(startIdx + visiblePosts.length, filteredPosts.length);
+
+  const hasFilters = activeTab !== "ALL" || Boolean(query.trim());
+
+  const handleTransition = async (
+    post: AdminBlogListItem,
+    nextStatus: BlogStatus
+  ) => {
     setFeedback(null);
     setBusyId(post.id);
     const result = await transitionBlogStatusAction(post.id, nextStatus);
@@ -101,330 +136,460 @@ export function BlogListManager({ posts }: { posts: AdminBlogListItem[] }) {
     router.refresh();
   };
 
-  return (
-    <div className="space-y-4">
-      {/* Filter & Search Toolbar */}
-      <div className="flex flex-col gap-3 rounded-lg border border-zinc-200/80 bg-zinc-50/80 p-3 lg:flex-row lg:items-center lg:justify-between">
-        <Tabs
-          value={activeTab}
-          onValueChange={(v) => setActiveTab(v as StatusTab)}
-          className="w-full lg:w-auto"
+  const statusTabs: Array<{ key: StatusTab; label: string }> = [
+    { key: "ALL", label: "Semua" },
+    { key: "PUBLISHED", label: "Terbit" },
+    { key: "DRAFT", label: "Draf" },
+    { key: "ARCHIVED", label: "Arsip" },
+  ];
+
+  const paginationBar = (
+    <div className="flex flex-col items-center justify-between gap-4 border-t border-[#EEF2EF] bg-white px-5 py-4 sm:flex-row sm:px-6">
+      <p className="text-sm tabular-nums text-[#4A5550]">
+        Menampilkan{" "}
+        <strong className="font-semibold text-[#18201D]">
+          {rangeStart}-{rangeEnd}
+        </strong>{" "}
+        dari{" "}
+        <strong className="font-semibold text-[#18201D]">
+          {filteredPosts.length}
+        </strong>{" "}
+        buletin
+      </p>
+
+      {totalPages > 1 && (
+        <nav
+          aria-label="Navigasi halaman buletin"
+          className="flex flex-wrap items-center justify-center gap-1.5"
         >
-          <TabsList className="grid w-full grid-cols-4 bg-zinc-200/70 lg:inline-flex lg:w-auto">
-            <TabsTrigger value="ALL" className="text-xs">
-              Semua ({counts.all})
-            </TabsTrigger>
-            <TabsTrigger value="PUBLISHED" className="text-xs">
-              Terbit ({counts.published})
-            </TabsTrigger>
-            <TabsTrigger value="DRAFT" className="text-xs">
-              Draf ({counts.draft})
-            </TabsTrigger>
-            <TabsTrigger value="ARCHIVED" className="text-xs">
-              Arsip ({counts.archived})
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+          <button
+            type="button"
+            disabled={safePage <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#DCE4DF] bg-white px-3.5 text-sm font-semibold text-[#18201D] transition-colors hover:border-[#1B614B] hover:text-[#1B614B] disabled:cursor-not-allowed disabled:border-[#EEF2EF] disabled:bg-[#FAFBF9] disabled:text-[#9AA8A1]"
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Sebelumnya</span>
+          </button>
 
-        <div className="relative w-full lg:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari judul, slug, atau kategori..."
-            className="h-9 bg-white pl-9 text-xs shadow-none"
-          />
-        </div>
-      </div>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => setPage(p)}
+              aria-current={p === safePage ? "page" : undefined}
+              className={cn(
+                "inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-sm font-semibold tabular-nums transition-colors",
+                p === safePage
+                  ? "bg-[#1B614B] text-white"
+                  : "text-[#4A5550] hover:bg-[#F4F7F5] hover:text-[#18201D]"
+              )}
+            >
+              {p}
+            </button>
+          ))}
 
-      {feedback && (
-        <Alert variant={feedback.type === "success" ? "success" : "destructive"}>
-          {feedback.type === "success" ? (
-            <CheckCircle2 className="h-4 w-4" />
-          ) : (
-            <AlertCircle className="h-4 w-4" />
-          )}
-          <AlertDescription>{feedback.text}</AlertDescription>
-        </Alert>
+          <button
+            type="button"
+            disabled={safePage >= totalPages}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#DCE4DF] bg-white px-3.5 text-sm font-semibold text-[#18201D] transition-colors hover:border-[#1B614B] hover:text-[#1B614B] disabled:cursor-not-allowed disabled:border-[#EEF2EF] disabled:bg-[#FAFBF9] disabled:text-[#9AA8A1]"
+          >
+            <span className="hidden sm:inline">Berikutnya</span>
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </nav>
       )}
+    </div>
+  );
 
-      {filteredPosts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white px-6 py-12 text-center">
-          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 text-zinc-400">
-            <BookOpen className="h-5 w-5" />
+  return (
+    <div className="space-y-6">
+      {/* Segmented Status Filter + Search + iOS Squircle Table */}
+      <section className="space-y-6">
+        <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+          {/* Apple-Style Segmented Control (Consistent with Antrean & Login) */}
+          <div
+            role="tablist"
+            aria-label="Filter Status Buletin"
+            className="civic-scrollbar-none flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1"
+          >
+            {statusTabs.map((tab) => {
+              const isSelected = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={cn(
+                    "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                    isSelected
+                      ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
+                      : "font-medium text-[#4A5550] hover:text-[#18201D]"
+                  )}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={cn(
+                      "text-xs font-semibold leading-none tabular-nums",
+                      isSelected ? "text-[#1B614B]" : "text-[#6B7671]"
+                    )}
+                  >
+                    {counts[tab.key]}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          <h3 className="text-sm font-semibold text-zinc-950">
-            Tidak Ada Buletin yang Cocok
-          </h3>
-          <p className="mt-1 max-w-sm text-xs text-zinc-500">
-            Ubah filter tab status atau tulis buletin kesehatan masyarakat baru
-            untuk warga Kabupaten Cirebon.
-          </p>
-          <div className="mt-4 flex items-center gap-2">
-            {(activeTab !== "ALL" || query) && (
-              <Button
-                variant="outline"
-                size="sm"
+
+          {/* Search + Reset */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:w-auto lg:min-w-[360px]">
+            <div className="relative flex flex-1 items-center">
+              <Search
+                className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#4A5550]"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                inputMode="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Cari judul, slug, atau kategori..."
+                className="squircle-md min-h-11 w-full border border-[#DCE4DF] bg-white py-2.5 pl-10 pr-10 text-base text-[#18201D] placeholder:text-[#4A5550]/75 transition-colors focus:border-[#1B614B] focus:outline-none focus:ring-1 focus:ring-[#1B614B] sm:text-sm"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Hapus pencarian"
+                  className="absolute right-1.5 flex h-8 w-8 items-center justify-center rounded-full text-[#4A5550] transition-colors hover:bg-[#F4F7F5] hover:text-[#18201D]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            {hasFilters && (
+              <button
+                type="button"
                 onClick={() => {
                   setActiveTab("ALL");
                   setQuery("");
                 }}
+                className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#1B614B] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:w-auto"
               >
-                Reset Filter
-              </Button>
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Reset Filter</span>
+              </button>
             )}
-            <Link href="/admin/blog/new">
-              <Button variant="primary" size="sm">
-                <PenSquare className="h-3.5 w-3.5" />
-                <span>Tulis Buletin Baru</span>
-              </Button>
-            </Link>
           </div>
         </div>
-      ) : (
-        <>
-          {/* Desktop Official shadcn/ui Table */}
-          <div className="hidden overflow-hidden rounded-lg border border-zinc-200/80 bg-white md:block">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-zinc-50/80 hover:bg-zinc-50/80">
-                  <TableHead className="px-4 text-xs">
-                    Judul &amp; Slug URL
-                  </TableHead>
-                  <TableHead className="px-4 text-xs">Kategori</TableHead>
-                  <TableHead className="px-4 text-xs">Status</TableHead>
-                  <TableHead className="px-4 text-xs">Terbit / Diperbarui</TableHead>
-                  <TableHead className="px-4 text-right text-xs">Aksi</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredPosts.map((post) => {
+
+        {feedback && (
+          <Alert
+            variant={feedback.type === "success" ? "success" : "destructive"}
+          >
+            {feedback.type === "success" ? (
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <AlertCircle className="h-4 w-4" aria-hidden="true" />
+            )}
+            <AlertDescription>{feedback.text}</AlertDescription>
+          </Alert>
+        )}
+
+        {visiblePosts.length === 0 ? (
+          <div className="squircle-lg flex flex-col items-center justify-center border border-dashed border-[#DCE4DF] bg-[#F8FAF8] px-6 py-16 text-center">
+            <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#4A5550] ring-1 ring-[#DCE4DF]">
+              <BookOpen className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h2 className="font-display text-xl font-bold text-[#18201D]">
+              Tidak Ada Buletin yang Cocok
+            </h2>
+            <p className="mt-1.5 max-w-[44ch] text-sm leading-[1.6] text-[#4A5550]">
+              Ubah filter status atau kata kunci pencarian, atau mulai menulis
+              buletin baru untuk warga Kabupaten Cirebon.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              {hasFilters && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 border-[#DCE4DF] bg-white px-5 text-sm"
+                  onClick={() => {
+                    setActiveTab("ALL");
+                    setQuery("");
+                  }}
+                >
+                  Reset Filter
+                </Button>
+              )}
+              <Link href="/admin/blog/new">
+                <Button variant="default" className="min-h-11 px-5 text-sm">
+                  <PenSquare className="h-4 w-4" aria-hidden="true" />
+                  <span>Tulis Buletin Baru</span>
+                </Button>
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Desktop Smooth iOS Squircle Table Card */}
+            <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>Judul &amp; Tautan</TableHead>
+                    <TableHead>Kategori</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Publikasi &amp; Penulis</TableHead>
+                    <TableHead className="text-right">Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {visiblePosts.map((post) => {
+                    const statusCfg = BLOG_STATUS_CONFIG[post.status];
+                    const statusDot = STATUS_DOT_COLORS[post.status];
+                    const domainDot = post.categoryDomain
+                      ? DOMAIN_DOT_COLORS[post.categoryDomain]
+                      : "#64748B";
+                    const isBusy = busyId === post.id;
+
+                    return (
+                      <TableRow key={post.id}>
+                        <TableCell className="max-w-lg">
+                          <Link
+                            href={`/admin/blog/${post.id}/edit`}
+                            className="line-clamp-1 text-sm font-semibold text-[#18201D] transition-colors hover:text-[#1B614B]"
+                          >
+                            {post.title}
+                          </Link>
+                          <p className="mt-0.5 truncate font-mono text-[13px] text-[#6B7671]">
+                            /blog/{post.slug}
+                          </p>
+                        </TableCell>
+
+                        <TableCell className="whitespace-nowrap">
+                          {post.categoryName ? (
+                            <span className="inline-flex items-center gap-2 text-sm font-medium text-[#18201D]">
+                              <span
+                                aria-hidden="true"
+                                className="inline-block h-2 w-2 shrink-0 aspect-square rounded-full"
+                                style={{ backgroundColor: domainDot }}
+                              />
+                              <span>{post.categoryName}</span>
+                            </span>
+                          ) : (
+                            <span className="text-sm text-[#6B7671]">Umum</span>
+                          )}
+                        </TableCell>
+
+                        <TableCell className="whitespace-nowrap">
+                          <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#18201D]">
+                            <span
+                              aria-hidden="true"
+                              className="inline-block h-2 w-2 shrink-0 aspect-square rounded-full"
+                              style={{ backgroundColor: statusDot }}
+                            />
+                            <span>{statusCfg.label}</span>
+                          </span>
+                        </TableCell>
+
+                        <TableCell className="whitespace-nowrap text-sm tabular-nums">
+                          <p className="font-medium text-[#18201D]">
+                            {post.publishedAt
+                              ? formatDateTimeWIB(post.publishedAt)
+                              : "Belum terbit"}
+                          </p>
+                          <p className="mt-0.5 text-sm text-[#4A5550]">
+                            {formatShortName(post.authorName)}
+                          </p>
+                        </TableCell>
+
+                        <TableCell className="whitespace-nowrap text-right">
+                          <div className="inline-flex items-center justify-end gap-4 text-sm font-semibold">
+                            {post.status === "PUBLISHED" && (
+                              <Link
+                                href={`/blog/${post.slug}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="civic-link-underline-tight inline-flex items-center gap-1 text-[#4A5550] hover:text-[#18201D]"
+                              >
+                                <span>Publik</span>
+                                <ExternalLink
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                />
+                              </Link>
+                            )}
+
+                            {post.status !== "PUBLISHED" ? (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() =>
+                                  handleTransition(post, "PUBLISHED")
+                                }
+                                className="civic-link-underline-tight inline-flex items-center gap-1.5 text-[#1B614B] hover:text-[#144B3A] disabled:opacity-50"
+                              >
+                                {isBusy && (
+                                  <Loader2
+                                    className="h-3.5 w-3.5 animate-spin"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <span>Terbitkan</span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() =>
+                                  handleTransition(post, "ARCHIVED")
+                                }
+                                className="civic-link-underline-tight inline-flex items-center gap-1.5 text-[#4A5550] hover:text-[#18201D] disabled:opacity-50"
+                              >
+                                {isBusy && (
+                                  <Loader2
+                                    className="h-3.5 w-3.5 animate-spin"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <span>Arsipkan</span>
+                              </button>
+                            )}
+
+                            {post.status === "ARCHIVED" && (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleTransition(post, "DRAFT")}
+                                className="civic-link-underline-tight inline-flex items-center text-[#4A5550] hover:text-[#18201D] disabled:opacity-50"
+                              >
+                                Ke Draf
+                              </button>
+                            )}
+
+                            <Link
+                              href={`/admin/blog/${post.id}/edit`}
+                              className="civic-link-underline-tight inline-flex items-center text-[#1B614B] hover:text-[#144B3A]"
+                            >
+                              Edit
+                            </Link>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+
+              {paginationBar}
+            </div>
+
+            {/* Mobile Smooth iOS Squircle Card List */}
+            <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white md:hidden">
+              <div className="divide-y divide-[#EEF2EF] px-5">
+                {visiblePosts.map((post) => {
                   const statusCfg = BLOG_STATUS_CONFIG[post.status];
+                  const statusDot = STATUS_DOT_COLORS[post.status];
                   const isBusy = busyId === post.id;
 
                   return (
-                    <TableRow key={post.id} className="text-xs">
-                      <TableCell className="max-w-md px-4 py-3.5 align-top">
+                    <div key={post.id} className="space-y-3 py-5 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-2 font-semibold text-[#18201D]">
+                          <span
+                            aria-hidden="true"
+                            className="inline-block h-2 w-2 shrink-0 aspect-square rounded-full"
+                            style={{ backgroundColor: statusDot }}
+                          />
+                          <span>{statusCfg.label}</span>
+                        </span>
+                        <span className="tabular-nums text-[#4A5550]">
+                          {post.publishedAt
+                            ? formatDateTimeWIB(post.publishedAt)
+                            : "Belum terbit"}
+                        </span>
+                      </div>
+
+                      <div className="space-y-1">
                         <Link
                           href={`/admin/blog/${post.id}/edit`}
-                          className="font-semibold text-zinc-950 hover:text-teal-700 hover:underline"
+                          className="block text-base font-bold leading-snug text-[#18201D]"
                         >
                           {post.title}
                         </Link>
-                        <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
-                          /blog/{post.slug}
-                        </p>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap px-4 py-3.5 align-top text-zinc-600">
-                        {post.categoryName ? (
-                          <span className="inline-flex rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
-                            {post.categoryName}
+                        <div className="flex flex-wrap items-center gap-2 text-sm text-[#4A5550]">
+                          <span>{post.categoryName ?? "Umum"}</span>
+                          <span aria-hidden="true" className="text-[#9AA8A1]">
+                            ·
                           </span>
-                        ) : (
-                          <span className="text-zinc-400">Umum</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap px-4 py-3.5 align-top">
-                        <span
-                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${statusCfg.badgeClass}`}
-                        >
-                          {statusCfg.label}
-                        </span>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap px-4 py-3.5 align-top font-mono text-[11px] tabular-nums text-zinc-500">
-                        {post.publishedAt ? (
-                          <div>
-                            <p className="text-zinc-700">
-                              {formatDateTimeWIB(post.publishedAt)}
-                            </p>
-                            <p className="text-[10px] text-zinc-400">
-                              Oleh {post.authorName}
-                            </p>
-                          </div>
-                        ) : (
-                          <div>
-                            <p>Belum terbit</p>
-                            <p className="text-[10px] text-zinc-400">
-                              Edit: {formatDateTimeWIB(post.updatedAt)}
-                            </p>
-                          </div>
-                        )}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap px-4 py-3.5 align-top text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {post.status === "PUBLISHED" && (
-                            <Link
-                              href={`/blog/${post.slug}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                title="Buka halaman publik"
-                              >
-                                <ExternalLink className="h-3.5 w-3.5" />
-                                <span>Publik</span>
-                              </Button>
-                            </Link>
-                          )}
-
-                          {post.status !== "PUBLISHED" ? (
-                            <Button
-                              variant="emerald"
-                              size="sm"
-                              disabled={isBusy}
-                              onClick={() => handleTransition(post, "PUBLISHED")}
-                            >
-                              {isBusy ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              ) : (
-                                <Send className="h-3.5 w-3.5" />
-                              )}
-                              <span>Terbitkan</span>
-                            </Button>
-                          ) : (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              disabled={isBusy}
-                              onClick={() => handleTransition(post, "ARCHIVED")}
-                            >
-                              {isBusy ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              ) : (
-                                <Archive className="h-3.5 w-3.5" />
-                              )}
-                              <span>Arsipkan</span>
-                            </Button>
-                          )}
-
-                          {post.status === "ARCHIVED" && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              disabled={isBusy}
-                              onClick={() => handleTransition(post, "DRAFT")}
-                            >
-                              <RotateCcw className="h-3.5 w-3.5" />
-                              <span>Ke Draf</span>
-                            </Button>
-                          )}
-
-                          <Link href={`/admin/blog/${post.id}/edit`}>
-                            <Button variant="outline" size="sm">
-                              <Pencil className="h-3.5 w-3.5" />
-                              <span>Edit</span>
-                            </Button>
-                          </Link>
+                          <span>{formatShortName(post.authorName)}</span>
                         </div>
-                      </TableCell>
-                    </TableRow>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <Link
+                          href={`/admin/blog/${post.id}/edit`}
+                          className="flex-1"
+                        >
+                          <Button
+                            variant="default"
+                            className="min-h-11 w-full text-sm"
+                          >
+                            Edit Buletin
+                          </Button>
+                        </Link>
+
+                        {post.status !== "PUBLISHED" ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={isBusy}
+                            onClick={() => handleTransition(post, "PUBLISHED")}
+                            className="min-h-11 flex-1 border-[#DCE4DF] text-sm"
+                          >
+                            {isBusy ? (
+                              <Loader2
+                                className="h-4 w-4 animate-spin"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <span>Terbitkan</span>
+                            )}
+                          </Button>
+                        ) : (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={isBusy}
+                            onClick={() => handleTransition(post, "ARCHIVED")}
+                            className="min-h-11 flex-1 border-[#DCE4DF] text-sm"
+                          >
+                            {isBusy ? (
+                              <Loader2
+                                className="h-4 w-4 animate-spin"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <span>Arsipkan</span>
+                            )}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
                   );
                 })}
-              </TableBody>
-            </Table>
-          </div>
+              </div>
 
-          {/* Mobile Stacked Cards */}
-          <div className="space-y-3 md:hidden">
-            {filteredPosts.map((post) => {
-              const statusCfg = BLOG_STATUS_CONFIG[post.status];
-              const isBusy = busyId === post.id;
-
-              return (
-                <div
-                  key={post.id}
-                  className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span
-                      className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${statusCfg.badgeClass}`}
-                    >
-                      {statusCfg.label}
-                    </span>
-                    <span className="font-mono text-[11px] tabular-nums text-zinc-500">
-                      {post.publishedAt
-                        ? formatDateTimeWIB(post.publishedAt)
-                        : "Belum terbit"}
-                    </span>
-                  </div>
-
-                  <div>
-                    <Link
-                      href={`/admin/blog/${post.id}/edit`}
-                      className="text-sm font-semibold text-zinc-950 hover:text-teal-700"
-                    >
-                      {post.title}
-                    </Link>
-                    <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
-                      /blog/{post.slug}
-                    </p>
-                    {post.categoryName && (
-                      <span className="mt-2 inline-flex rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
-                        {post.categoryName}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 border-t border-zinc-200/80 pt-3">
-                    <Link href={`/admin/blog/${post.id}/edit`} className="flex-1">
-                      <Button variant="outline" className="min-h-10 w-full text-xs">
-                        <Pencil className="h-3.5 w-3.5" />
-                        <span>Edit</span>
-                      </Button>
-                    </Link>
-
-                    {post.status !== "PUBLISHED" ? (
-                      <Button
-                        variant="emerald"
-                        className="min-h-10 flex-1 text-xs"
-                        disabled={isBusy}
-                        onClick={() => handleTransition(post, "PUBLISHED")}
-                      >
-                        {isBusy ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Send className="h-3.5 w-3.5" />
-                        )}
-                        <span>Terbitkan</span>
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="outline"
-                        className="min-h-10 flex-1 text-xs"
-                        disabled={isBusy}
-                        onClick={() => handleTransition(post, "ARCHIVED")}
-                      >
-                        {isBusy ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Archive className="h-3.5 w-3.5" />
-                        )}
-                        <span>Arsipkan</span>
-                      </Button>
-                    )}
-
-                    {post.status === "PUBLISHED" && (
-                      <Link
-                        href={`/blog/${post.slug}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full"
-                      >
-                        <Button variant="ghost" className="min-h-10 w-full text-xs">
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          <span>Lihat di Portal Publik</span>
-                        </Button>
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </>
-      )}
+              {paginationBar}
+            </div>
+          </>
+        )}
+      </section>
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { CivicCareLogo } from "@/components/layout/civiccare-logo";
 import { BlogFilters } from "@/components/blog/blog-filters";
 
 export const metadata: Metadata = {
-  title: "Buletin Kesehatan & Infrastruktur | Civic Care Kabupaten Cirebon",
+  title: "Buletin Resmi",
   description:
     "Kumpulan buletin resmi kewaspadaan dini penyakit, panduan sanitasi, dan progres perbaikan infrastruktur Kabupaten Cirebon.",
 };
