@@ -98,7 +98,7 @@ export default function SpatialSurveillanceMap({
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="inline-flex items-center gap-1.5 font-semibold text-[#18201D]">
                         <span
-                          className="h-2 w-2 shrink-0 rounded-full"
+                          className="inline-block h-2 w-2 shrink-0 aspect-square rounded-full"
                           style={{ backgroundColor: statusCfg.hex }}
                         />
                         {statusCfg.label}

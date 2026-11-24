@@ -110,6 +110,7 @@ interface NonBlockingFilterSelectProps {
   value: string;
   options: FilterOption[];
   onChange: (value: string) => void;
+  align?: "left" | "right";
   className?: string;
 }
 
@@ -122,6 +123,7 @@ function NonBlockingFilterSelect({
   value,
   options,
   onChange,
+  align = "left",
   className,
 }: NonBlockingFilterSelectProps) {
   const [open, setOpen] = React.useState(false);
@@ -199,7 +201,10 @@ function NonBlockingFilterSelect({
         <ul
           role="listbox"
           aria-label={ariaLabel}
-          className="squircle-md absolute left-0 top-[calc(100%+6px)] z-[450] max-h-64 w-max min-w-full max-w-[min(340px,calc(100vw-2rem))] overflow-y-auto overflow-x-hidden overscroll-contain border border-[#DCE4DF] bg-white p-1.5 shadow-[0_10px_28px_-4px_rgba(14,38,30,0.14)]"
+          className={cn(
+            "squircle-md absolute top-[calc(100%+6px)] z-[450] max-h-[212px] w-max min-w-full max-w-[min(340px,calc(100vw-2rem))] overflow-y-auto overflow-x-hidden overscroll-contain border border-[#DCE4DF] bg-white p-1.5 shadow-[0_10px_28px_-4px_rgba(14,38,30,0.14)]",
+            align === "right" ? "right-0" : "left-0"
+          )}
         >
           {options.map((opt) => {
             const isSelected = opt.value === value;
@@ -217,7 +222,7 @@ function NonBlockingFilterSelect({
                     setOpen(false);
                   }}
                   className={cn(
-                    "squircle-sm flex w-full items-center justify-between gap-3 whitespace-nowrap px-3 py-2.5 text-left text-sm font-medium transition-colors",
+                    "squircle-sm flex h-10 w-full items-center justify-between gap-3 whitespace-nowrap px-3 text-left text-sm font-medium transition-colors",
                     isSelected
                       ? "bg-[#E7EFEA] font-semibold text-[#14362B]"
                       : "text-[#18201D] hover:bg-[#F4F7F5]"
@@ -417,14 +422,14 @@ export function SpatialMapWrapper({
         </div>
       </div>
 
-      {/* Filter Row: Non-Scroll-Locking Dropdowns That Auto-Close on Page Scroll */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+      {/* Filter Row: Balanced Dropdowns + Matching-Height Reset Button */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:items-center">
         <NonBlockingFilterSelect
           ariaLabel="Filter Kategori"
           value={categoryFilter || "ALL"}
           options={categoryOptions}
           onChange={(val) => setCategoryFilter(val === "ALL" ? "" : val)}
-          className="w-full lg:w-[225px]"
+          className="w-full lg:min-w-0 lg:flex-1"
         />
 
         <NonBlockingFilterSelect
@@ -432,7 +437,7 @@ export function SpatialMapWrapper({
           value={districtFilter || "ALL"}
           options={districtOptions}
           onChange={(val) => setDistrictFilter(val === "ALL" ? "" : val)}
-          className="w-full lg:w-[195px]"
+          className="w-full lg:min-w-0 lg:flex-1"
         />
 
         <NonBlockingFilterSelect
@@ -440,7 +445,7 @@ export function SpatialMapWrapper({
           value={statusFilter}
           options={statusOptions}
           onChange={(val) => setStatusFilter(val as "ALL" | ReportStatus)}
-          className="w-full lg:w-[195px]"
+          className="w-full lg:min-w-0 lg:flex-1"
         />
 
         <NonBlockingFilterSelect
@@ -448,7 +453,8 @@ export function SpatialMapWrapper({
           value={priorityFilter}
           options={priorityOptions}
           onChange={(val) => setPriorityFilter(val as "ALL" | PriorityLevel)}
-          className="w-full lg:w-[180px]"
+          align="right"
+          className="w-full lg:min-w-0 lg:flex-1"
         />
 
         {hasFilter && (
@@ -461,7 +467,7 @@ export function SpatialMapWrapper({
               setCategoryFilter("");
               setDistrictFilter("");
             }}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#1B614B] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
+            className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#1B614B] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:col-span-2 lg:w-auto"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset Filter</span>
@@ -470,7 +476,7 @@ export function SpatialMapWrapper({
       </div>
 
       {/* Interactive Map Canvas */}
-      <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white">
+      <div className="squircle-lg overflow-hidden bg-[#F2F6F3] ring-1 ring-[#DCE4DF]">
         <SpatialSurveillanceMap
           reports={filteredReports}
           detailBasePath={detailBasePath}

@@ -28,8 +28,9 @@ import type { SpatialMapRecord } from "@/components/maps/spatial-surveillance-ma
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title:
-    "Civic Care Kabupaten Cirebon | Lapor Infrastruktur & Kesehatan Lingkungan",
+  title: {
+    absolute: "Civic Care | Portal Layanan Kabupaten Cirebon",
+  },
   description:
     "Lapor jalan rusak, lampu PJU padam, banjir, hingga kasus DBD di Kabupaten Cirebon. Pantau jadwal pengerjaan dan bukti foto perbaikan langsung di peta.",
 };
@@ -46,7 +47,7 @@ function formatDateID(date: Date | null): string {
 
 const KEY_METRICS = [
   {
-    value: "6",
+    value: "40",
     label: "Kecamatan aktif di Cirebon",
   },
   {
@@ -592,7 +593,7 @@ export default async function LandingPage() {
                   <div className="flex items-center gap-2 text-sm font-semibold text-[#4A5550]">
                     <span
                       aria-hidden="true"
-                      className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#64748B]"
+                      className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full bg-[#64748B]"
                     />
                     <span>Sebelum</span>
                   </div>
@@ -613,7 +614,7 @@ export default async function LandingPage() {
                   <div className="flex items-center gap-2 text-sm font-semibold text-[#14362B]">
                     <span
                       aria-hidden="true"
-                      className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#1B614B]"
+                      className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full bg-[#1B614B]"
                     />
                     <span>Sesudah</span>
                   </div>
@@ -658,7 +659,7 @@ export default async function LandingPage() {
                   <div className="flex items-center gap-2 text-sm font-semibold text-[#4A5550]">
                     <span
                       aria-hidden="true"
-                      className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#64748B]"
+                      className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full bg-[#64748B]"
                     />
                     <span>Sebelum</span>
                   </div>
@@ -679,7 +680,7 @@ export default async function LandingPage() {
                   <div className="flex items-center gap-2 text-sm font-semibold text-[#14362B]">
                     <span
                       aria-hidden="true"
-                      className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#1B614B]"
+                      className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full bg-[#1B614B]"
                     />
                     <span>Sesudah</span>
                   </div>

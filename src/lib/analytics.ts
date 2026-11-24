@@ -82,12 +82,34 @@ export interface RecentAuditPreviewItem {
   createdAt: string;
 }
 
+export interface SurveillanceTrendPoint {
+  dateKey: string;
+  shortLabel: string;
+  fullDateLabel: string;
+  healthSanitation: number;
+  infrastructure: number;
+  total: number;
+}
+
+export interface HealthHotspotItem {
+  districtId: string;
+  districtName: string;
+  code: string;
+  activeHealthCases: number;
+  criticalHighCases: number;
+  totalHealthCases: number;
+  topCategoryName: string;
+  alertLevel: "SIAGA" | "WASPADA";
+}
+
 export interface AdminDashboardAnalytics {
   kpi: ExecutiveKpiMetrics;
   reportsByCategory: CategoryBreakdownItem[];
   reportsByDistrict: DistrictBreakdownItem[];
   reportsByStatus: StatusDistributionItem[];
   reportsByPriority: PriorityBreakdownItem[];
+  dailyTrend: SurveillanceTrendPoint[];
+  healthHotspots: HealthHotspotItem[];
   spatialReports: SpatialMapRecord[];
   recentAuditLogs: RecentAuditPreviewItem[];
   filterCategories: Array<{ id: string; name: string; domain: CategoryDomain }>;
@@ -362,6 +384,146 @@ export async function getAdminDashboardAnalytics(): Promise<AdminDashboardAnalyt
     createdAt: log.createdAt.toISOString(),
   }));
 
+  // Compute 10-day surveillance daily trend (anchored to latest report date in WIB)
+  const wibKeyFormatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const shortDateFormatter = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "2-digit",
+    month: "short",
+  });
+  const fullDateFormatter = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
+  const latestReportTime =
+    reports.length > 0
+      ? Math.max(...reports.map((r) => r.createdAt.getTime()))
+      : Date.now();
+  const anchorDate = new Date(latestReportTime);
+
+  const TREND_DAYS = 10;
+  const trendMap = new Map<string, SurveillanceTrendPoint>();
+  for (let offset = TREND_DAYS - 1; offset >= 0; offset -= 1) {
+    const d = new Date(anchorDate.getTime() - offset * 24 * 60 * 60 * 1000);
+    const key = wibKeyFormatter.format(d);
+    trendMap.set(key, {
+      dateKey: key,
+      shortLabel: shortDateFormatter.format(d),
+      fullDateLabel: fullDateFormatter.format(d),
+      healthSanitation: 0,
+      infrastructure: 0,
+      total: 0,
+    });
+  }
+
+  // Compute district health hotspot watch from active HEALTH_SANITATION cases
+  const healthDistrictTracker = new Map<
+    string,
+    {
+      districtId: string;
+      districtName: string;
+      code: string;
+      activeHealthCases: number;
+      criticalHighCases: number;
+      totalHealthCases: number;
+      categoryCounts: Map<string, number>;
+    }
+  >();
+
+  for (const r of reports) {
+    const dayKey = wibKeyFormatter.format(r.createdAt);
+    const bucket = trendMap.get(dayKey);
+    if (bucket) {
+      bucket.total += 1;
+      if (r.category.domain === "HEALTH_SANITATION") {
+        bucket.healthSanitation += 1;
+      } else {
+        bucket.infrastructure += 1;
+      }
+    }
+
+    if (r.category.domain === "HEALTH_SANITATION") {
+      const isActive =
+        r.status === "SUBMITTED" ||
+        r.status === "VERIFIED" ||
+        r.status === "IN_PROGRESS";
+
+      const entry = healthDistrictTracker.get(r.districtId) ?? {
+        districtId: r.districtId,
+        districtName: r.district.name,
+        code: r.district.code,
+        activeHealthCases: 0,
+        criticalHighCases: 0,
+        totalHealthCases: 0,
+        categoryCounts: new Map<string, number>(),
+      };
+
+      entry.totalHealthCases += 1;
+      if (isActive) {
+        entry.activeHealthCases += 1;
+        if (r.priority === "CRITICAL" || r.priority === "HIGH") {
+          entry.criticalHighCases += 1;
+        }
+        entry.categoryCounts.set(
+          r.category.name,
+          (entry.categoryCounts.get(r.category.name) ?? 0) + 1
+        );
+      } else if (entry.categoryCounts.size === 0) {
+        entry.categoryCounts.set(r.category.name, 1);
+      }
+      healthDistrictTracker.set(r.districtId, entry);
+    }
+  }
+
+  const dailyTrend = Array.from(trendMap.values());
+
+  const healthHotspots: HealthHotspotItem[] = Array.from(
+    healthDistrictTracker.values()
+  )
+    .filter((item) => item.activeHealthCases > 0)
+    .sort((a, b) => {
+      if (b.activeHealthCases !== a.activeHealthCases) {
+        return b.activeHealthCases - a.activeHealthCases;
+      }
+      if (b.criticalHighCases !== a.criticalHighCases) {
+        return b.criticalHighCases - a.criticalHighCases;
+      }
+      return b.totalHealthCases - a.totalHealthCases;
+    })
+    .slice(0, 5)
+    .map((item) => {
+      let topCategoryName = "Kesehatan & Sanitasi";
+      let topCount = -1;
+      item.categoryCounts.forEach((count, name) => {
+        if (count > topCount) {
+          topCount = count;
+          topCategoryName = name;
+        }
+      });
+
+      return {
+        districtId: item.districtId,
+        districtName: item.districtName,
+        code: item.code,
+        activeHealthCases: item.activeHealthCases,
+        criticalHighCases: item.criticalHighCases,
+        totalHealthCases: item.totalHealthCases,
+        topCategoryName,
+        alertLevel:
+          item.activeHealthCases >= 2 || item.criticalHighCases >= 1
+            ? "SIAGA"
+            : "WASPADA",
+      };
+    });
+
   return {
     kpi: {
       totalReports,
@@ -393,6 +555,8 @@ export async function getAdminDashboardAnalytics(): Promise<AdminDashboardAnalyt
     reportsByDistrict,
     reportsByStatus,
     reportsByPriority,
+    dailyTrend,
+    healthHotspots,
     spatialReports,
     recentAuditLogs,
     filterCategories: categories.map((c) => ({
