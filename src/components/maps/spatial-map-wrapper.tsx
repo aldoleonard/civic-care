@@ -413,11 +413,11 @@ export function SpatialMapWrapper({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
           <div
             role="tablist"
             aria-label="Mode Tampilan Peta"
-            className="flex w-fit items-center gap-1 rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1"
+            className="flex w-full items-center gap-1 rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1 sm:w-fit"
           >
             {(
               [
@@ -434,7 +434,7 @@ export function SpatialMapWrapper({
                   aria-selected={selected}
                   onClick={() => setViewMode(mode.key)}
                   className={cn(
-                    "inline-flex h-9 items-center justify-center rounded-full px-3.5 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                    "inline-flex h-9 flex-1 items-center justify-center rounded-full px-3.5 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:flex-none",
                     selected
                       ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
                       : "font-medium text-[#4A5550] hover:text-[#18201D]"

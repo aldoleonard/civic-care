@@ -136,7 +136,7 @@ export function NotificationBell() {
       {open && (
         <div
           role="menu"
-          className="squircle-md absolute right-0 top-[calc(100%+8px)] z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden border border-[#DCE4DF] bg-white shadow-[0_14px_36px_-6px_rgba(14,38,30,0.16)]"
+          className="squircle-md fixed inset-x-4 top-[72px] z-50 w-auto overflow-hidden border border-[#DCE4DF] bg-white shadow-[0_14px_36px_-6px_rgba(14,38,30,0.16)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:w-[360px]"
         >
           <div className="flex items-center justify-between gap-3 border-b border-[#EEF2EF] px-4 py-3.5">
             <div className="flex items-center gap-2">

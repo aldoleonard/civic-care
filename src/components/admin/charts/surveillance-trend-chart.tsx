@@ -155,7 +155,7 @@ export function SurveillanceTrendChart({ data }: SurveillanceTrendChartProps) {
         <div
           role="tablist"
           aria-label="Filter seri grafik tren"
-          className="civic-scrollbar-none flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1"
+          className="civic-scrollbar-none flex w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1 sm:w-fit sm:max-w-full"
         >
           {(
             [
@@ -173,7 +173,7 @@ export function SurveillanceTrendChart({ data }: SurveillanceTrendChartProps) {
                 aria-selected={active}
                 onClick={() => setMode(tab.key)}
                 className={cn(
-                  "inline-flex h-9 shrink-0 items-center justify-center rounded-full px-4 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                  "inline-flex h-9 flex-1 shrink-0 items-center justify-center rounded-full px-3 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:flex-none sm:px-4",
                   active
                     ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
                     : "font-medium text-[#4A5550] hover:text-[#18201D]"
@@ -421,10 +421,10 @@ export function SurveillanceTrendChart({ data }: SurveillanceTrendChartProps) {
       </div>
 
       {/* Contextual Surveillance Summary Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF2EF] pt-4 text-sm text-[#4A5550]">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-2 border-t border-[#EEF2EF] pt-4 text-sm text-[#4A5550] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+        <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
           <span>Tren kasus kesehatan</span>
-          <span aria-hidden="true" className="text-[#9AA8A1]">
+          <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
             ·
           </span>
           <strong

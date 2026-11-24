@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { ReportStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
-import { createNotificationInTx } from "@/lib/notifications";
+import {
+  createNotificationInTx,
+  createNotificationsForRolesInTx,
+} from "@/lib/notifications";
 
 export interface ToggleSupportResult {
   success: boolean;
@@ -68,22 +71,37 @@ export async function toggleReportSupportAction(
           },
         });
         supported = true;
+      }
 
+      const supportCount = await tx.reportSupport.count({
+        where: { reportId: report.id },
+      });
+
+      if (supported) {
         if (report.reporterId !== user.id) {
           await createNotificationInTx(tx, {
             userId: report.reporterId,
             reportId: report.id,
             type: "REPORT_SUPPORTED",
             title: "Warga lain ikut mendukung laporan Anda",
-            message: `Tiket ${report.ticketNumber} (${report.title}) mendapat dukungan warga terdampak tambahan.`,
+            message: `Tiket ${report.ticketNumber} (${report.title}) kini didukung ${supportCount} warga terdampak.`,
             href: `/warga/laporan/${report.id}`,
           });
         }
-      }
 
-      const supportCount = await tx.reportSupport.count({
-        where: { reportId: report.id },
-      });
+        await createNotificationsForRolesInTx(
+          tx,
+          ["PETUGAS", "ADMIN"],
+          {
+            reportId: report.id,
+            type: "REPORT_SUPPORTED",
+            title: `Dukungan warga bertambah: ${report.ticketNumber}`,
+            message: `${report.title} kini didukung ${supportCount} warga terdampak.`,
+            href: `/petugas/laporan/${report.id}`,
+          },
+          user.id
+        );
+      }
 
       return { supported, supportCount };
     });

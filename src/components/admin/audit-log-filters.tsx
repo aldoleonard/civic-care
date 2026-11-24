@@ -118,7 +118,7 @@ export function AuditLogFilters({
         <div
           role="tablist"
           aria-label="Filter Peran Aktor"
-          className="flex flex-wrap items-center gap-2"
+          className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center"
         >
           {ROLE_TABS.map((tab) => {
             const isActive = activeRole === tab.key;
@@ -130,7 +130,7 @@ export function AuditLogFilters({
                 aria-selected={isActive}
                 onClick={() => updateParams({ role: tab.key || null })}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                  "inline-flex min-h-11 items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
                   isActive
                     ? "border-[#1B614B] bg-[#1B614B] text-white"
                     : "border-[#DCE4DF] bg-white text-[#4A5550] hover:border-[#1B614B] hover:text-[#14362B]"

@@ -87,7 +87,7 @@ export default async function AdminDashboardPage({
                 Pantau aduan infrastruktur, kesehatan, dan SLA Cirebon.
               </p>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:w-auto lg:justify-end">
               <DashboardDateRangeFilter activeRange={activeRange} />
               <Link
                 href="/admin/blog"
