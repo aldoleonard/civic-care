@@ -889,7 +889,10 @@ export function CategoryManager({
                     htmlFor="catDescription"
                     className="text-sm font-semibold text-[#18201D]"
                   >
-                    Deskripsi Singkat (Opsional)
+                    Deskripsi Singkat{" "}
+                    <span className="font-normal text-[#6B7671]">
+                      (Opsional)
+                    </span>
                   </Label>
                   <Textarea
                     id="catDescription"

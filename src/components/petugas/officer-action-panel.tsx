@@ -165,7 +165,10 @@ export function OfficerActionPanel({
                       htmlFor="progressNote"
                       className="text-sm font-semibold text-[#18201D]"
                     >
-                      Catatan Penugasan (Opsional)
+                      Catatan Penugasan{" "}
+                      <span className="font-normal text-[#6B7671]">
+                        (Opsional)
+                      </span>
                     </Label>
                     <Textarea
                       id="progressNote"

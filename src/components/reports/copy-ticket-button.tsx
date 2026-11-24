@@ -36,22 +36,16 @@ export function CopyTicketButton({
           ? `Nomor tiket ${ticketNumber} disalin`
           : `Salin nomor tiket ${ticketNumber}`
       }
-      title={copied ? "Disalin!" : "Salin nomor tiket"}
+      title={copied ? "Disalin" : "Salin nomor tiket"}
       className={cn(
-        "inline-flex h-6 items-center gap-1 rounded-full px-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
-        copied
-          ? "bg-[#E7EFEA] text-[#1B614B]"
-          : "text-[#6B7671] hover:bg-[#F2F6F3] hover:text-[#14362B]",
+        "inline-flex h-7 w-7 items-center justify-center rounded-full text-[#6B7671] transition-colors hover:bg-[#F4F7F5] hover:text-[#1B614B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
         className
       )}
     >
       {copied ? (
-        <>
-          <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Disalin</span>
-        </>
+        <Check className="h-3.5 w-3.5 text-[#1B614B]" aria-hidden="true" />
       ) : (
-        <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
       )}
     </button>
   );

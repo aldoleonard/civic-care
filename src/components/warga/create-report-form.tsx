@@ -204,7 +204,7 @@ function SearchableDropdown({
           <ul
             role="listbox"
             aria-label={ariaLabel}
-            className="max-h-[212px] overflow-y-auto overscroll-contain p-1.5"
+            className="max-h-[248px] overflow-y-auto overscroll-contain p-1.5"
           >
             {visibleOptions.length === 0 ? (
               <li className="px-3 py-4 text-center text-sm text-[#6B7671]">
@@ -503,17 +503,17 @@ export function CreateReportForm({
         </div>
 
         {nearbyMatches.length > 0 && (
-          <div className="squircle-md border border-[#F1DEC4] border-l-[3px] border-l-[#C48329] bg-[#FDF9F2] p-4">
+          <div className="border-l-2 border-[#C48329] bg-[#FDF9F2] px-4 py-3.5">
             <div className="flex items-start gap-2.5">
               <MapPin
                 className="mt-0.5 h-4 w-4 shrink-0 text-[#C48329]"
                 aria-hidden="true"
               />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-[#6E450F]">
+                <p className="max-w-none text-sm font-semibold text-[#6E450F]">
                   Laporan Serupa Terdeteksi di Radius 150 Meter
                 </p>
-                <p className="mt-0.5 text-xs leading-[1.55] text-[#7D5521] sm:text-sm">
+                <p className="mt-0.5 max-w-none text-sm leading-[1.6] text-[#7D5521]">
                   Anda dapat langsung mendukung laporan warga berikut agar
                   prioritas penanganannya meningkat, atau tetap lanjutkan
                   mengirim laporan baru.
@@ -527,21 +527,25 @@ export function CreateReportForm({
                 return (
                   <li
                     key={match.id}
-                    className="squircle-sm flex flex-col justify-between gap-3 border border-[#EEDBC1] bg-white p-3 sm:flex-row sm:items-center"
+                    className="squircle-sm flex w-full max-w-none flex-col justify-between gap-3 border border-[#EEDBC1] bg-white px-4 py-3 sm:flex-row sm:items-center"
                   >
-                    <div className="min-w-0">
-                      <p className="flex flex-wrap items-center gap-2 text-xs text-[#6B7671]">
+                    <div className="min-w-0 flex-1">
+                      <p className="flex max-w-none flex-wrap items-center gap-2 text-xs text-[#6B7671]">
                         <span className="font-mono font-semibold tabular-nums text-[#14362B]">
                           {match.ticketNumber}
                         </span>
-                        <span aria-hidden="true">·</span>
+                        <span aria-hidden="true" className="text-[#9AA8A1]">
+                          ·
+                        </span>
                         <span className="tabular-nums">
                           ~{match.distanceMeters} m
                         </span>
-                        <span aria-hidden="true">·</span>
+                        <span aria-hidden="true" className="text-[#9AA8A1]">
+                          ·
+                        </span>
                         <span>{match.districtName}</span>
                       </p>
-                      <p className="mt-0.5 truncate text-sm font-semibold text-[#18201D]">
+                      <p className="mt-0.5 max-w-none truncate text-sm font-semibold text-[#18201D]">
                         {match.title}
                       </p>
                     </div>
@@ -551,7 +555,7 @@ export function CreateReportForm({
                       disabled={isBusy}
                       onClick={() => void handleToggleSupport(match.id)}
                       className={cn(
-                        "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] disabled:opacity-60",
+                        "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] disabled:opacity-60",
                         match.supportedByMe
                           ? "border-[#1B614B] bg-[#1B614B] text-white"
                           : "border-[#DCE4DF] bg-white text-[#14362B] hover:border-[#1B614B] hover:bg-[#F2F7F4]"
@@ -559,16 +563,13 @@ export function CreateReportForm({
                     >
                       {isBusy ? (
                         <Loader2
-                          className="h-3.5 w-3.5 animate-spin"
+                          className="h-4 w-4 animate-spin"
                           aria-hidden="true"
                         />
                       ) : (
-                        <ThumbsUp
-                          className="h-3.5 w-3.5"
-                          aria-hidden="true"
-                        />
+                        <ThumbsUp className="h-4 w-4" aria-hidden="true" />
                       )}
-                      <span>
+                      <span className="tabular-nums">
                         {match.supportedByMe
                           ? `Didukung (${match.supportCount})`
                           : `Saya Juga Terdampak (${match.supportCount})`}
