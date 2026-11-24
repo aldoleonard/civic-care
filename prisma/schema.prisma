@@ -55,10 +55,13 @@ model User {
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
-  reportsCreated Report[]   @relation("ReporterReports")
-  reportsHandled Report[]   @relation("OfficerReports")
-  blogPosts      BlogPost[] @relation("BlogAuthor")
+  reportsCreated Report[]       @relation("ReporterReports")
+  reportsHandled Report[]       @relation("OfficerReports")
+  blogPosts      BlogPost[]     @relation("BlogAuthor")
   auditLogs      AuditLog[]
+  notifications  Notification[]
+  reportSupports ReportSupport[]
+  feedbacks      ReportFeedback[]
 
   @@index([role])
 }
@@ -129,6 +132,9 @@ model Report {
   updatedAt          DateTime      @updatedAt
 
   auditLogs          AuditLog[]
+  notifications      Notification[]
+  supports           ReportSupport[]
+  feedback           ReportFeedback?
 
   @@index([status])
   @@index([priority])
@@ -187,4 +193,49 @@ model AuditLog {
   @@index([reportId, createdAt])
   @@index([blogPostId, createdAt])
   @@index([actorId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reportId  String?
+  report    Report?  @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  message   String   @db.Text
+  href      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead, createdAt])
+  @@index([reportId])
+}
+
+model ReportSupport {
+  id        String   @id @default(cuid())
+  reportId  String
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([reportId, userId])
+  @@index([reportId])
+  @@index([userId])
+}
+
+model ReportFeedback {
+  id        String   @id @default(cuid())
+  reportId  String   @unique
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([rating])
+  @@index([userId])
 }
