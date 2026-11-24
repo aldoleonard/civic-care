@@ -4,7 +4,7 @@
 | Document Attribute | Specification |
 | :--- | :--- |
 | **Product Name** | **Civic Care** |
-| **Version** | `3.0.0` (Implemented 3-Pillar Release: E-Gov, Disease Surveillance & Software Security) |
+| **Version** | `3.1.0` (Implemented 3-Pillar Release + Modules A, B, and C: Notifications, Spatial Deduplication, Heatmap/Date-Range Analytics, 2FA TOTP & CI Quality Gate) |
 | **Status** | Implemented & Verified |
 | **Default Geographic Scope** | **Kabupaten Cirebon**, Jawa Barat (`-6.7400, 108.5100`, Zoom `11`, District Fly-To Zoom `14`) covering all **40 official Kecamatan** (`KEC-01` through `KEC-40`) |
 | **Core Stack** | Next.js 15 App Router, React 19, TypeScript (`strict: true`), PostgreSQL 16 (Docker), Prisma ORM v6, Auth.js v5, Zod, React-Leaflet, Tiptap WYSIWYG, Tailwind CSS + Radix/shadcn primitives |
@@ -21,17 +21,17 @@ It solves two core bureaucratic gaps in local governance:
 1. **Fragmented Citizen Reporting:** Residents currently report public hazards (potholes, broken street lighting, clogged drainage, dengue clusters, air pollution) informally on social media without transparent tracking or accountable agency follow-up.
 2. **Siloed Spatial Mitigation:** Municipal agencies struggle to consolidate incoming field incident reports into one accurate spatial mitigation map covering both **public infrastructure hazards** (`INFRASTRUCTURE`) and **disease outbreaks / environmental sanitation risks** (`HEALTH_SANITATION`).
 
-Rather than duplicating tables or fragmenting the codebase, CivicCare uses a **single unified Work-Order & Surveillance Engine** with a lightweight `CategoryDomain` enum (`INFRASTRUCTURE` | `HEALTH_SANITATION`) that synthesizes three core engineering and academic pillars into **one cohesive, verifiable software system**:
-1. **Web Programming (*Pemrograman Web*):** Modern full-stack Next.js App Router architecture with React Server Components (RSC), strict TypeScript, predictable client-server data flows, SSR-safe dual-domain Leaflet spatial mapping, responsive `shadcn/ui` dashboards, and clean UX.
-2. **Project Management — Work Orders & Disease Surveillance (*Manajemen Proyek & Surveilans Penyakit*):** Every citizen incident report—whether a public infrastructure hazard or a disease/environmental sanitation risk—is managed as a structured work-order/mitigation project featuring deterministic Finite-State Machine (FSM) lifecycle stages, assigned Field Officer (`PIC`), severity priority classification (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`), target SLA deadline (`targetDate`), milestone timestamps, and before/after field proof verification.
-3. **Web Security & Official Blog Module (*Keamanan Web & Blog*):** Hardened defense-in-depth OWASP security controls (Auth.js v5 HttpOnly JWT sessions, multi-layer RBAC middleware & Server Action guards, anti-IDOR ownership checks, dual Zod validation, parameterized ORM queries, XSS-free Markdown rendering, hardened `<= 2MB` local upload validation, and an immutable security audit ledger) seamlessly coupled with an Official Public Information & Health Bulletin CMS (`/blog`, `/admin/blog`).
+Rather than duplicating tables or fragmenting the codebase, Civic Care uses a single unified Work-Order & Surveillance Engine with a lightweight `CategoryDomain` enum (`INFRASTRUCTURE` | `HEALTH_SANITATION`) that integrates three core engineering and academic pillars into one verifiable software system:
+1. **Web Programming (*Pemrograman Web*):** Full-stack Next.js App Router architecture with React Server Components (RSC), strict TypeScript, predictable client-server data flows, SSR-safe dual-domain Leaflet spatial mapping (Pin and Heatmap modes), responsive Radix/Tailwind dashboards, in-app notifications, and self-service profile/security settings.
+2. **Project Management: Work Orders & Disease Surveillance (*Manajemen Proyek & Surveilans Penyakit*):** Every citizen incident report (public infrastructure hazard or disease/sanitation risk) is managed as a structured mitigation project with deterministic Finite-State Machine (FSM) lifecycle stages, assigned Field Officer (`PIC`), priority classification (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`), target SLA deadline (`targetDate`), SLA breach filters, 150m spatial duplicate detection with citizen support (`+1`), post-resolution satisfaction ratings (1 to 5 stars), and before/after field proof verification.
+3. **Web Security & Official Blog Module (*Keamanan Web & Blog*):** Defense-in-depth OWASP security controls (Auth.js v5 HttpOnly JWT sessions, optional RFC 6238 TOTP 2FA, persistent `LoginActivity`, account deactivation `User.isActive`, anti-spam report quotas, multi-layer RBAC middleware & Server Action guards, anti-IDOR ownership checks, dual Zod validation, parameterized ORM queries, XSS-free Markdown rendering, `<= 2MB` magic-bytes upload validation, and an immutable security audit ledger) paired with an Official Public Information & Health Bulletin CMS (`/blog`, `/admin/blog`) and GitHub Actions CI.
 
 ### 1.2 Mandatory 3-Pillar Integration Matrix
 
-| Academic Pillar | Concrete CivicCare Modules & Capabilities | Cross-Module Synergy |
+| Academic Pillar | Concrete Civic Care Modules & Capabilities | Cross-Module Synergy |
 | :--- | :--- | :--- |
-| **1. Web Programming**<br>*(Pemrograman Web)* | • Next.js App Router (RSC + Server Actions) with TypeScript `strict: true`.<br>• Dedicated Calm CivicTech Landing Page (`/`) and unified collapsible `shadcn/ui` Sidebar Dashboard Shell (`/warga/*`, `/petugas/*`, `/admin/*`).<br>• SSR-safe `React-Leaflet` spatial engine (`next/dynamic`, `ssr: false`) scoped to Kabupaten Cirebon with custom SVG `L.divIcon` pins and **Domain filters** (`Semua Domain`, `Infrastruktur Publik`, `Penyakit & Sanitasi`).<br>• Official `shadcn/ui` `ChartContainer` + `Recharts` visualizations & URL `searchParams`-synced filter tables.<br>• Zero-friction **1-Click Demo Login** evaluator on `/login`. | Provides the strongly typed full-stack backbone, dual-domain map visualization, and clean UI ergonomics that unify public complaints, field work-order triage, disease surveillance, and official bulletin publishing into a single seamless portal. |
-| **2. Project Management — Work Orders & Disease Surveillance**<br>*(Manajemen Proyek & Surveilans)* | • Unified Work-Order & Surveillance Projects (`Report` entity) across 5 Kabupaten Cirebon priority sub-districts (*Kecamatan*) and **6 hybrid categories** (`3 INFRASTRUCTURE` + `3 HEALTH_SANITATION` via `CategoryDomain`).<br>• Deterministic Project FSM (`SUBMITTED` → `VERIFIED` → `IN_PROGRESS` → `RESOLVED` / `REJECTED`).<br>• Project governance fields: `PriorityLevel` (`LOW`/`MEDIUM`/`HIGH`/`CRITICAL`), assigned Field Officer PIC (`assignedOfficerId`), SLA target deadline (`targetDate`), SLA compliance & domain-split KPI metrics, and Before/After field proof comparator.<br>• Master Data CRUD for Hybrid Categories (with `domain` selector) and Sub-Districts. | Field officers triage both infrastructure work orders and disease/sanitation clusters using one standardized priority/SLA workflow; Admins monitor municipal SLA compliance and compare Infrastructure vs. Health & Sanitation hotspots on the Surveillance Dashboard, then publish coordinated public advisories in the Official Blog. |
+| **1. Web Programming**<br>*(Pemrograman Web)* | • Next.js App Router (RSC + Server Actions) with TypeScript `strict: true`.<br>• Dedicated public landing page (`/`) and unified collapsible Sidebar Dashboard Shell (`/warga/*`, `/petugas/*`, `/admin/*`, `/settings/*`).<br>• SSR-safe `React-Leaflet` spatial engine (`next/dynamic`, `ssr: false`) scoped to Kabupaten Cirebon with custom SVG pins, **Mode Pin | Mode Heatmap** toggle, and **Domain filters** (`Semua Domain`, `Infrastruktur Publik`, `Penyakit & Sanitasi`).<br>• Bespoke SVG charts, global date-range filter (`7d`/`30d`/`90d`/`all`), URL `searchParams`-synced tables, and in-app notification bell.<br>• **1-Click Demo Login** evaluator on `/login`. | Provides the strongly typed full-stack backbone, dual-domain spatial visualization, and clean UI ergonomics uniting public complaints, field work-order triage, disease surveillance, and official bulletin publishing in one portal. |
+| **2. Project Management: Work Orders & Disease Surveillance**<br>*(Manajemen Proyek & Surveilans)* | • Unified Work-Order & Surveillance Projects (`Report` entity) across all **40 Kabupaten Cirebon sub-districts** (`KEC-01` through `KEC-40`) and **6 hybrid categories** (`3 INFRASTRUCTURE` + `3 HEALTH_SANITATION` via `CategoryDomain`).<br>• Deterministic Project FSM (`SUBMITTED` → `VERIFIED` → `IN_PROGRESS` → `RESOLVED` / `REJECTED`).<br>• Project governance fields: `PriorityLevel` (`LOW`/`MEDIUM`/`HIGH`/`CRITICAL`), assigned Field Officer PIC (`assignedOfficerId`), SLA target deadline (`targetDate`), SLA breach filter (`Lewat Tenggat`, `Tenggat < 24 Jam`), 150m spatial duplicate detection (`ReportSupport`), post-resolution citizen satisfaction (`ReportFeedback`), and Before/After field proof comparator.<br>• Master Data CRUD for Hybrid Categories and 40 Sub-Districts. | Field officers triage both infrastructure work orders and disease/sanitation clusters using one standardized priority/SLA workflow; Admins monitor municipal SLA compliance, citizen satisfaction, and Infrastructure vs. Health & Sanitation hotspots on the Surveillance Dashboard, then publish coordinated public advisories in the Official Blog. |
 | **3. Web Security & Official Blog**<br>*(Keamanan Web & Blog)* | • Multi-layer RBAC enforcement: Edge-safe `src/middleware.ts` + server-side `requireRole()` & anti-IDOR ownership checks.<br>• `bcryptjs` password hashing, HttpOnly/SameSite JWT cookies, dual client-server Zod validation, and Prisma parameterized queries (SQLi prevention).<br>• Official Public Information & Health Bulletin CMS (`/admin/blog`) with `DRAFT` → `PUBLISHED` → `ARCHIVED` lifecycle and public reader (`/blog`, `/blog/[slug]`) covering health alerts, infrastructure mitigation updates, and civic reporting security guides.<br>• XSS-safe Markdown rendering (zero `dangerouslySetInnerHTML`, raw HTML stripped).<br>• Hardened local upload guard (`<= 2MB`, MIME whitelist + magic bytes + UUID filenames).<br>• Immutable transactional `AuditLog` tracking `REPORT`, `BLOG_POST`, and `MASTER_DATA` events. | Every work-order/disease-project transition, master data edit, and bulletin publication/archival passes identical RBAC & Zod security gates and writes an atomic, non-repudiable entry to the global `AuditLog` ledger; public map views redact reporter PII while published bulletins educate citizens safely without XSS exposure. |
 
 ### 1.3 Geographic Scope & Regional Extensibility
@@ -280,7 +280,7 @@ stateDiagram-v2
 - **Acceptance Criteria:**
   - **Given** a visitor visits `/blog`, **Then** ONLY articles with `status === "PUBLISHED"` are returned, ordered by `publishedAt DESC`, with search and disease category filter controls.
   - **When** a visitor opens `/blog/[slug]` for a `PUBLISHED` post, **Then** the Markdown body is rendered cleanly via an XSS-safe Markdown renderer (zero `dangerouslySetInnerHTML`, all raw `<script>`, `<iframe>`, `onerror=`, `javascript:` vectors stripped/escaped).
-  - **Negative Case (Draft Leakage / XSS Injection):** Accessing `/blog/[slug]` of a `DRAFT` or `ARCHIVED` article returns HTTP `404 Not Found`. Any `<script>alert(1)</script>` or `<img src=x onerror=alert(1)>` text inside Markdown content MUST render harmlessly as escaped text or be completely stripped—never executed in the DOM.
+  - **Negative Case (Draft Leakage / XSS Injection):** Accessing `/blog/[slug]` of a `DRAFT` or `ARCHIVED` article returns HTTP `404 Not Found`. Any `<script>alert(1)</script>` or `<img src=x onerror=alert(1)>` text inside Markdown content MUST render harmlessly as escaped text or be completely stripped, never executed in the DOM.
 
 #### `FR-BLOG-02`: Admin Blog CMS CRUD & Publishing Workflow (`/admin/blog`, `/admin/blog/new`, `/admin/blog/[id]/edit`)
 - **User Story:** As an `ADMIN`, I want to draft, edit, upload cover images, publish, and archive Official Health & Security Bulletins with full audit trail visibility.
@@ -533,11 +533,11 @@ model AuditLog {
 ### 5.3 Rich Idempotent Seeder Blueprint (`prisma/seed.ts`)
 Running `npx prisma db seed` MUST cleanly reset child-to-parent tables and populate a complete **Hybrid Kabupaten Cirebon** dataset with zero broken image links:
 1. **4 Seeded Accounts (Password `Password123!`, hashed with `bcryptjs` cost `10`):**
-   - `warga@civiccare.id` — `Budi Santoso (Warga Kab. Cirebon)` (`WARGA`)
-   - `siti.warga@civiccare.id` — `Siti Aminah (Warga Kab. Cirebon)` (`WARGA`)
-   - `petugas@civiccare.id` — `Andi Pratama (Petugas Lapangan Kab. Cirebon)` (`PETUGAS`)
-   - `admin@civiccare.id` — `Rina Wijaya (Admin Command Center Kab. Cirebon)` (`ADMIN`)
-2. **6 Hybrid Master Categories (`Category` — 3 `INFRASTRUCTURE` + 3 `HEALTH_SANITATION`):**
+   - `warga@civiccare.id`: `Budi Santoso (Warga Kab. Cirebon)` (`WARGA`)
+   - `siti.warga@civiccare.id`: `Siti Aminah (Warga Kab. Cirebon)` (`WARGA`)
+   - `petugas@civiccare.id`: `Andi Pratama (Petugas Lapangan Kab. Cirebon)` (`PETUGAS`)
+   - `admin@civiccare.id`: `Rina Wijaya (Admin Command Center Kab. Cirebon)` (`ADMIN`)
+2. **6 Hybrid Master Categories (`Category`: 3 `INFRASTRUCTURE` + 3 `HEALTH_SANITATION`):**
    - **Infrastructure Domain (`INFRASTRUCTURE`):**
      1. `Jalan & Jembatan Rusak` (`slug: "jalan-jembatan-rusak"`, `icon: "Construction"`, `domain: INFRASTRUCTURE`)
      2. `Penerangan Jalan Umum (PJU)` (`slug: "penerangan-jalan-umum"`, `icon: "Lightbulb"`, `domain: INFRASTRUCTURE`)
@@ -546,12 +546,12 @@ Running `npx prisma db seed` MUST cleanly reset child-to-parent tables and popul
      4. `Surveilans DBD & Vektor Penyakit` (`slug: "surveilans-dbd-vektor"`, `icon: "Bug"`, `domain: HEALTH_SANITATION`)
      5. `ISPA & Kualitas Udara` (`slug: "ispa-kualitas-udara"`, `icon: "Wind"`, `domain: HEALTH_SANITATION`)
      6. `Sanitasi Air & Limbah Lingkungan` (`slug: "sanitasi-air-limbah"`, `icon: "Droplets"`, `domain: HEALTH_SANITATION`)
-3. **5 Representative Priority Kabupaten Cirebon Sub-Districts (`District` — out of 40 total):**
-   - `Kecamatan Sumber` (`KEC-01`, `-6.7623, 108.4810`) — Regency Capital / Central
-   - `Kecamatan Kedawung` (`KEC-02`, `-6.7128, 108.5322`) — Central-Urban Corridor
-   - `Kecamatan Palimanan` (`KEC-03`, `-6.7082, 108.4267`) — Western Region
-   - `Kecamatan Arjawinangun` (`KEC-04`, `-6.6458, 108.4092`) — Northwestern Region
-   - `Kecamatan Lemahabang` (`KEC-05`, `-6.8275, 108.6275`) — Eastern Region
+3. **40 Official Kabupaten Cirebon Sub-Districts (`District`, `KEC-01` through `KEC-40`), including primary corridors:**
+   - `Kecamatan Sumber` (`KEC-01`, `-6.7623, 108.4810`): Regency Capital / Central
+   - `Kecamatan Kedawung` (`KEC-02`, `-6.7128, 108.5322`): Central-Urban Corridor
+   - `Kecamatan Palimanan` (`KEC-03`, `-6.7082, 108.4267`): Western Region
+   - `Kecamatan Arjawinangun` (`KEC-04`, `-6.6458, 108.4092`): Northwestern Region
+   - `Kecamatan Lemahabang` (`KEC-05`, `-6.8275, 108.6275`): Eastern Region
 4. **18 Realistic Kabupaten Cirebon Hybrid Geospatial Work Orders & Surveillance Projects (`Report`):**
    - **9 `INFRASTRUCTURE` work orders** (e.g., jalan berlubang di jalur Sumber–Kedawung, lampu PJU mati di Palimanan, saluran drainase tersumbat rawan banjir di Arjawinangun, jembatan penghubung retak di Lemahabang).
    - **9 `HEALTH_SANITATION` surveillance projects** (e.g., klaster indikasi DBD di Kecamatan Sumber, keluhan ISPA & debu industri di koridor Palimanan, pencemaran saluran air & limbah lingkungan di Lemahabang, genangan sarang nyamuk di Kedawung & Arjawinangun).
@@ -579,10 +579,10 @@ CivicCare is designed to withstand standard OWASP Top 10 evaluation criteria for
 1. **Authentication & Session Hardening (OWASP A07):**
    - Passwords hashed exclusively with `bcryptjs` (`saltRounds >= 10`); `passwordHash` is never returned in any query projection sent to client components.
    - Auth.js v5 JWT cookies enforce `HttpOnly`, `SameSite=Lax`, signed via `AUTH_SECRET`, and bounded session lifetime (`maxAge: 24 hours`).
-2. **Defense-in-Depth Access Control — Anti-Broken Access Control & Anti-IDOR (OWASP A01):**
-   - **Layer 1:** Edge-compatible `src/middleware.ts` enforces role-based route isolation on `/warga/*`, `/petugas/*`, and `/admin/*`.
+2. **Defense-in-Depth Access Control: Anti-Broken Access Control & Anti-IDOR (OWASP A01):**
+   - **Layer 1:** Edge-compatible `src/middleware.ts` enforces role-based route isolation on `/warga/*`, `/petugas/*`, `/admin/*`, and `/settings/*`.
    - **Layer 2:** Every Server Component and Server Action calls `requireRole([...])` before touching the database.
-   - **IDOR Prevention:** On `/warga/laporan/[id]`, when `user.role === "WARGA"`, the server explicitly verifies `report.reporterId === user.id` (redirecting to `/unauthorized` otherwise). All mutation `actorId` and `reporterId` values are derived exclusively from the server session—never from form payloads.
+   - **IDOR Prevention:** On `/warga/laporan/[id]`, when `user.role === "WARGA"`, the server explicitly verifies `report.reporterId === user.id` (redirecting to `/unauthorized` otherwise). All mutation `actorId` and `reporterId` values are derived exclusively from the server session, never from form payloads.
 3. **Input Validation & SQL Injection Prevention (OWASP A03):**
    - Identical shared Zod schemas validate data on both client forms and server boundaries (`schema.safeParse`).
    - All database reads/writes execute strictly through Prisma ORM parameterized queries; zero string-interpolated `$queryRawUnsafe` calls are permitted.
@@ -591,7 +591,7 @@ CivicCare is designed to withstand standard OWASP Top 10 evaluation criteria for
    - Blog Markdown (`BlogPost.content`) is rendered exclusively through a safe AST-based Markdown renderer (`react-markdown` without `rehype-raw`) that discards/escapes raw HTML tags (`<script>`, `<iframe>`, `<svg onload=...>`) and sanitizes link protocols (blocking `javascript:` and `data:` URLs).
 5. **Local File Upload Security (OWASP A04 / A08):**
    - All uploads (`public/uploads/reports/`, `public/uploads/resolutions/`, `public/uploads/blog/`) flow through a single hardened `saveUploadedFile()` service enforcing:
-     1. Whitelisted MIME types (`image/jpeg`, `image/png`, `image/webp`) — rejecting `.svg`, `.html`, `.php`, `.exe`, etc.
+     1. Whitelisted MIME types (`image/jpeg`, `image/png`, `image/webp`), rejecting `.svg`, `.html`, `.php`, `.exe`, etc.
      2. Binary magic-bytes header inspection (`FF D8 FF`, `89 50 4E 47`, `RIFF....WEBP`) to prevent spoofed file extensions.
      3. Hard `2MB` (`2,097,152` bytes) limit verified on the actual server `Buffer.length`.
      4. UUID filename generation (`crypto.randomUUID() + ext`) and resolved directory prefix verification preventing path traversal (`../`).

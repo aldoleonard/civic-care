@@ -1,23 +1,23 @@
-# SECURITY.md — CivicCare Application Security Architecture & Verification Blueprint
+# SECURITY.md: Civic Care Application Security Architecture & Verification Blueprint
 
 | Document Attribute | Specification |
 | :--- | :--- |
-| **Product** | **Civic Care** : Public Complaint Portal, SLA Work Order Management, Spatial Disease Surveillance & Official Bulletin CMS (Kabupaten Cirebon) |
-| **Document Version** | `2.0.0` (OWASP Top 10-Aligned AppSec Specification) |
-| **Reference Standards** | OWASP Top 10:2021 (`A01`, `A02`, `A03`, `A04`, `A05`, `A07`, `A09`), Principle of Least Privilege, Defense-in-Depth, Privacy by Design |
+| Product | Civic Care: Public Complaint Portal, SLA Work Order Management, Spatial Disease Surveillance & Official Bulletin CMS (Kabupaten Cirebon) |
+| Document Version | `2.1.0` (OWASP Top 10-Aligned AppSec Specification, 2FA TOTP & Anti-Spam Controls) |
+| Reference Standards | OWASP Top 10:2021 (`A01`, `A02`, `A03`, `A04`, `A05`, `A07`, `A09`), Principle of Least Privilege, Defense-in-Depth, Privacy by Design |
 
 ---
 
 ## 1. Security Architecture & Trust Boundaries
 
-CivicCare treats **all client-side data—including browser forms, URL parameters, file uploads, cookies, and serialized Server Action arguments—as untrusted**. Security enforcement is distributed across five explicit trust boundaries so that compromising or bypassing a single outer layer never compromises application integrity or data confidentiality.
+Civic Care treats all client-side data (browser forms, URL parameters, file uploads, cookies, and serialized Server Action arguments) as untrusted. Security enforcement spans five explicit trust boundaries so bypassing an outer layer never compromises application integrity or data confidentiality.
 
 ### 1.1 Request Lifecycle & Trust Boundary Diagram
 
 ```
 [ TRUST BOUNDARY 0: UNTRUSTED CLIENT ]
   Browser (Citizen / Field Officer / Admin / Public Visitor)
-   - React Hook Form + Zod (UX convenience ONLY — never trusted as a security gate)
+   - React Hook Form + Zod (UX convenience only, never trusted as a security gate)
    - Raw HTTP requests, Multipart FormData uploads, URL params, Cookies
                               |
                               | HTTPS / HTTP Request
@@ -25,25 +25,26 @@ CivicCare treats **all client-side data—including browser forms, URL parameter
 [ TRUST BOUNDARY 1: EDGE AUTH & ROUTE RBAC GATE ]
   Next.js Edge Middleware (src/middleware.ts + Edge-safe src/auth.config.ts)
    - Cryptographically verifies Auth.js v5 JWT cookie signature (AUTH_SECRET)
-   - Enforces route prefix RBAC matrix (/warga/*, /petugas/*, /admin/*)
+   - Enforces route prefix RBAC matrix (/warga/*, /petugas/*, /admin/*, /settings/*)
    - Redirects unauthenticated users -> /login?callbackUrl=...
    - Redirects unauthorized role crossings -> /unauthorized (HTTP 403 UI)
                               |
                               v
 [ TRUST BOUNDARY 2: SERVER APPLICATION EXECUTION LAYER ]
   Next.js Server Components (RSC) & Server Actions (src/actions/*)
-   1. Defense-in-Depth Auth Guard: requireAuth() / requireRole([...]) re-verifies session
+   1. Defense-in-Depth Auth Guard: requireRole([...]) re-verifies session & role
    2. Ownership Guard (Anti-IDOR): Verifies report.reporterId === session.user.id for WARGA
-   3. Authoritative Schema Validation: Shared Zod safeParse() on all inputs
-   4. Domain Invariant Guard: Deterministic Ticket FSM (src/lib/ticket-fsm.ts)
-   5. Hardened Upload Sanitizer (src/lib/upload.ts): MIME + Magic Bytes + <= 2MB + UUID
-   6. Output Safety: XSS-safe AST Markdown rendering (NO dangerouslySetInnerHTML)
+   3. Anti-Spam & Account Status Guard: Verifies User.isActive and hourly/30-day rejection quota
+   4. Authoritative Schema Validation: Shared Zod safeParse() on all inputs
+   5. Domain Invariant Guard: Deterministic Ticket FSM (src/lib/ticket-fsm.ts)
+   6. Hardened Upload Sanitizer (src/lib/upload-service.ts): MIME + Magic Bytes + <= 2MB + UUID
+   7. Output Safety: XSS-safe AST Markdown rendering (no dangerouslySetInnerHTML)
                               |
                               v
 [ TRUST BOUNDARY 3: DATA ACCESS & ATOMICITY LAYER ]
   Prisma ORM Singleton (src/lib/prisma.ts)
    - 100% parameterized SQL queries (zero raw string interpolation)
-   - Explicit select projections (excludes passwordHash & public-map reporter PII)
+   - Explicit select projections (excludes passwordHash, totpSecret & public-map reporter PII)
    - Atomic prisma.$transaction() binding every mutation + immutable AuditLog insert
                               |
              +----------------+----------------+
@@ -51,13 +52,13 @@ CivicCare treats **all client-side data—including browser forms, URL parameter
 [ TRUST BOUNDARY 4A: DATABASE ]     [ TRUST BOUNDARY 4B: LOCAL MEDIA STORE ]
   PostgreSQL 16 (Docker Container)    public/uploads/{reports,resolutions,blog}/
    - Strict FK & unique constraints    - UUID filenames only, resolved-path jailed
-   - Append-only AuditLog ledger       - Static image assets only (JPG/PNG/WEBP)
+   - Append-only AuditLog & LoginActivity - Static image assets only (JPG/PNG/WEBP)
 ```
 
 ### 1.2 Key Trust Boundary Principles
-- **Never Trust Client Identity Claims:** `reporterId`, `assignedOfficerId`, `authorId`, and `actorId` are ALWAYS read from the server-verified `session.user.id` returned by `auth()` / `requireRole()`—never accepted from request bodies or hidden form inputs.
-- **Fail-Closed Defaults:** If a session is missing, expired, malformed, or lacks an explicitly whitelisted `Role`, access is denied before any database query or filesystem write executes.
-- **No Orphan Artifacts:** When a Server Action uploads an image (`reports/`, `resolutions/`, or `blog/`) and the subsequent `prisma.$transaction()` fails, `removeUploadedFileSafe()` immediately deletes the orphaned file from disk.
+- Never trust client identity claims: `reporterId`, `assignedOfficerId`, `authorId`, and `actorId` are read strictly from the server-verified `session.user.id` returned by `auth()` / `requireRole()`, never from form payloads.
+- Fail-closed defaults: missing, expired, malformed, deactivated (`isActive: false`), or unauthorized sessions are denied before any database mutation or filesystem write executes.
+- No orphan artifacts: if a Server Action uploads an image and the subsequent `prisma.$transaction()` fails, `removeUploadedFileSafe()` deletes the file from disk.
 
 ---
 
@@ -70,7 +71,7 @@ CivicCare treats **all client-side data—including browser forms, URL parameter
 | **A03: Injection (SQLi & XSS)** | • SQL Injection via search inputs (`?q=...`), filter parameters, or login email.<br>• Stored XSS via `<script>` tags, `<img onerror=...>`, or `[link](javascript:alert(1))` injected into Blog Markdown or Report descriptions. | Search Filters, Login, Disease Reports, Official Blog CMS & Reader | • **Anti-SQLi:** 100% Prisma ORM parameterized queries; zero `$queryRawUnsafe` or SQL string concatenation.<br>• **Dual Zod Validation:** Shared schemas in `src/lib/validations/*` enforce strict types, lengths, and regexes on both client and server.<br>• **Anti-XSS:** Absolute prohibition of `dangerouslySetInnerHTML`. Blog Markdown renders exclusively through a safe AST parser (`react-markdown` without `rehype-raw`) stripping raw HTML and blocking `javascript:` / `data:` URI schemes. |
 | **A04: Insecure Design (Workflow & FSM Bypass)** | • Skipping mandatory triage/verification by jumping directly `SUBMITTED -> RESOLVED`.<br>• Mutating or reopening immutable closed tickets (`RESOLVED` / `REJECTED`).<br>• Resolving a public infrastructure work order or disease/sanitation surveillance report without field proof photo or rejecting without an accountable reason. | Work-Order & Surveillance Project Management (`PETUGAS` / `ADMIN` Actions) | • Centralized Finite-State Machine (`src/lib/ticket-fsm.ts`) defines `ALLOWED_TRANSITIONS` and throws `InvalidStateTransitionError` on any invalid jump or terminal-state mutation.<br>• Server Actions re-fetch `report.status` **inside** `prisma.$transaction` before applying updates (preventing TOCTOU race conditions).<br>• Enforces mandatory `PriorityLevel` + SLA `targetDate` on `VERIFIED`, `rejectionReason >= 15` chars on `REJECTED`, and proof photo + `resolutionNote >= 15` chars on `RESOLVED`. |
 | **A05: Security Misconfiguration, HTTP Headers & File Upload** | • Clickjacking, MIME sniffing, or unauthorized script/frame injection.<br>• Uploading executable or active-content files (`.html`, `.svg`, `.js`, `.php`, `.exe`) disguised with a `.jpg` extension.<br>• Disk exhaustion DoS via multi-megabyte uploads.<br>• Path Traversal (`../../etc/passwd`) via crafted `file.name`.<br>• CSV/Spreadsheet Formula Injection (`=CMD\|...`, `+`, `-`, `@`) on exported reports or audit logs. | `next.config.mjs`, Citizen/Officer/Blog Uploads, `/api/export/*` | • **HTTP Security Headers (`next.config.mjs`):** Sends `Content-Security-Policy` (scoped to self, Google Fonts, OpenStreetMap tiles, and reCAPTCHA), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`.<br>• **Hardened Upload Guard (`src/lib/upload-service.ts`):** Enforces MIME whitelist (`image/jpeg`, `image/png`, `image/webp`), binary **magic-bytes** inspection, `<= 2MB` buffer cap, `crypto.randomUUID()` renaming, and `path.resolve()` jail checks.<br>• **Anti-CSV Formula Injection (`src/lib/security/csv-export.ts`):** Neutralizes leading `=`, `+`, `-`, `@`, `\t`, `\r` cells on RBAC-guarded exports (`/api/export/reports` and `/api/export/audit-logs`) with `Cache-Control: no-store`. |
-| **A07: Identification, Auth & User Governance** | • Account enumeration via differing login/reset errors.<br>• Automated brute-force or bot registration.<br>• Admin accidentally demoting their own last Admin account. | `/login`, `src/auth.ts`, `src/actions/auth-actions.ts`, `src/actions/user-actions.ts` | • Failed logins return a single generic Indonesian message; forgot-password flows return non-enumerating responses.<br>• Login and registration enforce honeypot fields, rate limiting, and Google reCAPTCHA / server-signed human challenge (`src/lib/security/auth-guard.ts`).<br>• 1-Click Demo Login executes exclusively in a `"use server"` action.<br>• User management (`/admin/users`) blocks self-demotion and records every account creation and role change in `AuditLog`. |
+| **A07: Identification, Auth & User Governance** | • Account enumeration via differing login/reset errors.<br>• Automated brute-force, bot registration, or citizen report spamming.<br>• Admin accidentally demoting or deactivating their own account. | `/login`, `/settings/security`, `src/auth.ts`, `src/actions/auth-actions.ts`, `src/actions/user-actions.ts`, `src/lib/totp.ts` | • Failed logins return a single generic Indonesian message; forgot-password flows return non-enumerating responses.<br>• Login and registration enforce honeypot fields, rate limiting, and Google reCAPTCHA / server-signed human challenge (`src/lib/security/auth-guard.ts`).<br>• Optional RFC 6238 TOTP 2FA (`src/lib/totp.ts`, `/settings/security`) and persistent `LoginActivity` logging.<br>• Citizen report submissions enforce anti-spam rate limits (max 5/hour and automatic block after 3+ rejected reports in 30 days).<br>• User management (`/admin/users`) supports account deactivation (`isActive`), blocks self-demotion/self-deactivation, and records every change in `AuditLog`. |
 | **A09: Security Logging & Monitoring Failures (Non-Repudiation)** | • Silent tampering with disease project statuses, unauthorized Master Data changes, or unlogged blog publication/edits.<br>• Admin or officer deleting audit history to hide misconduct. | Disease Projects, Blog CMS, Master Data, Audit Ledger | • Every `Report` creation/transition, `BlogPost` create/update/publish/archive, and `MasterData` mutation runs inside `prisma.$transaction` atomically paired with `tx.auditLog.create(...)`.<br>• `AuditLog` records `entityType`, target ID, server-verified `actorId`, `action`, `previousState`, `newState`, `note`, and `createdAt`.<br>• Strictly append-only: `/admin/audit-logs` is read-only (`IMMUTABLE LEDGER • READ-ONLY`) and zero update/delete Server Actions exist for `AuditLog`. |
 
 ---

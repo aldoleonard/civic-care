@@ -1,18 +1,40 @@
 # Civic Care Kabupaten Cirebon
 
-Aplikasi web layanan pengaduan warga, manajemen penanganan lapangan berbasis SLA, surveilans spasial penyakit dan sanitasi, serta publikasi buletin resmi untuk 40 kecamatan di Kabupaten Cirebon.
+Aplikasi web layanan pengaduan warga, penanganan lapangan berbasis SLA, surveilans spasial penyakit dan sanitasi, serta publikasi buletin resmi untuk 40 kecamatan di Kabupaten Cirebon.
 
-Proyek ini menyatukan kebutuhan dari tiga mata kuliah ke dalam satu sistem yang saling terhubung: layanan pemerintahan berbasis transparansi publik, dashboard pemantauan sebaran penyakit dan sanitasi wilayah, serta penerapan kontrol keamanan aplikasi web sesuai praktik OWASP.
+Proyek ini menyatukan tiga fokus utama ke dalam satu sistem: portal layanan publik yang transparan, dashboard surveilans spasial infrastruktur serta kesehatan lingkungan, dan penerapan kontrol keamanan aplikasi web sesuai praktik OWASP.
+
+---
+
+## Tampilan Antarmuka
+
+### Portal Publik & Peta Surveilans 40 Kecamatan
+![Halaman Utama Publik Civic Care](docs/screenshots/landing-page.png)
+
+### Dasbor Surveilans Eksekutif (Admin)
+![Ringkasan Operasi dan Peta Surveilans Admin](docs/screenshots/admin-surveillance.png)
+
+### Tren Kasus Harian & Pantauan Hotspot Kesehatan
+![Tren Kasus Harian dan Hotspot Kesehatan Kabupaten Cirebon](docs/screenshots/admin-trend-hotspot.png)
+
+### Antrean Penanganan Lapangan (Petugas)
+![Antrean Triase dan Filter SLA Petugas](docs/screenshots/petugas-queue.png)
+
+### Formulir Pelaporan Warga & Titik Lokasi Peta
+![Formulir Buat Laporan Warga dengan Peta Interaktif](docs/screenshots/warga-lapor.png)
+
+### Halaman Masuk & Akses Demo 1-Klik
+![Halaman Masuk Civic Care](docs/screenshots/login-page.png)
 
 ---
 
 ## Ringkasan Cakupan
 
-Di sisi publik, warga dapat membuka peta sebaran laporan Kabupaten Cirebon, memantau persentase penyelesaian SLA, membaca buletin edukasi resmi, serta melacak progres tiket (`CC-YYYYMMDD-XXXX`) tanpa perlu masuk terlebih dahulu.
+Di sisi publik, warga dapat membuka peta sebaran laporan Kabupaten Cirebon (mode pin maupun heatmap), memantau persentase penyelesaian SLA, membaca buletin edukasi resmi, serta melacak progres tiket (`CC-YYYYMMDD-XXXX`) tanpa perlu masuk terlebih dahulu.
 
-Untuk pemantauan penyakit dan sanitasi, dashboard memisahkan domain Infrastruktur Publik dari Penyakit & Sanitasi (DBD, ISPA, sanitasi air). Admin dapat melihat sebaran titik pada peta 40 kecamatan, membaca grafik tren harian 10 hari, serta memantau daftar kecamatan berstatus Siaga atau Waspada berdasarkan jumlah kasus aktif.
+Untuk partisipasi warga dan pemantauan wilayah, form laporan mendeteksi laporan aktif serupa dalam radius 150 meter (Haversine) agar warga dapat langsung menekan **Saya Juga Terdampak (+1)** tanpa membuat tiket ganda. Setelah laporan selesai ditangani, pelapor dapat memberi penilaian 1 sampai 5 bintang beserta ulasan singkat yang langsung terbaca oleh petugas, admin, dan teragregasi pada KPI dashboard.
 
-Untuk keamanan perangkat lunak, seluruh rute dilindungi kontrol akses berbasis peran (RBAC) di Edge Middleware sekaligus verifikasi ulang di Server Component dan Server Action. Detail tiket warga memeriksa kepemilikan data untuk mencegah IDOR, unggahan gambar diperiksa hingga *magic bytes*, artikel buletin dirender bebas XSS, ekspor CSV disanitasi dari *formula injection*, header keamanan HTTP dipasang pada konfigurasi Next.js, dan setiap perubahan status tercatat permanen di `AuditLog`.
+Untuk keamanan perangkat lunak, seluruh rute dilindungi kontrol akses berbasis peran (RBAC) di Edge Middleware sekaligus verifikasi ulang di Server Component dan Server Action. Detail tiket warga memeriksa kepemilikan data untuk mencegah IDOR, pengiriman laporan dilindungi kuota anti-spam per jam serta pembatasan akun bermasalah, unggahan gambar diperiksa hingga *magic bytes*, artikel buletin dirender bebas XSS, ekspor CSV disanitasi dari *formula injection*, autentikasi mendukung 2FA TOTP opsional dan riwayat login, serta setiap perubahan penting tercatat permanen di `AuditLog`.
 
 ---
 
@@ -20,10 +42,10 @@ Untuk keamanan perangkat lunak, seluruh rute dilindungi kontrol akses berbasis p
 
 | Peran | Rute | Kemampuan |
 | :--- | :--- | :--- |
-| Publik | `/`, `/blog`, `/blog/[slug]` | Membuka peta sebaran laporan Cirebon, memeriksa statistik penyelesaian SLA, melacak nomor tiket, dan membaca buletin resmi. |
-| Warga | `/warga/dashboard`, `/warga/lapor`, `/warga/laporan/[id]` | Mengirim laporan dengan pin peta 40 kecamatan dan foto lapangan (maks. 2 MB), menyaring status tiket pribadi, dan melihat bukti foto sebelum-sesudah penanganan. |
-| Petugas | `/petugas/queue`, `/petugas/laporan/[id]` | Menyaring antrean berdasarkan domain, status, prioritas, kecamatan, dan kategori; memverifikasi tiket sambil mengunci prioritas serta tenggat SLA; menolak laporan disertai alasan; memperbarui progres lapangan; mengunggah bukti selesai; dan mengunduh rekap CSV. |
-| Admin | `/admin/dashboard`, `/admin/blog`, `/admin/master/*`, `/admin/users`, `/admin/audit-logs` | Memantau KPI surveilans, grafik tren harian, hotspot kesehatan, dan sebaran wilayah; menyusun buletin melalui editor WYSIWYG (Tiptap); mengelola master kategori, master 40 wilayah kecamatan, serta akun pengguna; dan memeriksa atau mengekspor Log Audit Keamanan. |
+| Publik | `/`, `/blog`, `/blog/[slug]` | Membuka peta sebaran laporan Cirebon (Mode Pin dan Mode Heatmap), memeriksa statistik penyelesaian SLA, melacak nomor tiket, dan membaca buletin resmi. |
+| Warga | `/warga/dashboard`, `/warga/lapor`, `/warga/laporan/[id]`, `/settings/*` | Mengirim laporan dengan pin peta 40 kecamatan dan foto lapangan (maks. 2 MB), melihat titik laporan aktif sekitar (radius 150 m) untuk mendukung dengan **Saya Juga Terdampak (+1)**, menerima notifikasi in-app, melihat bukti foto sebelum-sesudah, memberi rating kepuasan 1 sampai 5 bintang, serta mengelola profil, kata sandi, dan 2FA. |
+| Petugas | `/petugas/queue`, `/petugas/laporan/[id]`, `/settings/*` | Menyaring antrean berdasarkan domain, status, prioritas, status SLA (`Lewat Tenggat`, `Tenggat < 24 Jam`), kecamatan, dan kategori; memverifikasi tiket sambil mengunci prioritas serta tenggat SLA; menolak laporan disertai alasan; memperbarui progres lapangan; mengunggah bukti selesai; meninjau dukungan serta penilaian warga; dan mengunduh rekap CSV. |
+| Admin | `/admin/dashboard`, `/admin/blog`, `/admin/master/*`, `/admin/users`, `/admin/audit-logs`, `/settings/*` | Memantau KPI surveilans dengan filter rentang waktu (`7 Hari`, `30 Hari`, `90 Hari`, `Semua`), mode Heatmap/Pin, grafik tren harian, hotspot kesehatan, dan rata-rata kepuasan warga; menyusun buletin melalui editor WYSIWYG (Tiptap); mengelola master kategori, master 40 wilayah kecamatan, serta akun pengguna (termasuk menonaktifkan akun spam); dan memeriksa atau mengekspor Log Audit Keamanan. |
 
 ---
 
@@ -47,10 +69,11 @@ Tiket yang sudah berstatus `RESOLVED` atau `REJECTED` bersifat final dan tidak d
 
 | Aspek | Implementasi | Berkas Terkait |
 | :--- | :--- | :--- |
-| Autentikasi & RBAC | Auth.js v5 (sesi JWT), hashing `bcryptjs`, pembatasan rute di Middleware, dan `requireRole()` di Server Component serta Server Action. | `src/middleware.ts`, `src/auth.ts`, `src/lib/auth-guard.ts` |
-| Anti-IDOR (OWASP A01) | Warga hanya diizinkan membaca tiket miliknya (`report.reporterId === session.user.id`); percobaan akses tiket lain dialihkan ke `/unauthorized`. | `src/app/warga/laporan/[id]/page.tsx` |
+| Autentikasi, 2FA & RBAC | Auth.js v5 (sesi JWT), hashing `bcryptjs`, dukungan 2FA TOTP opsional (RFC 6238), pencatatan `LoginActivity`, penonaktifan akun (`User.isActive`), serta `requireRole()` di Server Component dan Server Action. | `src/middleware.ts`, `src/auth.ts`, `src/lib/totp.ts`, `src/lib/auth-guard.ts` |
+| Anti-IDOR (OWASP A01) | Warga hanya dapat membaca tiket miliknya (`report.reporterId === session.user.id`); percobaan akses tiket lain dialihkan ke `/unauthorized`. | `src/app/warga/laporan/[id]/page.tsx` |
+| Anti-Spam Laporan | Batas maksimal 5 laporan per jam untuk akun warga, pembatasan otomatis jika terdapat 3 atau lebih laporan ditolak dalam 30 hari terakhir, dan tombol Nonaktifkan Akun di `/admin/users`. | `src/lib/report-rate-limit.ts`, `src/actions/report-actions.ts`, `src/actions/user-actions.ts` |
 | HTTP Security Headers | `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, dan `Permissions-Policy`. | `next.config.mjs` |
-| Proteksi Login & Daftar | Field honeypot, pembatasan laju permintaan, Google reCAPTCHA atau tantangan keamanan bawaan, serta pesan reset sandi anti-enumerasi akun. | `src/lib/security/auth-guard.ts`, `src/actions/auth-actions.ts` |
+| Proteksi Login & Daftar | Field honeypot, pembatasan percobaan gagal, Google reCAPTCHA atau tantangan keamanan bawaan, serta pesan reset sandi anti-enumerasi akun. | `src/lib/security/auth-guard.ts`, `src/actions/auth-actions.ts` |
 | Validasi Unggahan | Whitelist MIME (`JPG`, `PNG`, `WEBP`), verifikasi *magic bytes* biner, batas ukuran 2 MB, penamaan `crypto.randomUUID()`, dan penjagaan *path traversal*. | `src/lib/upload-service.ts` |
 | Anti-XSS Buletin | Konten dari editor WYSIWYG Tiptap dikonversi ke Markdown bersih dan dirender lewat `react-markdown` tanpa `rehype-raw` maupun `dangerouslySetInnerHTML`. | `src/lib/rich-text-markdown.ts`, `src/components/blog/safe-markdown-renderer.tsx` |
 | Anti-CSV Injection & Audit | Penyaringan karakter awal formula (`=`, `+`, `-`, `@`) pada ekspor CSV khusus peran berwenang, serta pencatatan seluruh mutasi ke `AuditLog` dalam transaksi Prisma. | `src/lib/security/csv-export.ts`, `src/app/api/export/*` |
@@ -64,9 +87,10 @@ Tiket yang sudah berstatus `RESOLVED` atau `REJECTED` bersifat final dan tidak d
 | Framework & Bahasa | Next.js 15 (App Router), React 19, TypeScript (`strict: true`) |
 | Antarmuka | Tailwind CSS, Radix UI / shadcn primitives, Lucide Icons |
 | Basis Data & ORM | PostgreSQL 16 (Docker Compose), Prisma ORM v6 |
-| Autentikasi & Validasi | Auth.js (NextAuth v5 Beta), `bcryptjs`, Zod, React Hook Form |
+| Autentikasi & Validasi | Auth.js (NextAuth v5 Beta), `bcryptjs`, RFC 6238 TOTP (`node:crypto`), Zod, React Hook Form |
 | Peta Spasial | Leaflet, React-Leaflet, OpenStreetMap |
 | Editor Buletin | Tiptap WYSIWYG, `react-markdown` |
+| Pengujian & CI | Node Test Runner (`tsx --test`), GitHub Actions (`.github/workflows/ci.yml`) |
 
 ---
 
@@ -98,7 +122,7 @@ Tiket yang sudah berstatus `RESOLVED` atau `REJECTED` bersifat final dan tidak d
    ```bash
    cp .env.example .env
    ```
-   Untuk pengujian lokal, nilai bawaan pada `.env.example` sudah cukup agar aplikasi berjalan. Google OAuth dan reCAPTCHA bersifat opsional; bila dikosongkan, halaman masuk memakai tantangan keamanan bawaan. Jika suatu saat di-deploy ke server publik, ganti `AUTH_SECRET` dengan kunci acak (`openssl rand -base64 32`) dan ubah kata sandi seluruh akun bawaan.
+   Untuk pengujian lokal, nilai bawaan pada `.env.example` sudah cukup agar aplikasi berjalan. Google OAuth, reCAPTCHA, dan `RESEND_API_KEY` bersifat opsional; bila dikosongkan, aplikasi tetap berjalan normal memakai tantangan keamanan bawaan dan notifikasi in-app. Jika suatu saat di-deploy ke server publik, ganti `AUTH_SECRET` dengan kunci acak (`openssl rand -base64 32`) dan ubah kata sandi seluruh akun bawaan.
 
 5. Terapkan skema basis data dan jalankan seeder data awal Kabupaten Cirebon:
    ```bash
@@ -117,7 +141,7 @@ Tiket yang sudah berstatus `RESOLVED` atau `REJECTED` bersifat final dan tidak d
 
 ## Akun Demo
 
-Seluruh akun bawaan menggunakan kata sandi `Password123!`:
+Seluruh akun bawaan menggunakan kata sandi `Password123!` (2FA nonaktif secara default agar mudah diuji):
 
 | Peran | Nama | Email | Rute Awal |
 | :--- | :--- | :--- | :--- |
@@ -136,16 +160,16 @@ Seluruh akun bawaan menggunakan kata sandi `Password123!`:
 | `npm run build` | Membangun bundle produksi |
 | `npm run typecheck` | Memeriksa tipe TypeScript (`tsc --noEmit`) |
 | `npm run lint` | Menjalankan pemeriksaan ESLint |
+| `npm test` | Menjalankan unit test (Haversine, TOTP 2FA, dan anti-spam quota) |
 | `npm run db:up` / `npm run db:down` | Menyalakan atau menghentikan kontainer PostgreSQL |
 | `npm run db:push` | Menyinkronkan skema Prisma ke PostgreSQL |
-| `npm run db:seed` | Mengisi data awal 40 kecamatan dan contoh laporan |
-| `npm run db:studio` | Membuka Prisma Studio di browser |
+| `npm run db:seed` | Mengisi ulang data awal secara idempoten |
+| `npm run db:studio` | Membuka antarmuka Prisma Studio |
 
 ---
 
-## Dokumen Rancangan
+## Dokumen Terkait
 
-- [PRD.md](./PRD.md) : Spesifikasi fitur, cakupan Kabupaten Cirebon, dan matriks rute RBAC
-- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) : Aturan tipografi, warna, dan konsistensi komponen
-- [SECURITY.md](./SECURITY.md) : Model ancaman OWASP Top 10 dan skenario pengujian keamanan
-- [AGENT_RULES.md](./AGENT_RULES.md) : Batasan arsitektur dan konvensi kode
+- [PRD.md](PRD.md): spesifikasi kebutuhan produk, alur peran, dan struktur data.
+- [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md): panduan warna, tipografi, komponen, dan tata letak.
+- [SECURITY.md](SECURITY.md): arsitektur keamanan, pemetaan kontrol OWASP, dan daftar uji keamanan.
