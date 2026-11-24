@@ -157,11 +157,104 @@ export const ROLE_BADGE_CONFIG: Record<
   },
 };
 
+const EXTRA_AUDIT_STATE_CONFIG: Record<
+  string,
+  { label: string; shortLabel: string; badgeClass: string; dotClass: string; hex: string }
+> = {
+  ACTIVE: {
+    label: "Aktif",
+    shortLabel: "Aktif",
+    badgeClass: "bg-[#E7EFEA] text-[#14362B] border-[#B7CEC3]",
+    dotClass: "bg-[#1B614B]",
+    hex: "#1B614B",
+  },
+  INACTIVE: {
+    label: "Nonaktif",
+    shortLabel: "Nonaktif",
+    badgeClass: "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]",
+    dotClass: "bg-[#DC2626]",
+    hex: "#DC2626",
+  },
+  "2FA_ON": {
+    label: "2FA Aktif",
+    shortLabel: "2FA Aktif",
+    badgeClass: "bg-[#E7EFEA] text-[#14362B] border-[#B7CEC3]",
+    dotClass: "bg-[#1B614B]",
+    hex: "#1B614B",
+  },
+  "2FA_OFF": {
+    label: "2FA Nonaktif",
+    shortLabel: "2FA Nonaktif",
+    badgeClass: "bg-zinc-100 text-zinc-700 border-zinc-300",
+    dotClass: "bg-[#64748B]",
+    hex: "#64748B",
+  },
+  PASSWORD_UPDATED: {
+    label: "Sandi Diperbarui",
+    shortLabel: "Sandi Diperbarui",
+    badgeClass: "bg-[#E7EFEA] text-[#14362B] border-[#B7CEC3]",
+    dotClass: "bg-[#1B614B]",
+    hex: "#1B614B",
+  },
+  PASSWORD_ROTATED: {
+    label: "Sandi Diperbarui",
+    shortLabel: "Sandi Diperbarui",
+    badgeClass: "bg-[#E7EFEA] text-[#14362B] border-[#B7CEC3]",
+    dotClass: "bg-[#1B614B]",
+    hex: "#1B614B",
+  },
+  WARGA: {
+    label: "Warga",
+    shortLabel: "Warga",
+    badgeClass: "bg-[#E7EFEA] text-[#14362B] border-[#B7CEC3]",
+    dotClass: "bg-[#1B614B]",
+    hex: "#1B614B",
+  },
+  PETUGAS: {
+    label: "Petugas",
+    shortLabel: "Petugas",
+    badgeClass: "bg-[#FDF6EE] text-[#7C4313] border-[#E3C6A4]",
+    dotClass: "bg-[#C48329]",
+    hex: "#C48329",
+  },
+  ADMIN: {
+    label: "Admin",
+    shortLabel: "Admin",
+    badgeClass: "bg-[#ECEAE2] text-[#18201D] border-[#C8C5B8]",
+    dotClass: "bg-[#14362B]",
+    hex: "#14362B",
+  },
+};
+
+export function getAuditMasterTargetInfo(action: string): {
+  label: string;
+  href: string | null;
+} {
+  const upper = action.toUpperCase();
+  if (upper.startsWith("USER_")) {
+    return { label: "Pengguna", href: "/admin/users" };
+  }
+  if (upper.startsWith("DISTRICT_")) {
+    return { label: "Wilayah", href: "/admin/master/districts" };
+  }
+  if (upper.startsWith("CATEGORY_")) {
+    return { label: "Kategori", href: "/admin/master/categories" };
+  }
+  if (upper.startsWith("TOTP_")) {
+    return { label: "Keamanan 2FA", href: "/settings/security" };
+  }
+  if (upper.startsWith("PASSWORD_") || upper.startsWith("PROFILE_")) {
+    return { label: "Akun", href: "/settings/profile" };
+  }
+  return { label: "Pengaturan", href: null };
+}
+
 export function getAuditStateDisplay(state: string): {
   label: string;
   shortLabel: string;
   badgeClass: string;
   dotClass: string;
+  hex: string;
 } {
   if (state in REPORT_STATUS_CONFIG) {
     const cfg = REPORT_STATUS_CONFIG[state as ReportStatus];
@@ -170,22 +263,38 @@ export function getAuditStateDisplay(state: string): {
       shortLabel: cfg.shortLabel,
       badgeClass: cfg.badgeClass,
       dotClass: cfg.dotClass,
+      hex: cfg.hex,
     };
   }
   if (state in BLOG_STATUS_CONFIG) {
     const cfg = BLOG_STATUS_CONFIG[state as BlogStatus];
+    const hex =
+      state === "PUBLISHED"
+        ? "#1B614B"
+        : state === "DRAFT"
+          ? "#D97706"
+          : "#64748B";
     return {
       label: cfg.label,
       shortLabel: cfg.label,
       badgeClass: cfg.badgeClass,
       dotClass: cfg.dotClass,
+      hex,
     };
   }
+  if (state in EXTRA_AUDIT_STATE_CONFIG) {
+    return EXTRA_AUDIT_STATE_CONFIG[state]!;
+  }
+  const readable = state
+    .toLowerCase()
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
   return {
-    label: state,
-    shortLabel: state,
+    label: readable,
+    shortLabel: readable,
     badgeClass: "bg-zinc-100 text-zinc-700 border-zinc-300",
     dotClass: "bg-zinc-500",
+    hex: "#64748B",
   };
 }
 

@@ -510,7 +510,7 @@ export default async function AdminDashboardPage({
                         const roleCfg = ROLE_BADGE_CONFIG[log.actorRole];
                         const entityCfg = AUDIT_ENTITY_CONFIG[log.entityType];
                         const nextDot =
-                          STATE_DOT_COLORS[log.newState] ?? "#1B614B";
+                          STATE_DOT_COLORS[log.newState] ?? nextCfg.hex;
 
                         return (
                           <TableRow key={log.id}>
@@ -607,7 +607,8 @@ export default async function AdminDashboardPage({
                     const nextCfg = getAuditStateDisplay(log.newState);
                     const roleCfg = ROLE_BADGE_CONFIG[log.actorRole];
                     const entityCfg = AUDIT_ENTITY_CONFIG[log.entityType];
-                    const nextDot = STATE_DOT_COLORS[log.newState] ?? "#1B614B";
+                    const nextDot =
+                      STATE_DOT_COLORS[log.newState] ?? nextCfg.hex;
 
                     return (
                       <div key={log.id} className="space-y-2 py-4 text-sm">

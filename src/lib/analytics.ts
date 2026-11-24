@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import {
   REPORT_STATUS_CONFIG,
   PRIORITY_LEVEL_CONFIG,
+  getAuditMasterTargetInfo,
 } from "@/lib/status-meta";
 import type { SpatialMapRecord } from "@/components/maps/spatial-surveillance-map";
 
@@ -200,6 +201,7 @@ export async function getAdminDashboardAnalytics(
         select: {
           id: true,
           entityType: true,
+          action: true,
           reportId: true,
           blogPostId: true,
           previousState: true,
@@ -407,7 +409,9 @@ export async function getAdminDashboardAnalytics(
     blogSlug: log.blogPost?.slug ?? null,
     targetLabel:
       log.report?.ticketNumber ??
-      (log.blogPost ? `/${log.blogPost.slug.slice(0, 18)}` : "MASTER_DATA"),
+      (log.blogPost
+        ? `/${log.blogPost.slug.slice(0, 18)}`
+        : getAuditMasterTargetInfo(log.action).label),
     targetTitle:
       log.report?.title ?? log.blogPost?.title ?? "Pembaruan Data Master",
     actorName: log.actor.name,

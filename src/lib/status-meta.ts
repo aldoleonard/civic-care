@@ -5,6 +5,7 @@ export {
   BLOG_STATUS_CONFIG,
   AUDIT_ENTITY_CONFIG,
   ROLE_BADGE_CONFIG,
+  getAuditMasterTargetInfo,
   getAuditStateDisplay,
   formatDateTimeWIB,
   formatCoordinates,

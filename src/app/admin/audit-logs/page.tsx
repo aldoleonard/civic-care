@@ -15,6 +15,7 @@ import { requireRole } from "@/lib/auth-guard";
 import {
   AUDIT_ENTITY_CONFIG,
   ROLE_BADGE_CONFIG,
+  getAuditMasterTargetInfo,
   getAuditStateDisplay,
   formatDateTimeWIB,
 } from "@/lib/status-meta";
@@ -372,8 +373,9 @@ export default async function AdminAuditLogsPage({
                         const nextCfg = getAuditStateDisplay(log.newState);
                         const roleCfg = ROLE_BADGE_CONFIG[log.actor.role];
                         const entityCfg = AUDIT_ENTITY_CONFIG[log.entityType];
+                        const masterTarget = getAuditMasterTargetInfo(log.action);
                         const nextDot =
-                          STATE_DOT_COLORS[log.newState] ?? "#1B614B";
+                          STATE_DOT_COLORS[log.newState] ?? nextCfg.hex;
 
                         return (
                           <TableRow key={log.id}>
@@ -406,9 +408,16 @@ export default async function AdminAuditLogsPage({
                                   >
                                     /{log.blogPost.slug.slice(0, 22)}
                                   </Link>
+                                ) : masterTarget.href ? (
+                                  <Link
+                                    href={masterTarget.href}
+                                    className="text-sm font-semibold text-[#1B614B] hover:underline"
+                                  >
+                                    {masterTarget.label}
+                                  </Link>
                                 ) : (
                                   <span className="text-sm font-semibold text-[#18201D]">
-                                    Data Master
+                                    {masterTarget.label}
                                   </span>
                                 )}
                               </div>
@@ -490,8 +499,9 @@ export default async function AdminAuditLogsPage({
                       const nextCfg = getAuditStateDisplay(log.newState);
                       const roleCfg = ROLE_BADGE_CONFIG[log.actor.role];
                       const entityCfg = AUDIT_ENTITY_CONFIG[log.entityType];
+                      const masterTarget = getAuditMasterTargetInfo(log.action);
                       const nextDot =
-                        STATE_DOT_COLORS[log.newState] ?? "#1B614B";
+                        STATE_DOT_COLORS[log.newState] ?? nextCfg.hex;
 
                       return (
                         <div key={log.id} className="space-y-2.5 py-5 text-sm">
@@ -519,9 +529,16 @@ export default async function AdminAuditLogsPage({
                               >
                                 /{log.blogPost.slug}
                               </Link>
+                            ) : masterTarget.href ? (
+                              <Link
+                                href={masterTarget.href}
+                                className="font-semibold text-[#1B614B] hover:underline"
+                              >
+                                {masterTarget.label}
+                              </Link>
                             ) : (
                               <span className="font-semibold text-[#18201D]">
-                                Data Master
+                                {masterTarget.label}
                               </span>
                             )}
 
