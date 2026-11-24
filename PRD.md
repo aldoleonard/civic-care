@@ -3,12 +3,11 @@
 
 | Document Attribute | Specification |
 | :--- | :--- |
-| **Product Name** | **CivicCare** |
-| **Version** | `2.1.0-MVP` (Unified Hybrid CivicTech 3-Pillar Architecture Blueprint) |
-| **Status** | Approved for Engineering Execution |
-| **Authors** | Principal Product Manager, Lead Software Architect & Web Security Specialist |
-| **Default Geographic Scope** | **Kabupaten Cirebon**, Jawa Barat (`-6.7400, 108.5100`, Zoom `11`, District Fly-To Zoom `14`) — Regency-Wide & Extensible via Admin Master Data |
-| **Core Stack** | Next.js App Router, TypeScript (`strict: true`), PostgreSQL 16 (Docker), Prisma ORM, Auth.js v5, Zod, React-Leaflet, Recharts, Tailwind CSS + `shadcn/ui` |
+| **Product Name** | **Civic Care** |
+| **Version** | `3.0.0` (Implemented 3-Pillar Release: E-Gov, Disease Surveillance & Software Security) |
+| **Status** | Implemented & Verified |
+| **Default Geographic Scope** | **Kabupaten Cirebon**, Jawa Barat (`-6.7400, 108.5100`, Zoom `11`, District Fly-To Zoom `14`) covering all **40 official Kecamatan** (`KEC-01` through `KEC-40`) |
+| **Core Stack** | Next.js 15 App Router, React 19, TypeScript (`strict: true`), PostgreSQL 16 (Docker), Prisma ORM v6, Auth.js v5, Zod, React-Leaflet, Tiptap WYSIWYG, Tailwind CSS + Radix/shadcn primitives |
 | **Language Policy** | Specification & Codebase in English; User-Facing UI Labels, Seeded Geographic/Domain Data & Validation Error Messages in Natural Indonesian |
 
 ---
@@ -40,13 +39,8 @@ Rather than duplicating tables or fragmenting the codebase, CivicCare uses a **s
   - Default Map Center: `latitude: -6.7400`, `longitude: 108.5100`
   - Default Leaflet Zoom: `11` (full regency surveillance coverage)
   - District Fly-To Zoom: `14` (when a user selects a specific *Kecamatan* in the location picker)
-  - **5 Representative Priority Sub-Districts (*Kecamatan*) Pre-Seeded for MVP** *(out of 40 official sub-districts in Kabupaten Cirebon)*:
-    1. **Kecamatan Sumber** (`KEC-01`, `centerLat: -6.7623`, `centerLng: 108.4810`) — Regency Capital / Central
-    2. **Kecamatan Kedawung** (`KEC-02`, `centerLat: -6.7128`, `centerLng: 108.5322`) — Central-Urban Corridor
-    3. **Kecamatan Palimanan** (`KEC-03`, `centerLat: -6.7082`, `centerLng: 108.4267`) — Western Region
-    4. **Kecamatan Arjawinangun** (`KEC-04`, `centerLat: -6.6458`, `centerLng: 108.4092`) — Northwestern Region
-    5. **Kecamatan Lemahabang** (`KEC-05`, `centerLat: -6.8275`, `centerLng: 108.6275`) — Eastern Region
-- **Full Regency & Region-Agnostic Extensibility:** Kabupaten Cirebon comprises **40 sub-districts in total**. These 5 strategic priority sub-districts are pre-seeded for MVP demonstration, while Administrators can add the remaining 35 sub-districts—or adapt CivicCare to any other regency/municipality—at any time via Admin Master Data CRUD (`/admin/master/districts`) without code changes.
+  - **All 40 Official Sub-Districts (*Kecamatan*) Pre-Seeded (`KEC-01` through `KEC-40`):** Includes *Sumber*, *Kedawung*, *Palimanan*, *Arjawinangun*, *Lemahabang*, *Waled*, *Ciledug*, *Losari*, *Pabedilan*, *Babakan*, *Karangsembung*, *Susukanlebak*, *Sedong*, *Astanajapura*, *Pangenan*, *Mundu*, *Beber*, *Talun*, *Dukupuntang*, *Plumbon*, *Weru*, *Tengah Tani*, *Plered*, *Gempol*, *Ciwaringin*, *Susukan*, *Gegesik*, *Kaliwedi*, *Gunungjati*, *Kapetakan*, *Klangenan*, *Panguragan*, *Suranenggala*, *Jamblang*, *Depok*, *Pasaleman*, *Pabuaran*, *Karangwareng*, *Greged*, and *Gebang*.
+- **Admin Master Data Extensibility:** Administrators can add, edit, or deactivate districts via `/admin/master/districts` using an interactive map location picker with auto-generated district codes (`KEC-41+`), and manage user accounts & RBAC roles via `/admin/users`.
 
 ### 1.4 Dedicated Landing Page (`/`) Specification
 The public entry route (`/`) adopts a calm, human-crafted **CivicTech** layout (1px hairline borders `border-zinc-200`, zero heavy drop shadows, zero bloated marketing gradients) structured into 5 purposeful sections:
@@ -109,12 +103,15 @@ All rules below are enforced via **Defense-in-Depth**: Layer 1 in `src/middlewar
 | `GET /warga/laporan/[id]` | Citizen Personal Report Detail & Audit Timeline (Ownership checked) | `DENY` | `ALLOW` (Own) | `DENY` | `ALLOW` | Non-owner `WARGA` → `403` / `/unauthorized` |
 | `GET /petugas/queue` | Field Officer Triage Queue & Priority/Status Filters | `DENY` | `DENY` | `ALLOW` | `ALLOW` | Unauth → `/login`; `WARGA` → `/unauthorized` |
 | `GET /petugas/laporan/[id]` | Officer Project Inspection, Triage & FSM Execution | `DENY` | `DENY` | `ALLOW` | `ALLOW` | Unauth → `/login`; `WARGA` → `/unauthorized` |
-| `GET /admin/dashboard` | Executive Surveillance Command Center (KPIs, SLA, Recharts, Map) | `DENY` | `DENY` | `DENY` | `ALLOW` | Unauth → `/login`; Non-Admin → `/unauthorized` |
-| `GET /admin/master/categories` | Disease & Environmental Health Categories CRUD | `DENY` | `DENY` | `DENY` | `ALLOW` | Unauth → `/login`; Non-Admin → `/unauthorized` |
-| `GET /admin/master/districts` | Kabupaten Cirebon Sub-Districts CRUD | `DENY` | `DENY` | `DENY` | `ALLOW` | Unauth → `/login`; Non-Admin → `/unauthorized` |
-| `GET /admin/blog` | Official Health Blog CMS Index (`DRAFT`/`PUBLISHED`/`ARCHIVED`) | `DENY` | `DENY` | `DENY` | `ALLOW` | Unauth → `/login`; Non-Admin → `/unauthorized` |
-| `GET /admin/blog/new` & `/admin/blog/[id]/edit` | Blog Post Authoring, Cover Upload & Lifecycle Management | `DENY` | `DENY` | `DENY` | `ALLOW` | Unauth → `/login`; Non-Admin → `/unauthorized` |
-| `GET /admin/audit-logs` | Global Read-Only Security & Activity Audit Log Ledger | `DENY` | `DENY` | `DENY` | `ALLOW` | Unauth → `/login`; Non-Admin → `/unauthorized` |
+| `GET /admin/dashboard` | Executive Surveillance Command Center (KPIs, SLA, 10-Day Trend, Health Hotspots, 40-District Charts, Map) | `DENY` | `DENY` | `DENY` | `ALLOW` | Unauth -> `/login`; Non-Admin -> `/unauthorized` |
+| `GET /admin/master/categories` | Service & Disease Categories CRUD | `DENY` | `DENY` | `DENY` | `ALLOW` | Unauth -> `/login`; Non-Admin -> `/unauthorized` |
+| `GET /admin/master/districts` | Kabupaten Cirebon 40 Sub-Districts CRUD & Map Picker | `DENY` | `DENY` | `DENY` | `ALLOW` | Unauth -> `/login`; Non-Admin -> `/unauthorized` |
+| `GET /admin/users` | User Account Provisioning & RBAC Role Governance | `DENY` | `DENY` | `DENY` | `ALLOW` | Unauth -> `/login`; Non-Admin -> `/unauthorized` |
+| `GET /admin/blog` | Official Bulletin CMS Index (`DRAFT`/`PUBLISHED`/`ARCHIVED`) | `DENY` | `DENY` | `DENY` | `ALLOW` | Unauth -> `/login`; Non-Admin -> `/unauthorized` |
+| `GET /admin/blog/new` & `/admin/blog/[id]/edit` | Tiptap WYSIWYG Bulletin Authoring, Cover Upload & Lifecycle | `DENY` | `DENY` | `DENY` | `ALLOW` | Unauth -> `/login`; Non-Admin -> `/unauthorized` |
+| `GET /admin/audit-logs` | Global Read-Only Security & Activity Audit Log Ledger | `DENY` | `DENY` | `DENY` | `ALLOW` | Unauth -> `/login`; Non-Admin -> `/unauthorized` |
+| `GET /api/export/reports` | RBAC-Guarded Filtered CSV Report Export (Anti-CSV Injection) | `DENY` | `DENY` | `ALLOW` | `ALLOW` | `401` Unauth; `403` Forbidden |
+| `GET /api/export/audit-logs` | Admin-Only Audit Log CSV Export (Anti-CSV Injection) | `DENY` | `DENY` | `DENY` | `ALLOW` | `401` Unauth; `403` Forbidden |
 | `Action: createReportAction` | Create New Disease Report (`SUBMITTED`) + Photo Upload + AuditLog | `DENY` | `ALLOW` | `DENY` | `ALLOW` | Redirect `/login` or `/unauthorized` |
 | `Action: verifyReportAction` | Triage `SUBMITTED` → `VERIFIED` (assign Priority, PIC, SLA `targetDate`) | `DENY` | `DENY` | `ALLOW` | `ALLOW` | Redirect `/login` or `/unauthorized` |
 | `Action: rejectReportAction` | Reject `SUBMITTED` → `REJECTED` (mandatory `rejectionReason`) | `DENY` | `DENY` | `ALLOW` | `ALLOW` | Redirect `/login` or `/unauthorized` |
