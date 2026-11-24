@@ -119,15 +119,20 @@ export default function LocationPickerLeafletMap({
               },
             }}
           >
-            <Tooltip direction="top" offset={[0, -6]}>
-              <div className="text-xs">
-                <p className="font-mono font-bold text-[#14362B]">
+            <Tooltip
+              direction="top"
+              offset={[0, -6]}
+              opacity={1}
+              className="civic-map-tooltip"
+            >
+              <div className="space-y-1 text-xs">
+                <p className="max-w-none font-mono font-bold tabular-nums text-[#14362B]">
                   {pin.ticketNumber}
                 </p>
-                <p className="max-w-[200px] truncate font-medium text-[#18201D]">
+                <p className="max-w-[220px] truncate text-sm font-semibold text-[#18201D]">
                   {pin.title}
                 </p>
-                <p className="text-[#6B7671]">
+                <p className="max-w-none text-xs text-[#6B7671]">
                   Klik titik untuk cek laporan serupa
                 </p>
               </div>
