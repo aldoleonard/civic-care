@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function CreateCitizenReportPage() {
   const user = await requireRole(["WARGA", "ADMIN"]);
 
-  const [categories, districts] = await Promise.all([
+  const [categories, districts, activeReports] = await Promise.all([
     prisma.category.findMany({
       where: { isActive: true },
       orderBy: [{ domain: "asc" }, { name: "asc" }],
@@ -31,6 +31,21 @@ export default async function CreateCitizenReportPage() {
         code: true,
         centerLat: true,
         centerLng: true,
+      },
+    }),
+    prisma.report.findMany({
+      where: {
+        status: { in: ["SUBMITTED", "VERIFIED", "IN_PROGRESS"] },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 60,
+      select: {
+        id: true,
+        ticketNumber: true,
+        title: true,
+        categoryId: true,
+        latitude: true,
+        longitude: true,
       },
     }),
   ]);
@@ -64,7 +79,11 @@ export default async function CreateCitizenReportPage() {
           </div>
         </div>
 
-        <CreateReportForm categories={categories} districts={districts} />
+        <CreateReportForm
+          categories={categories}
+          districts={districts}
+          activeReports={activeReports}
+        />
       </div>
     </DashboardShell>
   );

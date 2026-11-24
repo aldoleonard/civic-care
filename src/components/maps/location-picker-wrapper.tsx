@@ -3,6 +3,7 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { Crosshair, MapPin } from "lucide-react";
+import type { PickerReferencePin } from "@/components/maps/location-picker-map";
 
 const LocationPickerLeafletMap = dynamic(
   () => import("./location-picker-map"),
@@ -27,6 +28,7 @@ export interface LocationPickerWrapperProps {
   longitude: number;
   flyToTrigger?: number;
   compact?: boolean;
+  referencePins?: PickerReferencePin[];
   onChange: (lat: number, lng: number, shouldFly?: boolean) => void;
 }
 
@@ -35,6 +37,7 @@ export function LocationPickerWrapper({
   longitude,
   flyToTrigger = 0,
   compact = false,
+  referencePins = [],
   onChange,
 }: LocationPickerWrapperProps) {
   const [locating, setLocating] = React.useState(false);
@@ -76,6 +79,7 @@ export function LocationPickerWrapper({
           latitude={latitude}
           longitude={longitude}
           flyToTrigger={flyToTrigger}
+          referencePins={referencePins}
           onSelect={(lat, lng) => onChange(lat, lng, false)}
         />
       </div>
@@ -101,6 +105,24 @@ export function LocationPickerWrapper({
           <span>{locating ? "Mendeteksi GPS..." : "Gunakan Lokasi Saya"}</span>
         </button>
       </div>
+
+      {referencePins.length > 0 && (
+        <p className="flex items-center gap-2 text-xs text-[#6B7671]">
+          <svg
+            width="8"
+            height="8"
+            viewBox="0 0 8 8"
+            aria-hidden="true"
+            className="h-2 w-2 shrink-0"
+          >
+            <circle cx="4" cy="4" r="4" fill="#C48329" />
+          </svg>
+          <span>
+            {referencePins.length} titik laporan aktif kategori ini di peta.
+            Klik titik untuk mengecek duplikasi.
+          </span>
+        </p>
+      )}
 
       {gpsError && (
         <p className="text-sm font-medium text-[#B45309]">{gpsError}</p>
