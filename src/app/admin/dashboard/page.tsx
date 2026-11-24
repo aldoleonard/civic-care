@@ -1,21 +1,11 @@
 import * as React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import {
-  Activity,
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
-  ArrowRight,
-  PenSquare,
-  ScrollText,
-  BookOpen,
-} from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { requireRole } from "@/lib/auth-guard";
 import { getAdminDashboardAnalytics } from "@/lib/analytics";
 import {
   AUDIT_ENTITY_CONFIG,
-  PRIORITY_LEVEL_CONFIG,
   ROLE_BADGE_CONFIG,
   getAuditStateDisplay,
   formatDateTimeWIB,
@@ -25,13 +15,7 @@ import { SpatialMapWrapper } from "@/components/maps/spatial-map-wrapper";
 import { StatusDistributionChart } from "@/components/admin/charts/status-distribution-chart";
 import { CategoryBreakdownChart } from "@/components/admin/charts/category-breakdown-chart";
 import { DistrictBreakdownChart } from "@/components/admin/charts/district-breakdown-chart";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SurveillanceTrendChart } from "@/components/admin/charts/surveillance-trend-chart";
 import {
   Table,
   TableBody,
@@ -40,20 +24,34 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Ringkasan Surveilans Admin | CivicCare Kabupaten Cirebon",
+  title: "Ringkasan Surveilans",
   description:
-    "Dasbor surveilans penyakit eksekutif, kepatuhan SLA, sebaran spasial Kabupaten Cirebon, dan jejak audit keamanan CivicCare.",
+    "Dasbor surveilans eksekutif, kepatuhan SLA, sebaran spasial Kabupaten Cirebon, dan jejak audit keamanan Civic Care.",
 };
 
-const PRIORITY_BAR_CLASSES: Record<string, string> = {
-  CRITICAL: "bg-rose-600",
-  HIGH: "bg-amber-600",
-  MEDIUM: "bg-teal-600",
-  LOW: "bg-zinc-400",
+const PRIORITY_COLORS: Record<string, string> = {
+  CRITICAL: "#DC2626",
+  HIGH: "#D97706",
+  MEDIUM: "#1B614B",
+  LOW: "#64748B",
 };
+
+const STATE_DOT_COLORS: Record<string, string> = {
+  SUBMITTED: "#64748B",
+  VERIFIED: "#0284C7",
+  IN_PROGRESS: "#D97706",
+  RESOLVED: "#1B614B",
+  REJECTED: "#DC2626",
+  PUBLISHED: "#1B614B",
+  DRAFT: "#D97706",
+  ARCHIVED: "#64748B",
+};
+
+function formatShortName(rawName: string): string {
+  return rawName.replace(/\s*\([^)]*\)\s*/g, "").trim() || rawName;
+}
 
 export default async function AdminDashboardPage() {
   const user = await requireRole(["ADMIN"]);
@@ -65,226 +63,185 @@ export default async function AdminDashboardPage() {
       <DashboardShell
         user={user}
         breadcrumbs={[{ label: "Ringkasan Surveilans" }]}
-        headerAction={
-          <div className="flex items-center gap-2">
-            <Link href="/admin/audit-logs">
-              <Button variant="outline" size="sm">
-                <ScrollText className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Audit Log</span>
-              </Button>
-            </Link>
-            <Link href="/admin/blog/new">
-              <Button variant="primary" size="sm">
-                <PenSquare className="h-3.5 w-3.5" />
-                <span>Tulis Buletin</span>
-              </Button>
-            </Link>
-          </div>
-        }
       >
-        {/* Page Heading */}
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
-              Ringkasan Operasi &amp; Surveilans Kabupaten Cirebon
-            </h1>
-            <p className="mt-1 text-base text-zinc-600">
-              Pemantauan terpadu work order infrastruktur publik, surveilans
-              penyakit &amp; sanitasi, kepatuhan SLA lapangan, dan publikasi
-              buletin resmi.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href="/admin/blog">
-              <Button variant="outline" size="sm">
-                <BookOpen className="h-3.5 w-3.5 text-zinc-500" />
-                <span>Kelola Buletin ({kpi.publishedBlogCount} Terbit)</span>
-              </Button>
+        <div className="space-y-10">
+          {/* Page Heading */}
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
+                Ringkasan Operasi &amp; Surveilans
+              </h1>
+              <p className="mt-2 max-w-[58ch] text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
+                Pantau aduan infrastruktur, kesehatan, dan SLA Cirebon.
+              </p>
+            </div>
+            <Link
+              href="/admin/blog"
+              className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-3 rounded-full bg-[#1B614B] py-1.5 pl-5 pr-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:w-auto"
+            >
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              <span>Kelola Buletin</span>
+              <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-[#14362B] px-2 text-xs font-bold leading-none tabular-nums text-white">
+                {kpi.publishedBlogCount}
+              </span>
             </Link>
           </div>
-        </div>
 
-        {/* Row 1: 4-Column Executive KPI Strip */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {/* Card 1: Total Laporan & Proyek Terpantau */}
-          <Card>
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold text-zinc-500 sm:text-sm">
-                    Total Laporan &amp; Proyek
-                  </p>
-                  <p className="font-display text-3xl font-bold tabular-nums tracking-tight text-zinc-950 sm:text-4xl">
-                    {kpi.totalReports}
-                  </p>
-                  <p className="font-mono text-xs tabular-nums text-zinc-500">
-                    {kpi.infrastructureCount} infrastruktur •{" "}
-                    {kpi.healthSanitationCount} kesehatan/sanitasi
-                  </p>
-                </div>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-[#F4F6F3] text-zinc-700">
-                  <Activity className="h-5 w-5" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          {/* Section 1: Open Editorial 4-Column Stat Strip (Consistent 2-Font System) */}
+          <section
+            aria-label="Ringkasan Metrik Utama"
+            className="grid grid-cols-2 gap-x-5 gap-y-6 border-y border-[#DCE4DF] py-6 sm:gap-x-8 sm:gap-y-7 sm:py-7 xl:grid-cols-4"
+          >
+            <div className="flex flex-col justify-between gap-1.5 sm:gap-2">
+              <p className="flex items-center gap-2 text-[13px] font-semibold leading-snug text-[#4A5550] sm:text-sm">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full bg-[#14362B]"
+                />
+                <span>Total Laporan</span>
+              </p>
+              <p className="font-display text-[26px] font-bold leading-tight tabular-nums tracking-tight text-[#18201D] sm:text-3xl xl:text-4xl">
+                {kpi.totalReports}
+              </p>
+              <p className="flex flex-col gap-0.5 text-xs tabular-nums text-[#4A5550] sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 sm:text-sm">
+                <span>{kpi.infrastructureCount} infrastruktur</span>
+                <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
+                  ·
+                </span>
+                <span>{kpi.healthSanitationCount} kesehatan</span>
+              </p>
+            </div>
 
-          {/* Card 2: Rasio Penyelesaian & Kepatuhan SLA */}
-          <Card>
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 flex-1 space-y-1">
-                  <p className="text-xs font-semibold text-zinc-500 sm:text-sm">
-                    Rasio Penyelesaian &amp; SLA
-                  </p>
-                  <p className="font-display text-3xl font-bold tabular-nums tracking-tight text-emerald-700 sm:text-4xl">
-                    {kpi.resolutionRatePercent}
-                  </p>
-                  <div className="pt-1">
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100">
-                      <div
-                        className="h-full rounded-full bg-emerald-600 transition-all"
-                        style={{
-                          width: `${Math.min(100, Math.max(0, kpi.resolutionRateValue))}%`,
-                        }}
-                      />
-                    </div>
-                    <p className="mt-1.5 font-mono text-xs tabular-nums text-zinc-500">
-                      Kepatuhan SLA: {kpi.slaCompliancePercent} (
-                      {kpi.slaOnTimeCount}/{kpi.slaEvaluatedCount} tepat waktu)
-                    </p>
-                  </div>
-                </div>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700">
-                  <CheckCircle2 className="h-5 w-5" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Card 3: Rata-rata Waktu Penanganan */}
-          <Card>
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold text-zinc-500 sm:text-sm">
-                    Rata-rata Waktu Penanganan
-                  </p>
-                  <p className="font-display text-3xl font-bold tabular-nums tracking-tight text-zinc-950 sm:text-4xl">
-                    {kpi.avgResolutionHours}
-                  </p>
-                  <p className="font-mono text-xs tabular-nums text-zinc-500">
-                    Durasi lapor hingga status Selesai
-                  </p>
-                </div>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 text-teal-700">
-                  <Clock className="h-5 w-5" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Card 4: Kasus Prioritas Darurat/Tinggi & Buletin */}
-          <Card>
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold text-zinc-500 sm:text-sm">
-                    Prioritas Tinggi / Darurat Aktif
-                  </p>
-                  <p className="font-display text-3xl font-bold tabular-nums tracking-tight text-rose-700 sm:text-4xl">
-                    {kpi.criticalActiveCount}
-                  </p>
-                  <p className="font-mono text-xs tabular-nums text-zinc-500">
-                    {kpi.submittedCount} baru • {kpi.inProgressCount} ditangani
-                    • {kpi.publishedBlogCount} buletin terbit
-                  </p>
-                </div>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-700">
-                  <AlertTriangle className="h-5 w-5" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Row 2: 12-Column Surveillance Map & Status/Priority Distribution */}
-        <div
-          id="surveillance-map"
-          className="grid grid-cols-1 gap-5 xl:grid-cols-12"
-        >
-          {/* Left 7 cols: Interactive Multi-Status Kabupaten Cirebon Map */}
-          <Card className="xl:col-span-7">
-            <CardHeader className="border-b border-zinc-200/80 pb-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <CardTitle>
-                    Peta Surveilans Multi-Status Kabupaten Cirebon
-                  </CardTitle>
-                  <CardDescription>
-                    Sebaran seluruh proyek penanganan penyakit lintas kecamatan
-                    beserta filter kategori, status, dan tingkat prioritas.
-                  </CardDescription>
-                </div>
-                <span className="hidden rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 font-mono text-[11px] text-zinc-600 sm:inline-flex">
-                  5 Status FSM
+            <div className="flex flex-col justify-between gap-1.5 sm:gap-2 xl:border-l xl:border-[#DCE4DF] xl:pl-8">
+              <p className="flex items-center gap-2 text-[13px] font-semibold leading-snug text-[#4A5550] sm:text-sm">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full bg-[#1B614B]"
+                />
+                <span>Penyelesaian &amp; SLA</span>
+              </p>
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <p className="font-display text-[26px] font-bold leading-tight tabular-nums tracking-tight text-[#1B614B] sm:text-3xl xl:text-4xl">
+                  {kpi.resolutionRatePercent}
+                </p>
+                <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-[#14362B] sm:text-sm">
+                  SLA {kpi.slaCompliancePercent}
                 </span>
               </div>
-            </CardHeader>
-            <CardContent className="pt-4">
+              <p className="text-xs tabular-nums text-[#4A5550] sm:text-sm">
+                {kpi.slaOnTimeCount} dari {kpi.slaEvaluatedCount} tepat waktu
+              </p>
+            </div>
+
+            <div className="flex flex-col justify-between gap-1.5 sm:gap-2 xl:border-l xl:border-[#DCE4DF] xl:pl-8">
+              <p className="flex items-center gap-2 text-[13px] font-semibold leading-snug text-[#4A5550] sm:text-sm">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full bg-[#0284C7]"
+                />
+                <span>Rata-rata Tuntas</span>
+              </p>
+              <p className="font-display text-[26px] font-bold leading-tight tabular-nums tracking-tight text-[#18201D] sm:text-3xl xl:text-4xl">
+                {kpi.avgResolutionHours}
+              </p>
+              <p className="text-xs text-[#4A5550] sm:text-sm">
+                Durasi masuk hingga selesai
+              </p>
+            </div>
+
+            <div className="flex flex-col justify-between gap-1.5 sm:gap-2 xl:border-l xl:border-[#DCE4DF] xl:pl-8">
+              <p className="flex items-center gap-2 text-[13px] font-semibold leading-snug text-[#4A5550] sm:text-sm">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full bg-[#DC2626]"
+                />
+                <span>Darurat &amp; Tinggi</span>
+              </p>
+              <p className="font-display text-[26px] font-bold leading-tight tabular-nums tracking-tight text-[#B91C1C] sm:text-3xl xl:text-4xl">
+                {kpi.criticalActiveCount}
+              </p>
+              <p className="flex flex-col gap-0.5 text-xs tabular-nums text-[#4A5550] sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 sm:text-sm">
+                <span>{kpi.submittedCount} baru</span>
+                <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
+                  ·
+                </span>
+                <span>{kpi.inProgressCount} ditangani</span>
+              </p>
+            </div>
+          </section>
+
+          {/* Section 2: Map + Status & Priority Split */}
+          <section
+            id="surveillance-map"
+            className="grid grid-cols-1 gap-10 xl:grid-cols-12"
+          >
+            <div className="space-y-5 xl:col-span-8">
+              <div>
+                <h2 className="font-display text-2xl font-bold tracking-tight text-[#18201D]">
+                  Peta Sebaran Laporan Cirebon
+                </h2>
+                <p className="mt-1.5 max-w-[58ch] text-base text-[#4A5550]">
+                  Saring titik laporan menurut domain, wilayah, dan status.
+                </p>
+              </div>
+
               <SpatialMapWrapper
                 reports={analytics.spatialReports}
                 categories={analytics.filterCategories}
                 districts={analytics.filterDistricts}
                 detailBasePath="/petugas/laporan"
-                heightClass="h-[340px] sm:h-[400px]"
+                heightClass="h-[380px] sm:h-[460px]"
               />
-            </CardContent>
-          </Card>
+            </div>
 
-          {/* Right 5 cols: Status Distribution Donut + Priority Summary */}
-          <Card className="xl:col-span-5">
-            <CardHeader className="border-b border-zinc-200/80 pb-3.5">
-              <CardTitle>Distribusi Status &amp; Prioritas Kasus</CardTitle>
-              <CardDescription>
-                Proporsi tiket pada 5 tahap State Machine dan klasifikasi
-                urgensi penanganan lapangan.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5 pt-4">
+            <div className="space-y-8 xl:col-span-4 xl:border-l xl:border-[#DCE4DF] xl:pl-8">
+              <div>
+                <h2 className="font-display text-2xl font-bold tracking-tight text-[#18201D]">
+                  Distribusi Status
+                </h2>
+                <p className="mt-1.5 text-base text-[#4A5550]">
+                  Proporsi laporan pada tiap tahap penanganan.
+                </p>
+              </div>
+
               <StatusDistributionChart
                 data={analytics.reportsByStatus}
                 totalReports={kpi.totalReports}
               />
 
-              <div className="border-t border-zinc-200/80 pt-4">
-                <p className="mb-2.5 text-xs font-semibold text-zinc-800">
-                  Komposisi Tingkat Prioritas
-                </p>
-                <div className="space-y-2">
+              {/* Clean Priority Breakdown (Zero Bordered Pill Clutter) */}
+              <div className="border-t border-[#DCE4DF] pt-6">
+                <h3 className="mb-4 text-base font-bold text-[#18201D]">
+                  Tingkat Prioritas
+                </h3>
+                <div className="space-y-3.5">
                   {analytics.reportsByPriority.map((item) => {
-                    const cfg = PRIORITY_LEVEL_CONFIG[item.priority];
-                    const barClass =
-                      PRIORITY_BAR_CLASSES[item.priority] ?? "bg-zinc-400";
+                    const color =
+                      PRIORITY_COLORS[item.priority] ?? "#64748B";
                     return (
-                      <div key={item.priority} className="space-y-1">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="inline-flex items-center gap-2">
+                      <div key={item.priority} className="space-y-1.5">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="inline-flex items-center gap-2 font-semibold text-[#18201D]">
                             <span
-                              className={`inline-flex rounded-full border px-2 py-0 text-[10px] font-medium ${cfg.badgeClass}`}
-                            >
-                              {item.label}
-                            </span>
+                              aria-hidden="true"
+                              className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full"
+                              style={{ backgroundColor: color }}
+                            />
+                            <span>{item.label}</span>
                           </span>
-                          <span className="font-mono text-[11px] tabular-nums text-zinc-600">
-                            {item.count} kasus ({item.percentage}%)
+                          <span className="tabular-nums text-[#4A5550]">
+                            <strong className="font-semibold text-[#18201D]">
+                              {item.count}
+                            </strong>{" "}
+                            kasus ({item.percentage}%)
                           </span>
                         </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-[#EEF2EF]">
                           <div
-                            className={`h-full rounded-full ${barClass}`}
+                            className="h-full rounded-full"
                             style={{
                               width: `${Math.min(100, Math.max(0, item.percentage))}%`,
+                              backgroundColor: color,
                             }}
                           />
                         </div>
@@ -293,86 +250,238 @@ export default async function AdminDashboardPage() {
                   })}
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </section>
 
-        {/* Row 3: 12-Column Analytical Breakdown */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <Card className="lg:col-span-6">
-            <CardHeader className="border-b border-zinc-200/80 pb-3.5">
-              <CardTitle>Volume &amp; Penyelesaian per Kategori Layanan</CardTitle>
-              <CardDescription>
-                Perbandingan total laporan masuk dan proyek tuntas lintas domain
-                infrastruktur publik serta kesehatan &amp; sanitasi.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="pt-4">
-              <CategoryBreakdownChart data={analytics.reportsByCategory} />
-            </CardContent>
-          </Card>
-
-          <Card className="lg:col-span-6">
-            <CardHeader className="border-b border-zinc-200/80 pb-3.5">
-              <CardTitle>
-                Distribusi Infrastruktur vs Kesehatan per Kecamatan
-              </CardTitle>
-              <CardDescription>
-                Perbandingan volume work order infrastruktur publik dan
-                surveilans penyakit/sanitasi di Kabupaten Cirebon.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="pt-4">
-              <DistrictBreakdownChart data={analytics.reportsByDistrict} />
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Row 4: Recent System Audit Activity (6-Row Preview) */}
-        <Card>
-          <CardHeader className="flex flex-col justify-between gap-3 border-b border-zinc-200/80 pb-3.5 sm:flex-row sm:items-center">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <CardTitle>Aktivitas Audit Keamanan Terbaru</CardTitle>
-                <span className="rounded-full border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[10px] font-medium text-zinc-600">
-                  IMMUTABLE TRAIL
-                </span>
+          {/* Section 2.5: Disease Surveillance Trend + Health Hotspot Early Warning */}
+          <section className="grid grid-cols-1 gap-10 border-t border-[#DCE4DF] pt-10 xl:grid-cols-12">
+            <div className="flex flex-col space-y-5 xl:col-span-8">
+              <div>
+                <h2 className="font-display text-2xl font-bold tracking-tight text-[#18201D]">
+                  Tren Kasus Harian
+                </h2>
+                <p className="mt-1.5 max-w-[58ch] text-base text-[#4A5550]">
+                  Pergerakan harian kasus penyakit, sanitasi, dan infrastruktur.
+                </p>
               </div>
-              <CardDescription>
-                6 catatan perubahan terakhir pada laporan penyakit, buletin
-                resmi, dan data master yang dicatat secara atomik.
-              </CardDescription>
+              <SurveillanceTrendChart data={analytics.dailyTrend} />
             </div>
 
-            <Link href="/admin/audit-logs">
-              <Button variant="outline" size="sm">
-                <span>Lihat Semua Audit Log</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
-          </CardHeader>
+            <div className="flex flex-col justify-between gap-6 xl:col-span-4 xl:border-l xl:border-[#DCE4DF] xl:pl-8">
+              <div className="space-y-5">
+                <div>
+                  <h2 className="font-display text-2xl font-bold tracking-tight text-[#18201D]">
+                    Pantauan Hotspot Kesehatan
+                  </h2>
+                  <p className="mt-1.5 text-base text-[#4A5550]">
+                    Kecamatan dengan kasus aktif penyakit &amp; sanitasi.
+                  </p>
+                </div>
 
-          <CardContent className="p-0">
+                {analytics.healthHotspots.length > 0 && (
+                  <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-y border-[#EEF2EF] py-2.5 text-sm">
+                    <div className="flex items-center gap-4">
+                      <span className="inline-flex items-center gap-2 font-semibold text-[#B91C1C]">
+                        <svg
+                          width="8"
+                          height="8"
+                          viewBox="0 0 8 8"
+                          aria-hidden="true"
+                          className="h-2 w-2 shrink-0"
+                        >
+                          <circle cx="4" cy="4" r="4" fill="#DC2626" />
+                        </svg>
+                        <span className="tabular-nums">
+                          {
+                            analytics.healthHotspots.filter(
+                              (s) => s.alertLevel === "SIAGA"
+                            ).length
+                          }{" "}
+                          Siaga
+                        </span>
+                      </span>
+                      <span className="inline-flex items-center gap-2 font-semibold text-[#B45309]">
+                        <svg
+                          width="8"
+                          height="8"
+                          viewBox="0 0 8 8"
+                          aria-hidden="true"
+                          className="h-2 w-2 shrink-0"
+                        >
+                          <circle cx="4" cy="4" r="4" fill="#D97706" />
+                        </svg>
+                        <span className="tabular-nums">
+                          {
+                            analytics.healthHotspots.filter(
+                              (s) => s.alertLevel === "WASPADA"
+                            ).length
+                          }{" "}
+                          Waspada
+                        </span>
+                      </span>
+                    </div>
+                    <span className="tabular-nums text-[#4A5550]">
+                      {analytics.healthHotspots.reduce(
+                        (sum, s) => sum + s.activeHealthCases,
+                        0
+                      )}{" "}
+                      kasus aktif
+                    </span>
+                  </div>
+                )}
+
+                {analytics.healthHotspots.length === 0 ? (
+                  <div className="squircle-md border border-dashed border-[#DCE4DF] bg-[#F8FAF8] p-6 text-sm text-[#4A5550]">
+                    Tidak ada kasus aktif penyakit dan sanitasi saat ini.
+                  </div>
+                ) : (
+                  <ul className="divide-y divide-[#EEF2EF]">
+                    {analytics.healthHotspots.map((spot) => {
+                      const isSiaga = spot.alertLevel === "SIAGA";
+                      return (
+                        <li
+                          key={spot.districtId}
+                          className="flex w-full max-w-none items-center justify-between gap-4 py-4 first:pt-1 last:pb-1"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <svg
+                                width="10"
+                                height="10"
+                                viewBox="0 0 10 10"
+                                aria-hidden="true"
+                                className="h-2.5 w-2.5 shrink-0"
+                              >
+                                <circle
+                                  cx="5"
+                                  cy="5"
+                                  r="5"
+                                  fill={isSiaga ? "#DC2626" : "#D97706"}
+                                />
+                              </svg>
+                              <Link
+                                href={`/petugas/queue?domain=HEALTH_SANITATION&districtId=${spot.districtId}`}
+                                className="truncate text-base font-bold text-[#18201D] transition-colors hover:text-[#1B614B]"
+                              >
+                                {spot.districtName.replace(/^Kecamatan\s+/i, "")}
+                              </Link>
+                              <span
+                                aria-hidden="true"
+                                className="text-[#9AA8A1]"
+                              >
+                                ·
+                              </span>
+                              <span
+                                className={`text-sm font-semibold ${
+                                  isSiaga
+                                    ? "text-[#B91C1C]"
+                                    : "text-[#B45309]"
+                                }`}
+                              >
+                                {isSiaga ? "Siaga" : "Waspada"}
+                              </span>
+                            </div>
+                            <p className="mt-1 truncate text-sm text-[#4A5550]">
+                              {spot.topCategoryName}
+                            </p>
+                          </div>
+
+                          <div className="shrink-0 text-right">
+                            <p className="text-base font-bold tabular-nums text-[#18201D]">
+                              {spot.activeHealthCases} aktif
+                            </p>
+                            {spot.criticalHighCases > 0 ? (
+                              <p className="text-sm font-medium tabular-nums text-[#B91C1C]">
+                                {spot.criticalHighCases} darurat/tinggi
+                              </p>
+                            ) : (
+                              <p className="text-sm tabular-nums text-[#4A5550]">
+                                {spot.totalHealthCases} total
+                              </p>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+
+              <div className="border-t border-[#EEF2EF] pt-4">
+                <Link
+                  href="/petugas/queue?domain=HEALTH_SANITATION"
+                  className="civic-link-underline-tight inline-flex items-center gap-1.5 text-base font-semibold text-[#1B614B] transition-colors hover:text-[#144B3A]"
+                >
+                  <span>Buka Antrean Kesehatan &amp; Sanitasi</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          {/* Section 3: Open 2-Column Analytical Breakdown (Equal Height Columns) */}
+          <section className="grid grid-cols-1 gap-10 border-t border-[#DCE4DF] pt-10 lg:grid-cols-2">
+            <div className="flex flex-col space-y-5">
+              <div>
+                <h2 className="font-display text-2xl font-bold tracking-tight text-[#18201D]">
+                  Volume &amp; Penyelesaian per Kategori
+                </h2>
+                <p className="mt-1.5 max-w-[58ch] text-base text-[#4A5550]">
+                  Perbandingan laporan masuk dan tuntas per kategori.
+                </p>
+              </div>
+              <CategoryBreakdownChart data={analytics.reportsByCategory} />
+            </div>
+
+            <div className="flex flex-col space-y-5 lg:border-l lg:border-[#DCE4DF] lg:pl-10">
+              <div>
+                <h2 className="font-display text-2xl font-bold tracking-tight text-[#18201D]">
+                  Sebaran Laporan per Kecamatan
+                </h2>
+                <p className="mt-1.5 max-w-[58ch] text-base text-[#4A5550]">
+                  Sebaran aduan infrastruktur dan kesehatan per wilayah.
+                </p>
+              </div>
+              <DistrictBreakdownChart data={analytics.reportsByDistrict} />
+            </div>
+          </section>
+
+          {/* Section 4: Smooth iOS Squircle Audit Activity Table (Zero Badge Soup) */}
+          <section className="space-y-5 border-t border-[#DCE4DF] pt-10">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="font-display text-2xl font-bold tracking-tight text-[#18201D]">
+                  Aktivitas Audit Terbaru
+                </h2>
+                <p className="mt-1.5 max-w-[58ch] text-base text-[#4A5550]">
+                  6 catatan perubahan terakhir pada laporan dan buletin.
+                </p>
+              </div>
+
+              <Link
+                href="/admin/audit-logs"
+                className="civic-link-underline-tight inline-flex shrink-0 items-center gap-1.5 text-base font-semibold text-[#1B614B] hover:text-[#144B3A]"
+              >
+                <span>Lihat Semua Audit Log</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
             {analytics.recentAuditLogs.length === 0 ? (
-              <div className="p-8 text-center text-xs text-zinc-500">
+              <div className="squircle-lg border border-dashed border-[#DCE4DF] bg-[#F8FAF8] p-10 text-center text-sm text-[#4A5550]">
                 Belum ada catatan aktivitas audit yang terekam.
               </div>
             ) : (
               <>
-                {/* Desktop Official shadcn/ui Table */}
-                <div className="hidden md:block">
+                <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white md:block">
                   <Table>
                     <TableHeader>
-                      <TableRow className="bg-zinc-50/80 hover:bg-zinc-50/80">
-                        <TableHead className="px-4 text-xs">Waktu</TableHead>
-                        <TableHead className="px-4 text-xs">
-                          Entitas &amp; Referensi
-                        </TableHead>
-                        <TableHead className="px-4 text-xs">
-                          Aktor &amp; Peran
-                        </TableHead>
-                        <TableHead className="px-4 text-xs">Transisi</TableHead>
-                        <TableHead className="px-4 text-xs">Catatan</TableHead>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead>Waktu</TableHead>
+                        <TableHead>Referensi</TableHead>
+                        <TableHead>Aktor</TableHead>
+                        <TableHead>Perubahan Status</TableHead>
+                        <TableHead>Catatan</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -383,72 +492,86 @@ export default async function AdminDashboardPage() {
                         const nextCfg = getAuditStateDisplay(log.newState);
                         const roleCfg = ROLE_BADGE_CONFIG[log.actorRole];
                         const entityCfg = AUDIT_ENTITY_CONFIG[log.entityType];
+                        const nextDot =
+                          STATE_DOT_COLORS[log.newState] ?? "#1B614B";
 
                         return (
-                          <TableRow key={log.id} className="text-xs">
-                            <TableCell className="whitespace-nowrap px-4 py-3 font-mono text-[11px] tabular-nums text-zinc-500">
+                          <TableRow key={log.id}>
+                            <TableCell className="whitespace-nowrap text-sm tabular-nums text-[#4A5550]">
                               {formatDateTimeWIB(log.createdAt)}
                             </TableCell>
-                            <TableCell className="whitespace-nowrap px-4 py-3">
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className={`inline-flex rounded-full border px-1.5 py-0 text-[10px] font-medium ${entityCfg.badgeClass}`}
-                                >
+                            <TableCell className="whitespace-nowrap">
+                              <div className="inline-flex items-center gap-2">
+                                <span className="text-sm text-[#4A5550]">
                                   {entityCfg.label}
+                                </span>
+                                <span
+                                  aria-hidden="true"
+                                  className="text-[#9AA8A1]"
+                                >
+                                  ·
                                 </span>
                                 {log.reportId ? (
                                   <Link
                                     href={`/petugas/laporan/${log.reportId}`}
-                                    className="font-mono font-medium tabular-nums text-teal-700 hover:underline"
+                                    className="font-mono text-[13px] font-semibold tabular-nums text-[#1B614B] hover:underline"
                                   >
                                     {log.targetLabel}
                                   </Link>
                                 ) : log.blogPostId ? (
                                   <Link
                                     href={`/admin/blog/${log.blogPostId}/edit`}
-                                    className="font-mono font-medium text-teal-700 hover:underline"
+                                    className="text-sm font-semibold text-[#1B614B] hover:underline"
                                   >
                                     {log.targetLabel}
                                   </Link>
                                 ) : (
-                                  <span className="font-mono text-[11px] font-medium text-zinc-600">
+                                  <span className="text-sm font-semibold text-[#18201D]">
                                     {log.targetLabel}
                                   </span>
                                 )}
                               </div>
                             </TableCell>
-                            <TableCell className="whitespace-nowrap px-4 py-3">
-                              <div className="flex items-center gap-2">
-                                <span className="font-medium text-zinc-900">
-                                  {log.actorName}
+                            <TableCell className="whitespace-nowrap">
+                              <div className="inline-flex items-center gap-2">
+                                <span className="font-semibold text-[#18201D]">
+                                  {formatShortName(log.actorName)}
                                 </span>
                                 <span
-                                  className={`inline-flex rounded-full border px-1.5 py-0 text-[10px] font-medium ${roleCfg.badgeClass}`}
+                                  aria-hidden="true"
+                                  className="text-[#9AA8A1]"
                                 >
+                                  ·
+                                </span>
+                                <span className="text-sm text-[#4A5550]">
                                   {roleCfg.label}
                                 </span>
                               </div>
                             </TableCell>
-                            <TableCell className="whitespace-nowrap px-4 py-3">
-                              <div className="flex items-center gap-1.5">
+                            <TableCell className="whitespace-nowrap">
+                              <div className="inline-flex items-center gap-2 text-sm">
                                 {prevCfg ? (
                                   <>
-                                    <span
-                                      className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ${prevCfg.badgeClass}`}
-                                    >
+                                    <span className="text-[#4A5550]">
                                       {prevCfg.shortLabel}
                                     </span>
-                                    <ArrowRight className="h-3 w-3 text-zinc-400" />
+                                    <ArrowRight
+                                      className="h-3.5 w-3.5 text-[#8C9993]"
+                                      aria-hidden="true"
+                                    />
                                   </>
                                 ) : null}
-                                <span
-                                  className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ${nextCfg.badgeClass}`}
-                                >
-                                  {nextCfg.shortLabel}
+                                <span className="inline-flex items-center gap-1.5 font-semibold text-[#18201D]">
+                                  <span
+                                    aria-hidden="true"
+                                    className="inline-block h-2 w-2 shrink-0 aspect-square rounded-full"
+                                    style={{ backgroundColor: nextDot }}
+                                  />
+                                  <span>{nextCfg.shortLabel}</span>
                                 </span>
                               </div>
                             </TableCell>
-                            <TableCell className="max-w-xs px-4 py-3 text-zinc-600">
+                            <TableCell className="max-w-sm text-sm text-[#4A5550]">
                               <p className="line-clamp-1">{log.note}</p>
                             </TableCell>
                           </TableRow>
@@ -458,8 +581,8 @@ export default async function AdminDashboardPage() {
                   </Table>
                 </div>
 
-                {/* Mobile Stacked Cards */}
-                <div className="divide-y divide-zinc-200/80 md:hidden">
+                {/* Mobile iOS Squircle Audit List */}
+                <div className="squircle-lg divide-y divide-[#EEF2EF] overflow-hidden border border-[#DCE4DF] bg-white px-5 md:hidden">
                   {analytics.recentAuditLogs.map((log) => {
                     const prevCfg = log.previousState
                       ? getAuditStateDisplay(log.previousState)
@@ -467,76 +590,84 @@ export default async function AdminDashboardPage() {
                     const nextCfg = getAuditStateDisplay(log.newState);
                     const roleCfg = ROLE_BADGE_CONFIG[log.actorRole];
                     const entityCfg = AUDIT_ENTITY_CONFIG[log.entityType];
+                    const nextDot = STATE_DOT_COLORS[log.newState] ?? "#1B614B";
 
                     return (
-                      <div key={log.id} className="space-y-2 p-4 text-xs">
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ${entityCfg.badgeClass}`}
-                          >
+                      <div key={log.id} className="space-y-2 py-4 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-medium text-[#4A5550]">
                             {entityCfg.label}
                           </span>
-                          <span className="font-mono text-[11px] tabular-nums text-zinc-500">
+                          <span className="tabular-nums text-[#4A5550]">
                             {formatDateTimeWIB(log.createdAt)}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between gap-2">
+
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           {log.reportId ? (
                             <Link
                               href={`/petugas/laporan/${log.reportId}`}
-                              className="font-mono font-semibold text-teal-700 hover:underline"
+                              className="font-mono text-[13px] font-semibold text-[#1B614B] hover:underline"
                             >
                               {log.targetLabel}
                             </Link>
                           ) : log.blogPostId ? (
                             <Link
                               href={`/admin/blog/${log.blogPostId}/edit`}
-                              className="font-mono font-semibold text-teal-700 hover:underline"
+                              className="font-semibold text-[#1B614B] hover:underline"
                             >
                               {log.targetLabel}
                             </Link>
                           ) : (
-                            <span className="font-mono font-semibold text-zinc-700">
+                            <span className="font-semibold text-[#18201D]">
                               {log.targetLabel}
                             </span>
                           )}
-                          <div className="flex items-center gap-1">
+
+                          <span className="inline-flex items-center gap-1.5 text-sm">
                             {prevCfg && (
                               <>
-                                <span
-                                  className={`inline-flex rounded-full border px-1.5 py-0 text-[10px] font-medium ${prevCfg.badgeClass}`}
-                                >
+                                <span className="text-[#4A5550]">
                                   {prevCfg.shortLabel}
                                 </span>
-                                <ArrowRight className="h-3 w-3 text-zinc-400" />
+                                <ArrowRight
+                                  className="h-3.5 w-3.5 text-[#8C9993]"
+                                  aria-hidden="true"
+                                />
                               </>
                             )}
-                            <span
-                              className={`inline-flex rounded-full border px-1.5 py-0 text-[10px] font-medium ${nextCfg.badgeClass}`}
-                            >
-                              {nextCfg.shortLabel}
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-[#18201D]">
+                              <span
+                                aria-hidden="true"
+                                className="inline-block h-2 w-2 shrink-0 aspect-square rounded-full"
+                                style={{ backgroundColor: nextDot }}
+                              />
+                              <span>{nextCfg.shortLabel}</span>
                             </span>
-                          </div>
-                        </div>
-                        <p className="text-zinc-600">{log.note}</p>
-                        <div className="flex items-center gap-2 text-[11px] text-zinc-500">
-                          <span className="font-medium text-zinc-800">
-                            {log.actorName}
-                          </span>
-                          <span
-                            className={`inline-flex rounded-full border px-1.5 py-0 text-[10px] font-medium ${roleCfg.badgeClass}`}
-                          >
-                            {roleCfg.label}
                           </span>
                         </div>
+
+                        <p className="text-sm leading-[1.55] text-[#4A5550]">
+                          {log.note}
+                        </p>
+
+                        <p className="flex flex-wrap items-center gap-2 text-sm text-[#4A5550]">
+                          <strong className="font-semibold text-[#18201D]">
+                            {formatShortName(log.actorName)}
+                          </strong>
+                          <span aria-hidden="true" className="text-[#9AA8A1]">
+                            ·
+                          </span>
+                          <span>{roleCfg.label}</span>
+                        </p>
                       </div>
                     );
                   })}
                 </div>
               </>
             )}
-          </CardContent>
-        </Card>
+          </section>
+        </div>
       </DashboardShell>
     </React.Suspense>
   );
