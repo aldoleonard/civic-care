@@ -1,12 +1,14 @@
 import * as React from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
+import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { CreateReportForm } from "@/components/warga/create-report-form";
 
 export const metadata: Metadata = {
-  title: "Buat Laporan Publik & Kesehatan | CivicCare Kabupaten Cirebon",
+  title: "Buat Laporan",
   description:
     "Formulir pelaporan kerusakan infrastruktur publik serta risiko penyakit dan sanitasi berbasis titik peta Kabupaten Cirebon.",
 };
@@ -37,22 +39,33 @@ export default async function CreateCitizenReportPage() {
     <DashboardShell
       user={user}
       breadcrumbs={[
-        { label: "Ringkasan Laporan", href: "/warga/dashboard" },
-        { label: "Laporkan Kasus" },
+        { label: "Ringkasan Warga", href: "/warga/dashboard" },
+        { label: "Buat Laporan" },
       ]}
     >
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-950 sm:text-2xl">
-          Buat Laporan Layanan Publik &amp; Kesehatan
-        </h1>
-        <p className="mt-1 text-sm text-zinc-600">
-          Laporkan kerusakan infrastruktur publik maupun indikasi risiko
-          penyakit/sanitasi dengan titik peta Kabupaten Cirebon dan foto bukti
-          untuk ditindaklanjuti petugas.
-        </p>
-      </div>
+      <div className="space-y-8">
+        <div className="space-y-3 border-b border-[#DCE4DF] pb-6">
+          <Link
+            href="/warga/dashboard"
+            className="civic-link-underline-tight inline-flex items-center gap-1.5 text-base font-semibold text-[#1B614B] transition-colors duration-150 hover:text-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Kembali ke Ringkasan Laporan</span>
+          </Link>
 
-      <CreateReportForm categories={categories} districts={districts} />
+          <div>
+            <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
+              Buat Laporan Baru
+            </h1>
+            <p className="mt-2 max-w-[60ch] text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
+              Laporkan kerusakan infrastruktur atau risiko kesehatan lingkungan
+              lengkap dengan titik peta dan foto lapangan.
+            </p>
+          </div>
+        </div>
+
+        <CreateReportForm categories={categories} districts={districts} />
+      </div>
     </DashboardShell>
   );
 }

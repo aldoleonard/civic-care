@@ -4,28 +4,22 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import type { PriorityLevel, ReportStatus } from "@prisma/client";
 import {
-  CheckCircle2,
-  XCircle,
   Activity,
-  Upload,
-  Lock,
-  Loader2,
   AlertCircle,
+  CheckCircle2,
+  Loader2,
+  Lock,
   ShieldCheck,
+  Upload,
+  XCircle,
 } from "lucide-react";
 import { getAllowedNextStatuses, isTerminalStatus } from "@/lib/ticket-fsm";
+import { REPORT_STATUS_CONFIG } from "@/lib/status-meta";
 import { startProgressReportAction } from "@/actions/officer-actions";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { VerifyTriageDialog } from "@/components/petugas/verify-triage-dialog";
 import { RejectReportDialog } from "@/components/petugas/reject-report-dialog";
 import { ResolveReportDialog } from "@/components/petugas/resolve-report-dialog";
@@ -46,6 +40,7 @@ export function OfficerActionPanel({
   const router = useRouter();
   const allowedNext = getAllowedNextStatuses(currentStatus);
   const terminal = isTerminalStatus(currentStatus);
+  const currentStatusLabel = REPORT_STATUS_CONFIG[currentStatus].label;
 
   const [verifyDialogOpen, setVerifyDialogOpen] = React.useState(false);
   const [rejectDialogOpen, setRejectDialogOpen] = React.useState(false);
@@ -82,7 +77,7 @@ export function OfficerActionPanel({
 
       setProgressNote("");
       handleMutationSuccess(
-        result.message ?? "Status proyek diperbarui menjadi Sedang Ditangani."
+        result.message ?? "Status laporan diperbarui menjadi Sedang Ditangani."
       );
     });
   };
@@ -94,92 +89,83 @@ export function OfficerActionPanel({
           variant={feedback.type === "success" ? "success" : "destructive"}
         >
           {feedback.type === "success" ? (
-            <CheckCircle2 className="h-4 w-4" />
+            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           ) : (
-            <AlertCircle className="h-4 w-4" />
+            <AlertCircle className="h-4 w-4" aria-hidden="true" />
           )}
           <AlertDescription>{feedback.text}</AlertDescription>
         </Alert>
       )}
 
-      <Card>
-        <CardHeader className="border-b border-zinc-200/80 bg-zinc-50/70 pb-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <CardTitle className="text-sm font-semibold text-zinc-950">
-              Panel Aksi Petugas
-            </CardTitle>
-            <span className="font-mono text-[11px] font-medium text-zinc-500">
-              FSM Terkunci
-            </span>
-          </div>
-          <CardDescription>
-            Hanya transisi status sah sesuai State Machine proyek yang
-            ditampilkan dan diizinkan oleh server.
-          </CardDescription>
-        </CardHeader>
+      <div className="squircle-lg border border-[#DCE4DF] bg-white p-6">
+        <div className="space-y-1.5 border-b border-[#EEF2EF] pb-4">
+          <h2 className="font-display text-lg font-bold text-[#18201D]">
+            Tindakan Petugas
+          </h2>
+          <p className="text-sm leading-[1.55] text-[#4A5550]">
+            Lanjutkan tahapan laporan sesuai alur penanganan resmi.
+          </p>
+        </div>
 
-        <CardContent className="space-y-4 pt-4">
+        <div className="mt-5 space-y-4">
           {terminal ? (
-            <div className="rounded-md border border-zinc-200 bg-zinc-50/80 p-4 text-center">
-              <div className="mx-auto mb-2.5 flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500">
-                <Lock className="h-4 w-4" />
-              </div>
-              <p className="text-xs font-semibold text-zinc-950">
-                Status Final — Terkunci Permanen
+            <div className="squircle-md bg-[#F8FAF8] p-5 text-center">
+              <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#4A5550] ring-1 ring-[#DCE4DF]">
+                <Lock className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <p className="text-sm font-bold text-[#18201D]">
+                Status Final ({currentStatusLabel})
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-600">
-                Proyek ini telah ditutup secara permanen ({currentStatus}) dan
-                tidak dapat dimodifikasi lagi. Seluruh histori terekam di Audit
-                Log.
+              <p className="mt-1 text-sm leading-[1.55] text-[#4A5550]">
+                Laporan ini sudah ditutup secara permanen dan seluruh catatan
+                tersimpan di riwayat penanganan.
               </p>
             </div>
           ) : (
             <>
               {/* SUBMITTED: Verify (with Priority & SLA) or Reject */}
               {allowedNext.includes("VERIFIED") && (
-                <div className="space-y-2.5">
-                  <p className="text-xs leading-relaxed text-zinc-600">
-                    Tinjau foto bukti dan titik lokasi Kabupaten Cirebon. Jika
-                    valid, verifikasi proyek dengan menetapkan prioritas dan
-                    tenggat SLA.
+                <div className="space-y-3">
+                  <p className="text-sm leading-[1.55] text-[#4A5550]">
+                    Periksa foto bukti dan titik lokasi. Jika valid, tetapkan
+                    prioritas dan tenggat SLA untuk mulai ditangani.
                   </p>
                   <Button
                     type="button"
-                    variant="primary"
-                    className="min-h-11 w-full"
+                    variant="default"
+                    className="min-h-11 w-full text-sm"
                     onClick={() => setVerifyDialogOpen(true)}
                   >
-                    <ShieldCheck className="h-4 w-4" />
+                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     <span>Verifikasi &amp; Tetapkan Prioritas</span>
                   </Button>
                 </div>
               )}
 
               {allowedNext.includes("REJECTED") && (
-                <Button
+                <button
                   type="button"
-                  variant="destructiveOutline"
-                  className="min-h-11 w-full"
                   onClick={() => setRejectDialogOpen(true)}
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#FECACA] bg-white px-5 text-sm font-semibold text-[#B91C1C] transition-colors hover:border-[#FCA5A5] hover:bg-[#FEF2F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
                 >
-                  <XCircle className="h-4 w-4" />
+                  <XCircle className="h-4 w-4" aria-hidden="true" />
                   <span>Tolak Laporan</span>
-                </Button>
+                </button>
               )}
 
               {/* VERIFIED: Start Field Progress */}
               {allowedNext.includes("IN_PROGRESS") && (
-                <div className="space-y-3">
-                  <p className="text-xs leading-relaxed text-zinc-600">
-                    Proyek telah terverifikasi. Ubah status menjadi Sedang
-                    Ditangani saat regu lapangan mulai bergerak ke lokasi.
+                <div className="space-y-4">
+                  <p className="text-sm leading-[1.55] text-[#4A5550]">
+                    Laporan sudah terverifikasi. Ubah status saat tim lapangan
+                    mulai bergerak ke lokasi.
                   </p>
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <Label
                       htmlFor="progressNote"
-                      className="text-xs font-medium text-zinc-700"
+                      className="text-sm font-semibold text-[#18201D]"
                     >
-                      Catatan Mobilisasi Lapangan (Opsional)
+                      Catatan Penugasan (Opsional)
                     </Label>
                     <Textarea
                       id="progressNote"
@@ -187,24 +173,28 @@ export function OfficerActionPanel({
                       disabled={isProgressPending}
                       value={progressNote}
                       onChange={(e) => setProgressNote(e.target.value)}
-                      placeholder="Contoh: Tim surveilans & fogging menuju lokasi Kelurahan Kenanga."
+                      placeholder="Contoh: Tim lapangan menuju lokasi bersama peralatan perbaikan."
+                      className="squircle-md border-[#DCE4DF] text-sm focus-visible:ring-[#1B614B]"
                     />
                   </div>
                   <Button
                     type="button"
                     variant="default"
-                    className="min-h-11 w-full"
+                    className="min-h-11 w-full text-sm"
                     disabled={isProgressPending}
                     onClick={handleStartProgress}
                   >
                     {isProgressPending ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <Loader2
+                          className="h-4 w-4 animate-spin"
+                          aria-hidden="true"
+                        />
                         <span>Memperbarui Status...</span>
                       </>
                     ) : (
                       <>
-                        <Activity className="h-4 w-4" />
+                        <Activity className="h-4 w-4" aria-hidden="true" />
                         <span>Mulai Penanganan Lapangan</span>
                       </>
                     )}
@@ -214,52 +204,28 @@ export function OfficerActionPanel({
 
               {/* IN_PROGRESS: Resolve with Mandatory Proof Photo */}
               {allowedNext.includes("RESOLVED") && (
-                <div className="space-y-3">
-                  <p className="text-xs leading-relaxed text-zinc-600">
-                    Setelah penanganan di lapangan selesai, unggah foto bukti
-                    penyelesaian (maks 2MB) dan catatan evaluasi untuk menutup
-                    proyek.
+                <div className="space-y-4">
+                  <p className="text-sm leading-[1.55] text-[#4A5550]">
+                    Setelah pekerjaan tuntas di lokasi, unggah foto hasil
+                    perbaikan (maks 2MB) beserta catatan penyelesaian.
                   </p>
                   <Button
                     type="button"
-                    variant="emerald"
-                    className="min-h-11 w-full"
+                    variant="default"
+                    className="min-h-11 w-full text-sm"
                     onClick={() => setResolveDialogOpen(true)}
                   >
-                    <Upload className="h-4 w-4" />
-                    <span>Selesaikan Work Order &amp; Unggah Bukti</span>
+                    <Upload className="h-4 w-4" aria-hidden="true" />
+                    <span>Selesaikan &amp; Unggah Bukti</span>
                   </Button>
                 </div>
               )}
             </>
           )}
+        </div>
+      </div>
 
-          {/* Allowed Transitions Telemetry */}
-          <div className="border-t border-zinc-200/80 pt-3">
-            <p className="text-[11px] font-medium text-zinc-500">
-              Transisi Sah Berikutnya:
-            </p>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {allowedNext.length > 0 ? (
-                allowedNext.map((nextState) => (
-                  <span
-                    key={nextState}
-                    className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-[11px] text-zinc-700"
-                  >
-                    {currentStatus} → {nextState}
-                  </span>
-                ))
-              ) : (
-                <span className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
-                  NONE (TERMINAL STATE)
-                </span>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Verify & Triage Dialog (Priority + SLA) */}
+      {/* Verify & Triage Dialog */}
       <VerifyTriageDialog
         open={verifyDialogOpen}
         onOpenChange={setVerifyDialogOpen}

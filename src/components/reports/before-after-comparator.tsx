@@ -1,6 +1,6 @@
 import type { ReportStatus } from "@prisma/client";
-import { Clock, ShieldAlert } from "lucide-react";
-import { formatDateTimeWIB } from "@/lib/status-config";
+import { Clock, ShieldAlert, ShieldCheck } from "lucide-react";
+import { formatDateTimeWIB } from "@/lib/status-meta";
 
 export interface BeforeAfterPhotoComparatorProps {
   status: ReportStatus;
@@ -14,6 +14,10 @@ export interface BeforeAfterPhotoComparatorProps {
   resolutionNote?: string | null;
 }
 
+function formatShortName(raw: string): string {
+  return raw.replace(/\s*\([^)]*\)\s*/g, "").trim() || raw;
+}
+
 export function BeforeAfterPhotoComparator({
   status,
   title,
@@ -25,99 +29,130 @@ export function BeforeAfterPhotoComparator({
   resolvedAt,
   resolutionNote,
 }: BeforeAfterPhotoComparatorProps) {
-  const isResolvedWithPhoto = status === "RESOLVED" && Boolean(resolutionImageUrl);
+  const isResolvedWithPhoto =
+    status === "RESOLVED" && Boolean(resolutionImageUrl);
 
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* Left: Citizen Evidence Photo (BEFORE) */}
-        <div className="overflow-hidden rounded-lg border border-zinc-200/80 bg-white">
-          <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100">
+        <figure className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2 text-sm">
+            <span className="inline-flex items-center gap-2 font-semibold text-[#18201D]">
+              <span
+                aria-hidden="true"
+                className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full bg-[#64748B]"
+              />
+              <span>Foto Laporan (Sebelum)</span>
+            </span>
+          </div>
+
+          <div className="squircle-md aspect-[16/10] w-full overflow-hidden bg-[#F4F7F5] ring-1 ring-[#DCE4DF]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={evidenceImageUrl}
               alt={`Bukti awal warga: ${title}`}
               className="h-full w-full object-cover"
             />
-            <span className="absolute left-2.5 top-2.5 rounded-md bg-zinc-950/85 px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
-              BUKTI WARGA
-            </span>
           </div>
-          <div className="flex items-center justify-between gap-2 border-t border-zinc-200/80 bg-zinc-50/80 px-3 py-2 text-xs">
-            <span className="truncate font-medium text-zinc-700">
-              {reporterName}
+
+          <figcaption className="flex flex-wrap items-center gap-2 text-sm text-[#4A5550]">
+            <span className="font-medium text-[#18201D]">
+              {formatShortName(reporterName)}
             </span>
-            <span className="shrink-0 font-mono text-[11px] tabular-nums text-zinc-500">
-              {formatDateTimeWIB(createdAt)}
+            <span aria-hidden="true" className="text-[#9AA8A1]">
+              ·
             </span>
-          </div>
-        </div>
+            <span className="tabular-nums">{formatDateTimeWIB(createdAt)}</span>
+          </figcaption>
+        </figure>
 
         {/* Right: Resolution Evidence Photo (AFTER) */}
-        {isResolvedWithPhoto && resolutionImageUrl ? (
-          <div className="overflow-hidden rounded-lg border border-emerald-200 bg-white">
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={resolutionImageUrl}
-                alt={`Bukti penyelesaian petugas: ${title}`}
-                className="h-full w-full object-cover"
+        <figure className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2 text-sm">
+            <span className="inline-flex items-center gap-2 font-semibold text-[#14362B]">
+              <span
+                aria-hidden="true"
+                className={`inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full ${
+                  isResolvedWithPhoto ? "bg-[#1B614B]" : "bg-[#CBD5CE]"
+                }`}
               />
-              <span className="absolute left-2.5 top-2.5 rounded-md bg-emerald-700/90 px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
-                BUKTI PENYELESAIAN
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2 border-t border-emerald-200/70 bg-emerald-50/50 px-3 py-2 text-xs">
-              <span className="truncate font-medium text-emerald-900">
-                {officerName ?? "Petugas Lapangan"}
-              </span>
-              <span className="shrink-0 font-mono text-[11px] tabular-nums text-emerald-700">
-                {formatDateTimeWIB(resolvedAt ?? null)}
-              </span>
-            </div>
+              <span>Foto Perbaikan (Sesudah)</span>
+            </span>
           </div>
-        ) : (
-          <div className="flex flex-col justify-between overflow-hidden rounded-lg border border-dashed border-zinc-300 bg-zinc-50/70">
-            <div className="flex aspect-[16/10] flex-col items-center justify-center p-6 text-center">
-              {status === "REJECTED" ? (
-                <>
-                  <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-md border border-rose-200 bg-rose-50 text-rose-600">
-                    <ShieldAlert className="h-4 w-4" />
-                  </div>
-                  <p className="text-xs font-semibold text-zinc-900">
-                    Tiket Ditolak pada Tahap Verifikasi
-                  </p>
-                  <p className="mt-1 max-w-xs text-xs text-zinc-500">
-                    Tidak ada dokumentasi penyelesaian karena laporan tidak
-                    dilanjutkan ke pengerjaan lapangan.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-400">
-                    <Clock className="h-4 w-4" />
-                  </div>
-                  <p className="text-xs font-semibold text-zinc-900">
-                    Menunggu Bukti Penyelesaian Lapangan
-                  </p>
-                  <p className="mt-1 max-w-xs text-xs text-zinc-500">
-                    Foto hasil perbaikan dari petugas akan muncul berdampingan
-                    di sini setelah tiket berstatus Selesai Ditangani.
-                  </p>
-                </>
-              )}
-            </div>
-            <div className="border-t border-zinc-200/80 bg-zinc-100/60 px-3 py-2 font-mono text-[11px] text-zinc-400">
-              BUKTI PENYELESAIAN • BELUM TERSEDIA
-            </div>
-          </div>
-        )}
+
+          {isResolvedWithPhoto && resolutionImageUrl ? (
+            <>
+              <div className="squircle-md aspect-[16/10] w-full overflow-hidden bg-[#F4F7F5] ring-1 ring-[#1B614B]/30">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={resolutionImageUrl}
+                  alt={`Bukti penyelesaian petugas: ${title}`}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="flex flex-wrap items-center gap-2 text-sm text-[#4A5550]">
+                <span className="font-medium text-[#14362B]">
+                  {formatShortName(officerName ?? "Petugas Lapangan")}
+                </span>
+                <span aria-hidden="true" className="text-[#9AA8A1]">
+                  ·
+                </span>
+                <span className="tabular-nums">
+                  {formatDateTimeWIB(resolvedAt ?? null)}
+                </span>
+              </figcaption>
+            </>
+          ) : (
+            <>
+              <div className="squircle-md flex aspect-[16/10] flex-col items-center justify-center border border-dashed border-[#CBD5CE] bg-[#F8FAF8] px-6 text-center">
+                {status === "REJECTED" ? (
+                  <>
+                    <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#B91C1C] ring-1 ring-[#FECACA]">
+                      <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <p className="text-sm font-semibold text-[#18201D]">
+                      Laporan Ditolak pada Verifikasi
+                    </p>
+                    <p className="mt-1 max-w-[34ch] text-sm leading-[1.55] text-[#4A5550]">
+                      Tidak ada foto perbaikan karena laporan tidak dilanjutkan
+                      ke lapangan.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#6B7671] ring-1 ring-[#DCE4DF]">
+                      <Clock className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <p className="text-sm font-semibold text-[#18201D]">
+                      Menunggu Bukti Penyelesaian
+                    </p>
+                    <p className="mt-1 max-w-[34ch] text-sm leading-[1.55] text-[#4A5550]">
+                      Foto hasil perbaikan akan tampil di sini setelah penanganan
+                      selesai.
+                    </p>
+                  </>
+                )}
+              </div>
+              <figcaption className="text-sm text-[#6B7671]">
+                {status === "REJECTED"
+                  ? "Penanganan ditutup"
+                  : "Belum ada foto perbaikan"}
+              </figcaption>
+            </>
+          )}
+        </figure>
       </div>
 
       {status === "RESOLVED" && resolutionNote && (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50/60 px-3.5 py-2.5 text-xs leading-relaxed text-emerald-900">
-          <span className="font-semibold">Catatan Penyelesaian Petugas: </span>
-          <span>{resolutionNote}</span>
+        <div className="border-l-2 border-[#1B614B] pl-4">
+          <p className="inline-flex items-center gap-2 text-sm font-bold text-[#14362B]">
+            <ShieldCheck className="h-4 w-4 text-[#1B614B]" aria-hidden="true" />
+            <span>Catatan Penyelesaian Petugas</span>
+          </p>
+          <p className="mt-1 max-w-none text-sm leading-[1.6] text-[#18201D]">
+            {resolutionNote}
+          </p>
         </div>
       )}
     </div>
