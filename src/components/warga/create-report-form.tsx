@@ -5,9 +5,13 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   AlertCircle,
+  Check,
+  ChevronDown,
   ImagePlus,
   Loader2,
+  Search,
   Send,
+  ShieldCheck,
   Trash2,
 } from "lucide-react";
 import type { CategoryDomain } from "@prisma/client";
@@ -19,16 +23,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp"];
+
+const DOMAIN_DOT_COLORS: Record<CategoryDomain, string> = {
+  INFRASTRUCTURE: "#C48329",
+  HEALTH_SANITATION: "#1B614B",
+};
 
 export interface CreateReportFormProps {
   categories: Array<{ id: string; name: string; domain: CategoryDomain }>;
@@ -39,6 +42,206 @@ export interface CreateReportFormProps {
     centerLat: number;
     centerLng: number;
   }>;
+}
+
+interface SelectOption {
+  value: string;
+  label: string;
+  sublabel?: string;
+  dotColor?: string;
+}
+
+function SearchableDropdown({
+  id,
+  ariaLabel,
+  placeholder,
+  value,
+  options,
+  searchable = false,
+  searchPlaceholder = "Cari...",
+  disabled = false,
+  onChange,
+}: {
+  id: string;
+  ariaLabel: string;
+  placeholder: string;
+  value: string;
+  options: SelectOption[];
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  disabled?: boolean;
+  onChange: (nextValue: string) => void;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [search, setSearch] = React.useState("");
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  const selected = options.find((o) => o.value === value);
+
+  const visibleOptions = React.useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter(
+      (o) =>
+        o.label.toLowerCase().includes(q) ||
+        (o.sublabel?.toLowerCase().includes(q) ?? false)
+    );
+  }, [options, search]);
+
+  React.useEffect(() => {
+    if (!open) {
+      setSearch("");
+      return;
+    }
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        id={id}
+        type="button"
+        disabled={disabled}
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className={cn(
+          "squircle-md flex h-12 w-full items-center justify-between gap-2 border bg-white px-4 text-left text-base text-[#18201D] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#1B614B] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm",
+          open
+            ? "border-[#1B614B] ring-1 ring-[#1B614B]"
+            : "border-[#DCE4DF] hover:border-[#1B614B]"
+        )}
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          {selected?.dotColor && (
+            <span
+              aria-hidden="true"
+              className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full"
+              style={{ backgroundColor: selected.dotColor }}
+            />
+          )}
+          <span
+            className={cn(
+              "truncate font-medium",
+              !selected && "font-normal text-[#4A5550]/75"
+            )}
+          >
+            {selected ? selected.label : placeholder}
+          </span>
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            "h-4 w-4 shrink-0 text-[#4A5550] transition-transform duration-200",
+            open && "rotate-180 text-[#1B614B]"
+          )}
+        />
+      </button>
+
+      {open && (
+        <div className="squircle-md absolute left-0 right-0 top-[calc(100%+6px)] z-40 overflow-hidden border border-[#DCE4DF] bg-white shadow-[0_14px_34px_-6px_rgba(14,38,30,0.16)]">
+          {searchable && (
+            <div className="border-b border-[#EEF2EF] p-2">
+              <div className="relative flex items-center">
+                <Search
+                  className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#6B7671]"
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={searchPlaceholder}
+                  autoFocus
+                  className="squircle-sm h-9 w-full border border-[#DCE4DF] bg-[#FAFBF9] pl-8 pr-3 text-sm text-[#18201D] placeholder:text-[#6B7671] focus:border-[#1B614B] focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
+
+          <ul
+            role="listbox"
+            aria-label={ariaLabel}
+            className="max-h-[212px] overflow-y-auto overscroll-contain p-1.5"
+          >
+            {visibleOptions.length === 0 ? (
+              <li className="px-3 py-4 text-center text-sm text-[#6B7671]">
+                Tidak ada pilihan yang cocok.
+              </li>
+            ) : (
+              visibleOptions.map((opt) => {
+                const isSelected = opt.value === value;
+                return (
+                  <li
+                    key={opt.value}
+                    role="option"
+                    aria-selected={isSelected}
+                    className="w-full max-w-none"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChange(opt.value);
+                        setOpen(false);
+                      }}
+                      className={cn(
+                        "squircle-sm flex h-10 w-full items-center justify-between gap-3 px-3 text-left text-sm transition-colors",
+                        isSelected
+                          ? "bg-[#E7EFEA] font-semibold text-[#14362B]"
+                          : "font-medium text-[#18201D] hover:bg-[#F4F7F5]"
+                      )}
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        {opt.dotColor && (
+                          <span
+                            aria-hidden="true"
+                            className="inline-block h-2 w-2 shrink-0 aspect-square rounded-full"
+                            style={{ backgroundColor: opt.dotColor }}
+                          />
+                        )}
+                        <span className="truncate">{opt.label}</span>
+                        {opt.sublabel && (
+                          <span className="shrink-0 font-mono text-xs text-[#6B7671]">
+                            {opt.sublabel}
+                          </span>
+                        )}
+                      </span>
+                      {isSelected && (
+                        <Check
+                          className="h-4 w-4 shrink-0 text-[#1B614B]"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  </li>
+                );
+              })
+            )}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function CreateReportForm({
@@ -52,10 +255,10 @@ export function CreateReportForm({
   const [addressDetail, setAddressDetail] = React.useState("");
   const [description, setDescription] = React.useState("");
   const [latitude, setLatitude] = React.useState(
-    districts[0]?.centerLat ?? -6.7400
+    districts[0]?.centerLat ?? -6.74
   );
   const [longitude, setLongitude] = React.useState(
-    districts[0]?.centerLng ?? 108.5100
+    districts[0]?.centerLng ?? 108.51
   );
   const [flyToTrigger, setFlyToTrigger] = React.useState(0);
 
@@ -66,6 +269,26 @@ export function CreateReportForm({
   const [isPending, startTransition] = React.useTransition();
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const categoryOptions: SelectOption[] = React.useMemo(
+    () =>
+      categories.map((cat) => ({
+        value: cat.id,
+        label: cat.name,
+        dotColor: DOMAIN_DOT_COLORS[cat.domain],
+      })),
+    [categories]
+  );
+
+  const districtOptions: SelectOption[] = React.useMemo(
+    () =>
+      districts.map((dist) => ({
+        value: dist.id,
+        label: dist.name,
+        sublabel: dist.code,
+      })),
+    [districts]
+  );
 
   const handleDistrictChange = (nextId: string) => {
     setDistrictId(nextId);
@@ -91,13 +314,13 @@ export function CreateReportForm({
 
     if (!ALLOWED_MIME.includes(picked.type)) {
       setFile(null);
-      setFileError("Format file tidak didukung. Gunakan JPG, PNG, atau WEBP");
+      setFileError("Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.");
       return;
     }
 
     if (picked.size > MAX_BYTES) {
       setFile(null);
-      setFileError("Ukuran file maksimal adalah 2MB");
+      setFileError("Ukuran file maksimal adalah 2 MB.");
       return;
     }
 
@@ -128,7 +351,9 @@ export function CreateReportForm({
     }
 
     if (!file) {
-      setFileError("Foto bukti lapangan wajib diunggah (JPG/PNG/WEBP, maks 2MB).");
+      setFileError(
+        "Foto bukti lapangan wajib diunggah (JPG, PNG, atau WEBP maks 2 MB)."
+      );
       return;
     }
 
@@ -155,285 +380,276 @@ export function CreateReportForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12"
+      className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12"
       noValidate
     >
-      {/* Left 7 cols: Form Fields */}
-      <Card className="lg:col-span-7">
-        <CardHeader className="border-b border-zinc-200/80 pb-4">
-          <CardTitle className="text-base font-semibold text-zinc-950">
-            Detail Kasus Kesehatan Lingkungan
-          </CardTitle>
-          <CardDescription>
-            Jangan mencantumkan NIK atau data rekam medis pribadi. Laporan
-            digunakan untuk pemetaan dan pengendalian risiko berbasis wilayah.
-          </CardDescription>
-        </CardHeader>
+      {/* Left 7 Cols: Structured Editorial Form */}
+      <div className="squircle-lg space-y-6 border border-[#DCE4DF] bg-white p-6 sm:p-7 lg:col-span-7">
+        <div className="border-b border-[#EEF2EF] pb-5">
+          <h2 className="font-display text-xl font-bold text-[#18201D]">
+            Informasi Laporan
+          </h2>
+          <p className="mt-1 text-sm text-[#4A5550]">
+            Sampaikan kondisi lapangan secara ringkas dan jelas agar petugas
+            segera menindaklanjuti.
+          </p>
+        </div>
 
-        <CardContent className="space-y-4 pt-5">
-          {formError && (
-            <Alert variant="destructive">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{formError}</AlertDescription>
-            </Alert>
-          )}
+        <div className="border-l-2 border-[#1B614B] bg-[#F4F7F5] px-4 py-3 text-sm text-[#14362B]">
+          <p className="flex items-center gap-2 font-semibold">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#1B614B]" aria-hidden="true" />
+            <span>Perlindungan Privasi Warga</span>
+          </p>
+          <p className="mt-0.5 max-w-none text-xs leading-[1.6] text-[#4A5550] sm:text-sm">
+            Jangan cantumkan NIK atau rekam medis pribadi. Laporan digunakan
+            untuk penanganan layanan publik dan pemetaan risiko wilayah.
+          </p>
+        </div>
 
-          <div className="space-y-1.5">
+        {formError && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" aria-hidden="true" />
+            <AlertDescription>{formError}</AlertDescription>
+          </Alert>
+        )}
+
+        <div className="space-y-5">
+          <div className="space-y-2">
             <Label
               htmlFor="reportTitle"
-              className="text-xs font-medium text-zinc-700"
+              className="text-sm font-semibold text-[#18201D]"
             >
-              Judul Laporan <span className="text-rose-600">*</span>
+              Judul Laporan <span className="text-[#DC2626]">*</span>
             </Label>
             <Input
               id="reportTitle"
               disabled={isPending}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="min-h-11 rounded-md border-zinc-200 shadow-none focus-visible:ring-teal-700"
-              placeholder="Contoh: Jalan berlubang di koridor Sumber atau genangan jentik DBD"
+              placeholder="Contoh: Jalan berlubang di Jl. Sumber atau genangan jentik DBD"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label
                 htmlFor="reportCategory"
-                className="text-xs font-medium text-zinc-700"
+                className="text-sm font-semibold text-[#18201D]"
               >
-                Kategori Layanan &amp; Domain{" "}
-                <span className="text-rose-600">*</span>
+                Kategori Layanan <span className="text-[#DC2626]">*</span>
               </Label>
-              <select
+              <SearchableDropdown
                 id="reportCategory"
-                disabled={isPending}
+                ariaLabel="Pilih Kategori Layanan"
+                placeholder="Pilih kategori layanan..."
                 value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="flex min-h-11 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm text-zinc-900 focus-visible:border-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700/20"
-              >
-                <option value="">Pilih kategori...</option>
-                <optgroup label="Infrastruktur Publik">
-                  {categories
-                    .filter((cat) => cat.domain === "INFRASTRUCTURE")
-                    .map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                </optgroup>
-                <optgroup label="Kesehatan & Sanitasi">
-                  {categories
-                    .filter((cat) => cat.domain === "HEALTH_SANITATION")
-                    .map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                </optgroup>
-              </select>
+                options={categoryOptions}
+                disabled={isPending}
+                onChange={setCategoryId}
+              />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label
                 htmlFor="reportDistrict"
-                className="text-xs font-medium text-zinc-700"
+                className="text-sm font-semibold text-[#18201D]"
               >
-                Kecamatan Kabupaten Cirebon{" "}
-                <span className="text-rose-600">*</span>
+                Kecamatan <span className="text-[#DC2626]">*</span>
               </Label>
-              <select
+              <SearchableDropdown
                 id="reportDistrict"
-                disabled={isPending}
+                ariaLabel="Pilih Kecamatan Kabupaten Cirebon"
+                placeholder="Pilih kecamatan..."
                 value={districtId}
-                onChange={(e) => handleDistrictChange(e.target.value)}
-                className="flex min-h-11 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm text-zinc-900 focus-visible:border-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700/20"
-              >
-                <option value="">Pilih kecamatan...</option>
-                {districts.map((dist) => (
-                  <option key={dist.id} value={dist.id}>
-                    {dist.name} ({dist.code})
-                  </option>
-                ))}
-              </select>
+                options={districtOptions}
+                searchable
+                searchPlaceholder="Cari 40 kecamatan Cirebon..."
+                disabled={isPending}
+                onChange={handleDistrictChange}
+              />
             </div>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label
               htmlFor="reportAddress"
-              className="text-xs font-medium text-zinc-700"
+              className="text-sm font-semibold text-[#18201D]"
             >
-              Detail Alamat / Patokan Lokasi (Opsional)
+              Patokan Alamat Lokasi{" "}
+              <span className="font-normal text-[#6B7671]">(Opsional)</span>
             </Label>
             <Input
               id="reportAddress"
               disabled={isPending}
               value={addressDetail}
               onChange={(e) => setAddressDetail(e.target.value)}
-              className="min-h-11 rounded-md border-zinc-200 shadow-none focus-visible:ring-teal-700"
-              placeholder="Contoh: Jl. Sunan Drajat Gang Mawar RT 04/02, Sumber"
+              placeholder="Contoh: Jl. Sunan Drajat Gang Mawar RT 04/02, dekat Balai Desa"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="reportDescription"
-              className="text-xs font-medium text-zinc-700"
-            >
-              Deskripsi Kondisi Lapangan{" "}
-              <span className="text-rose-600">*</span>
-            </Label>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <Label
+                htmlFor="reportDescription"
+                className="text-sm font-semibold text-[#18201D]"
+              >
+                Deskripsi Kondisi Lapangan{" "}
+                <span className="text-[#DC2626]">*</span>
+              </Label>
+              <span className="text-xs tabular-nums text-[#6B7671]">
+                {description.trim().length} / min 20 karakter
+              </span>
+            </div>
             <Textarea
               id="reportDescription"
               rows={5}
               disabled={isPending}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Jelaskan kondisi genangan/polusi/risiko penyakit, perkiraan jumlah warga terdampak di sekitar lokasi, dan sejak kapan terjadi (minimal 20 karakter)..."
+              placeholder="Jelaskan kondisi kerusakan atau risiko kesehatan, perkiraan dampak sekitar lokasi, dan sejak kapan terjadi..."
             />
           </div>
+        </div>
 
-          <div className="flex flex-col-reverse gap-2.5 border-t border-zinc-200/80 pt-4 sm:flex-row sm:justify-end">
-            <Link href="/warga/dashboard" className="w-full sm:w-auto">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isPending}
-                className="min-h-11 w-full"
-              >
-                Batal
-              </Button>
-            </Link>
+        <div className="flex flex-col-reverse gap-3 border-t border-[#EEF2EF] pt-5 sm:flex-row sm:justify-end">
+          <Link href="/warga/dashboard" className="w-full sm:w-auto">
             <Button
-              type="submit"
-              variant="primary"
+              type="button"
+              variant="outline"
               disabled={isPending}
-              className="min-h-11 w-full sm:w-auto"
+              className="h-11 w-full border-[#DCE4DF] bg-white px-5 text-sm text-[#0E261E] hover:border-[#C5D6CC] hover:bg-[#E7EFEA] sm:w-auto"
             >
-              {isPending ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Mengirim Laporan...</span>
-                </>
-              ) : (
-                <>
-                  <Send className="h-4 w-4" />
-                  <span>Kirim Laporan</span>
-                </>
-              )}
+              Batal
             </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Right 5 cols: Sticky Kabupaten Cirebon Map Picker + 2MB Dropzone */}
-      <div className="space-y-4 lg:sticky lg:top-20 lg:col-span-5">
-        <Card>
-          <CardHeader className="border-b border-zinc-200/80 pb-3.5">
-            <CardTitle className="text-sm font-semibold text-zinc-950">
-              Titik Lokasi Peta Kabupaten Cirebon
-            </CardTitle>
-            <CardDescription>
-              Pilih kecamatan untuk fokus otomatis, lalu klik peta atau seret
-              pin ke titik lokasi persis.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <LocationPickerWrapper
-              latitude={latitude}
-              longitude={longitude}
-              flyToTrigger={flyToTrigger}
-              onChange={(lat, lng, shouldFly) => {
-                setLatitude(lat);
-                setLongitude(lng);
-                if (shouldFly) {
-                  setFlyToTrigger((prev) => prev + 1);
-                }
-              }}
-            />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="border-b border-zinc-200/80 pb-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="text-sm font-semibold text-zinc-950">
-                Foto Bukti Lapangan <span className="text-rose-600">*</span>
-              </CardTitle>
-              <span className="font-mono text-[11px] tabular-nums text-zinc-500">
-                {file
-                  ? `${(file.size / (1024 * 1024)).toFixed(2)} / 2.00 MB`
-                  : "Maks 2.00 MB"}
-              </span>
-            </div>
-            <CardDescription>
-              Format JPG, PNG, atau WEBP dengan ukuran maksimal 2MB.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2.5 pt-4">
-            <input
-              ref={fileInputRef}
-              id="citizenEvidenceInput"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              disabled={isPending}
-              onChange={(e) => handleFilePick(e.target.files?.[0] ?? null)}
-              className="sr-only"
-            />
-
-            {previewUrl && file ? (
-              <div className="overflow-hidden rounded-lg border border-zinc-200">
-                <div className="relative aspect-[16/10] bg-zinc-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={previewUrl}
-                    alt="Pratinjau foto bukti warga"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2 border-t border-zinc-200 bg-zinc-50 px-3 py-2 text-xs">
-                  <span className="truncate font-medium text-zinc-700">
-                    {file.name}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleFilePick(null);
-                      if (fileInputRef.current) fileInputRef.current.value = "";
-                    }}
-                    className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 text-rose-600 hover:bg-rose-50"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Hapus</span>
-                  </button>
-                </div>
-              </div>
+          </Link>
+          <Button
+            type="submit"
+            variant="default"
+            disabled={isPending}
+            className="h-11 w-full px-6 text-sm sm:w-auto"
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>Mengirim Laporan...</span>
+              </>
             ) : (
-              <label
-                htmlFor="citizenEvidenceInput"
-                className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-4 py-8 text-center transition-colors ${
-                  fileError
-                    ? "border-rose-300 bg-rose-50/50"
-                    : "border-zinc-300 bg-zinc-50/70 hover:border-teal-600 hover:bg-teal-50/30"
-                }`}
-              >
-                <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500">
-                  <ImagePlus className="h-4 w-4" />
-                </div>
-                <p className="text-xs font-medium text-zinc-900">
-                  Klik untuk unggah foto kondisi lapangan
-                </p>
-                <p className="mt-1 font-mono text-[11px] text-zinc-500">
-                  JPG, PNG, WEBP • Maksimal 2.00 MB
-                </p>
-              </label>
+              <>
+                <Send className="h-4 w-4" aria-hidden="true" />
+                <span>Kirim Laporan</span>
+              </>
             )}
+          </Button>
+        </div>
+      </div>
 
-            {fileError && (
-              <p className="text-xs font-medium text-rose-600">{fileError}</p>
-            )}
-          </CardContent>
-        </Card>
+      {/* Right 5 Cols: Sticky Map Location Picker + Field Evidence Dropzone */}
+      <div className="space-y-6 lg:sticky lg:top-24 lg:col-span-5">
+        <div className="squircle-lg space-y-4 border border-[#DCE4DF] bg-white p-6">
+          <div>
+            <h2 className="font-display text-lg font-bold text-[#18201D]">
+              Titik Lokasi Peta
+            </h2>
+            <p className="mt-1 text-sm text-[#4A5550]">
+              Pilih kecamatan untuk fokus otomatis, lalu klik peta atau geser
+              pin ke lokasi persis.
+            </p>
+          </div>
+
+          <LocationPickerWrapper
+            latitude={latitude}
+            longitude={longitude}
+            flyToTrigger={flyToTrigger}
+            onChange={(lat, lng, shouldFly) => {
+              setLatitude(lat);
+              setLongitude(lng);
+              if (shouldFly) {
+                setFlyToTrigger((prev) => prev + 1);
+              }
+            }}
+          />
+        </div>
+
+        <div className="squircle-lg space-y-4 border border-[#DCE4DF] bg-white p-6">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#18201D]">
+                Foto Bukti Lapangan <span className="text-[#DC2626]">*</span>
+              </h2>
+              <p className="mt-0.5 text-sm text-[#4A5550]">
+                Unggah foto kondisi terkini (JPG, PNG, atau WEBP).
+              </p>
+            </div>
+            <span className="shrink-0 text-xs font-medium tabular-nums text-[#6B7671]">
+              {file
+                ? `${(file.size / (1024 * 1024)).toFixed(2)} / 2 MB`
+                : "Maks 2 MB"}
+            </span>
+          </div>
+
+          <input
+            ref={fileInputRef}
+            id="citizenEvidenceInput"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={isPending}
+            onChange={(e) => handleFilePick(e.target.files?.[0] ?? null)}
+            className="sr-only"
+          />
+
+          {previewUrl && file ? (
+            <div className="squircle-md overflow-hidden border border-[#DCE4DF] bg-white">
+              <div className="relative aspect-[16/10] bg-[#F4F7F5]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={previewUrl}
+                  alt="Pratinjau foto bukti warga"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-3 border-t border-[#EEF2EF] bg-[#FAFBF9] px-4 py-3 text-sm">
+                <span className="truncate font-medium text-[#18201D]">
+                  {file.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleFilePick(null);
+                    if (fileInputRef.current) fileInputRef.current.value = "";
+                  }}
+                  className="civic-link-underline-tight inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#B91C1C] transition-colors hover:text-[#991B1B]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Hapus</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <label
+              htmlFor="citizenEvidenceInput"
+              className={cn(
+                "squircle-md flex cursor-pointer flex-col items-center justify-center border border-dashed px-5 py-9 text-center transition-colors",
+                fileError
+                  ? "border-[#FCA5A5] bg-[#FEF2F2]/60"
+                  : "border-[#CBD5CE] bg-[#FAFBF9] hover:border-[#1B614B] hover:bg-[#F2F7F4]"
+              )}
+            >
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#1B614B] ring-1 ring-[#DCE4DF]">
+                <ImagePlus className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <p className="text-sm font-semibold text-[#18201D]">
+                Klik untuk pilih foto kondisi lapangan
+              </p>
+              <p className="mt-1 text-xs text-[#6B7671]">
+                JPG, PNG, atau WEBP · Maksimal 2 MB
+              </p>
+            </label>
+          )}
+
+          {fileError && (
+            <p className="text-sm font-medium text-[#B91C1C]">{fileError}</p>
+          )}
+        </div>
       </div>
     </form>
   );
