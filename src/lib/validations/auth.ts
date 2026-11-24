@@ -8,6 +8,7 @@ export const loginSchema = z.object({
     .email("Format email tidak valid")
     .toLowerCase(),
   password: z.string().min(6, "Kata sandi minimal 6 karakter"),
+  totpCode: z.string().trim().optional(),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

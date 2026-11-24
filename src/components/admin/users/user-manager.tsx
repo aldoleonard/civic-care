@@ -25,6 +25,7 @@ import {
 } from "@/lib/validations/user-admin";
 import {
   createManagedUserAction,
+  toggleUserActiveAction,
   updateUserRoleAction,
 } from "@/actions/user-actions";
 import { ROLE_BADGE_CONFIG, formatDateTimeWIB } from "@/lib/status-meta";
@@ -57,6 +58,8 @@ export interface ManagedUserItem {
   email: string;
   phone: string | null;
   role: Role;
+  isActive: boolean;
+  totpEnabled: boolean;
   createdAt: string;
   reportsCreatedCount: number;
   reportsHandledCount: number;
@@ -209,6 +212,25 @@ export function UserManager({
     setDialogError(null);
     setRoleDialogUser(target);
     setSelectedNewRole(target.role);
+  };
+
+  const handleToggleActive = (target: ManagedUserItem) => {
+    setFeedback(null);
+    startTransition(async () => {
+      const result = await toggleUserActiveAction(target.id, !target.isActive);
+      if (!result.success) {
+        setFeedback({
+          type: "error",
+          text: result.error ?? "Gagal mengubah status akun.",
+        });
+        return;
+      }
+      setFeedback({
+        type: "success",
+        text: result.message ?? "Status akun diperbarui.",
+      });
+      router.refresh();
+    });
   };
 
   const onCreateSubmit = (values: CreateManagedUserInput) => {
@@ -502,6 +524,11 @@ export function UserManager({
                                     (Anda)
                                   </span>
                                 )}
+                                {!u.isActive && (
+                                  <span className="text-xs font-semibold text-[#B91C1C]">
+                                    · Nonaktif
+                                  </span>
+                                )}
                               </p>
                               <p className="truncate text-sm text-[#4A5550]">
                                 {u.email}
@@ -539,13 +566,32 @@ export function UserManager({
                               Akun aktif
                             </span>
                           ) : (
-                            <button
-                              type="button"
-                              onClick={() => openRoleDialog(u)}
-                              className="civic-link-underline-tight inline-flex items-center text-sm font-semibold text-[#1B614B] hover:text-[#144B3A]"
-                            >
-                              Ubah Peran
-                            </button>
+                            <div className="inline-flex items-center gap-3">
+                              <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() => openRoleDialog(u)}
+                                className="civic-link-underline-tight inline-flex items-center text-sm font-semibold text-[#1B614B] hover:text-[#144B3A] disabled:opacity-50"
+                              >
+                                Ubah Peran
+                              </button>
+                              <span aria-hidden="true" className="text-[#9AA8A1]">
+                                ·
+                              </span>
+                              <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() => handleToggleActive(u)}
+                                className={cn(
+                                  "civic-link-underline-tight inline-flex items-center text-sm font-semibold disabled:opacity-50",
+                                  u.isActive
+                                    ? "text-[#B91C1C] hover:text-[#991B1B]"
+                                    : "text-[#1B614B] hover:text-[#144B3A]"
+                                )}
+                              >
+                                {u.isActive ? "Nonaktifkan" : "Aktifkan"}
+                              </button>
+                            </div>
                           )}
                         </TableCell>
                       </TableRow>
@@ -598,14 +644,29 @@ export function UserManager({
                       </div>
 
                       {!isSelf && (
-                        <div className="pt-1">
+                        <div className="grid grid-cols-2 gap-2.5 pt-1">
                           <Button
                             type="button"
                             variant="outline"
+                            disabled={isPending}
                             onClick={() => openRoleDialog(u)}
                             className="min-h-11 w-full border-[#DCE4DF] text-sm"
                           >
-                            Ubah Peran Pengguna
+                            Ubah Peran
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={isPending}
+                            onClick={() => handleToggleActive(u)}
+                            className={cn(
+                              "min-h-11 w-full text-sm",
+                              u.isActive
+                                ? "border-[#FCA5A5] text-[#B91C1C] hover:bg-[#FEF2F2]"
+                                : "border-[#DCE4DF] text-[#1B614B]"
+                            )}
+                          >
+                            {u.isActive ? "Nonaktifkan" : "Aktifkan"}
                           </Button>
                         </div>
                       )}

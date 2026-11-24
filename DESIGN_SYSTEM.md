@@ -3,7 +3,7 @@
 | Attribute | Specification |
 | :--- | :--- |
 | Product | Civic Care Kabupaten Cirebon |
-| Design System Version | `5.0.0` (Pure White Editorial Canvas, Bespoke SVG Charts, Apple Segmented Controls & Squircle Geometry) |
+| Design System Version | `5.1.0` (Pure White Editorial Canvas, Bespoke SVG Charts, Apple Segmented Controls & Squircle Geometry) |
 | Stack | Next.js 15 App Router, React 19, Tailwind CSS, Radix UI / shadcn primitives, Lucide Icons, React-Leaflet (OpenStreetMap), Tiptap WYSIWYG, Lambang Kabupaten Cirebon SVG |
 | Language Policy | Architecture and tokens documented in English; all user-facing UI labels, navigation links, empty states, status labels, and validation errors remain in plain, concise Indonesian without em dashes |
 
@@ -67,8 +67,9 @@ Civic Care serves citizens of all ages across 40 sub-districts in Kabupaten Cire
 
 - **Continuous Squircle Corners (`src/app/globals.css`):** `.squircle-xl` (`28px`), `.squircle-lg` (`22px` for table cards, dialogs, and map frames), `.squircle-md` (`14px` for inputs, dropdown panels, and media frames), `.squircle-sm` (`10px` for inner option rows and tooltips).
 - **Capsule Buttons (`rounded-full`):** Primary and secondary action buttons standardize on `h-11` (`44px`) touch targets with `rounded-full` geometry.
-- **Apple Segmented Controls:** Used consistently across `/login` (`Masuk | Daftar Warga`), `/petugas/queue`, `/admin/blog`, `/admin/master/districts`, `/admin/users`, `/admin/audit-logs`, `/warga/dashboard`, and `Tren Kasus Harian` (`rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1` + white elevated active tab `h-9`).
-- **Precision 5-Item Dropdowns:** Custom non-blocking dropdowns lock option rows to `h-10` inside `max-h-[212px]` (displaying 5 complete rows without clipping) with searchable district filtering across all 40 Kecamatan.
+- **Apple Segmented Controls:** Used consistently across `/login` (`Masuk | Daftar Warga`), `/petugas/queue`, `/admin/dashboard` (Date Range filter `7 Hari | 30 Hari | 90 Hari | Semua`), spatial maps (`Mode Pin | Mode Heatmap`), `/admin/blog`, `/admin/master/districts`, `/admin/users`, `/admin/audit-logs`, `/warga/dashboard`, and `Tren Kasus Harian` (`rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1` + white elevated active tab `h-9`).
+- **Precision 5-Item Dropdowns & Hover Scrollbars:** Custom non-blocking dropdowns lock option rows to `h-10` inside `max-h-[216px]` (displaying 5 complete rows with zero phantom scroll) with searchable district filtering across all 40 Kecamatan. Inner scrollable lists, dialogs, and navigation reveal their 6px neutral scrollbar only on pointer hover.
+- **Consistent Map Tooltips & Inline Controls:** Leaflet tooltips (`.civic-map-tooltip`) match the pure white surface, `#DCE4DF` hairline border, `12px` radius, and `DM Sans` typography of dashboard charts. Inline copy buttons (`CopyTicketButton`, district coordinates, 2FA secret) share one circular `h-7 w-7` icon-only ghost button pattern, and optional form labels standardize on `font-normal text-[#6B7671]`.
 - **Portal-Rendered Modals & Custom DatePicker:** Dialogs render via `createPortal(..., document.body)` at `z-[100]` so the backdrop covers the full viewport cleanly. SLA deadline selection uses a custom Indonesian portal DatePicker with 1-click presets (`Besok`, `+3 Hari`, `+7 Hari`).
 - **Bespoke Data Visualizations:** All dashboard charts (`StatusDistributionChart`, `SurveillanceTrendChart` with 1:1 `ResizeObserver` SVG aspect ratio, `CategoryBreakdownChart`, and 5-district paginated `DistrictBreakdownChart`) use lightweight SVG/CSS implementations with pure white elevated hover tooltips and zero layout shift.
 - **Route Skeleton Loaders:** Every dashboard route (`/admin/*`, `/petugas/*`, `/warga/*`) ships a tailored `loading.tsx` built on `DashboardSkeletonShell` so sidebar and topbar geometry remain stable during server transitions.

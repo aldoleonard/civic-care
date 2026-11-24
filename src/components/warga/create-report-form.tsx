@@ -204,7 +204,7 @@ function SearchableDropdown({
           <ul
             role="listbox"
             aria-label={ariaLabel}
-            className="max-h-[248px] overflow-y-auto overscroll-contain p-1.5"
+            className="max-h-[216px] overflow-y-auto overscroll-contain p-1.5"
           >
             {visibleOptions.length === 0 ? (
               <li className="px-3 py-4 text-center text-sm text-[#6B7671]">

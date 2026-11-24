@@ -52,18 +52,23 @@ model User {
   passwordHash   String
   role           Role       @default(WARGA)
   phone          String?
+  isActive       Boolean    @default(true)
+  totpEnabled    Boolean    @default(false)
+  totpSecret     String?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
-  reportsCreated Report[]       @relation("ReporterReports")
-  reportsHandled Report[]       @relation("OfficerReports")
-  blogPosts      BlogPost[]     @relation("BlogAuthor")
-  auditLogs      AuditLog[]
-  notifications  Notification[]
-  reportSupports ReportSupport[]
-  feedbacks      ReportFeedback[]
+  reportsCreated  Report[]        @relation("ReporterReports")
+  reportsHandled  Report[]        @relation("OfficerReports")
+  blogPosts       BlogPost[]      @relation("BlogAuthor")
+  auditLogs       AuditLog[]
+  notifications   Notification[]
+  reportSupports  ReportSupport[]
+  feedbacks       ReportFeedback[]
+  loginActivities LoginActivity[]
 
   @@index([role])
+  @@index([isActive])
 }
 
 model Category {
@@ -238,4 +243,17 @@ model ReportFeedback {
 
   @@index([rating])
   @@index([userId])
+}
+
+model LoginActivity {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  success   Boolean  @default(true)
+  reason    String?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }

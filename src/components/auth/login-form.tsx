@@ -130,6 +130,8 @@ export function LoginForm({
   const [showPassword, setShowPassword] = React.useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
   const [capsLockOn, setCapsLockOn] = React.useState(false);
+  const [totpRequired, setTotpRequired] = React.useState(false);
+  const [totpCode, setTotpCode] = React.useState("");
 
   const [forgotOpen, setForgotOpen] = React.useState(false);
   const [forgotEmail, setForgotEmail] = React.useState("");
@@ -273,6 +275,7 @@ export function LoginForm({
     startTransition(async () => {
       const result = await loginWithCredentials({
         ...values,
+        totpCode: totpRequired ? totpCode : undefined,
         challengeToken: challenge.token,
         challengeAnswer,
         recaptchaToken,
@@ -283,6 +286,10 @@ export function LoginForm({
       if (result.success && result.redirectTo) {
         window.location.assign(result.redirectTo);
         return;
+      }
+
+      if (result.requiresTotp) {
+        setTotpRequired(true);
       }
 
       resetRecaptchaWidget();
@@ -601,6 +608,37 @@ export function LoginForm({
               </p>
             )}
           </div>
+
+          {totpRequired && (
+            <div className="space-y-2">
+              <Label
+                htmlFor="login-totp"
+                className="text-sm font-semibold text-[#18201D]"
+              >
+                Kode 2FA Authenticator
+              </Label>
+              <div className="relative">
+                <ShieldCheck
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1B614B]"
+                  aria-hidden="true"
+                />
+                <Input
+                  id="login-totp"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  placeholder="6 digit kode authenticator"
+                  disabled={isAnyPending}
+                  value={totpCode}
+                  onChange={(e) =>
+                    setTotpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                  className="squircle-md h-12 border-[#1B614B] bg-white pl-10 font-mono text-base tracking-[0.2em] text-[#18201D] focus-visible:border-[#1B614B] focus-visible:ring-[#1B614B]"
+                />
+              </div>
+            </div>
+          )}
 
           {/* Remember Me & Forgot Password Row */}
           <div className="flex flex-wrap items-center justify-between gap-3">

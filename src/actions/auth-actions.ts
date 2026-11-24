@@ -24,6 +24,7 @@ import {
 export interface AuthActionResult {
   success: boolean;
   redirectTo?: string;
+  requiresTotp?: boolean;
   error?: string;
   nextChallenge?: SignedHumanChallenge;
 }
@@ -127,6 +128,7 @@ export async function loginWithCredentials(
   const parsed = loginSchema.safeParse({
     email: values.email,
     password: values.password,
+    totpCode: values.totpCode,
   });
   if (!parsed.success) {
     const firstIssue = parsed.error.issues[0];
@@ -136,7 +138,7 @@ export async function loginWithCredentials(
     };
   }
 
-  const { email, password } = parsed.data;
+  const { email, password, totpCode } = parsed.data;
 
   const lockout = checkLoginLockout(email);
   if (lockout.locked) {
@@ -165,14 +167,34 @@ export async function loginWithCredentials(
   try {
     const existingUser = await prisma.user.findUnique({
       where: { email },
-      select: { role: true },
+      select: { role: true, isActive: true, totpEnabled: true },
     });
+
+    if (existingUser && !existingUser.isActive) {
+      return {
+        success: false,
+        error:
+          "Akun Anda sedang dinonaktifkan oleh administrator. Hubungi admin layanan.",
+        nextChallenge: createHumanChallenge(),
+      };
+    }
+
+    if (existingUser?.totpEnabled && !totpCode?.trim()) {
+      return {
+        success: false,
+        requiresTotp: true,
+        error:
+          "Akun ini mengaktifkan 2FA. Masukkan kode 6 digit dari aplikasi authenticator Anda.",
+        nextChallenge: createHumanChallenge(),
+      };
+    }
 
     targetRedirect = getRoleHomeDashboard(existingUser?.role);
 
     await signIn("credentials", {
       email,
       password,
+      totpCode: totpCode ?? "",
       redirect: false,
     });
 
