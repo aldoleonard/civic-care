@@ -4,7 +4,10 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import type { CategoryDomain, PriorityLevel, ReportStatus } from "@prisma/client";
 import { Check, ChevronDown, MapPin, RotateCcw } from "lucide-react";
-import type { SpatialMapRecord } from "@/components/maps/spatial-surveillance-map";
+import type {
+  SpatialMapRecord,
+  SpatialMapViewMode,
+} from "@/components/maps/spatial-surveillance-map";
 import {
   REPORT_STATUS_CONFIG,
   PRIORITY_LEVEL_CONFIG,
@@ -202,7 +205,7 @@ function NonBlockingFilterSelect({
           role="listbox"
           aria-label={ariaLabel}
           className={cn(
-            "squircle-md absolute top-[calc(100%+6px)] z-[450] max-h-[212px] w-max min-w-full max-w-[min(340px,calc(100vw-2rem))] overflow-y-auto overflow-x-hidden overscroll-contain border border-[#DCE4DF] bg-white p-1.5 shadow-[0_10px_28px_-4px_rgba(14,38,30,0.14)]",
+            "squircle-md absolute top-[calc(100%+6px)] z-[450] max-h-[248px] w-max min-w-full max-w-[min(340px,calc(100vw-2rem))] overflow-y-auto overflow-x-hidden overscroll-contain border border-[#DCE4DF] bg-white p-1.5 shadow-[0_10px_28px_-4px_rgba(14,38,30,0.14)]",
             align === "right" ? "right-0" : "left-0"
           )}
         >
@@ -295,6 +298,7 @@ export function SpatialMapWrapper({
   >("ALL");
   const [categoryFilter, setCategoryFilter] = React.useState<string>("");
   const [districtFilter, setDistrictFilter] = React.useState<string>("");
+  const [viewMode, setViewMode] = React.useState<SpatialMapViewMode>("pin");
 
   const visibleCategories = React.useMemo(() => {
     if (domainFilter === "ALL") return categories;
@@ -409,16 +413,50 @@ export function SpatialMapWrapper({
           })}
         </div>
 
-        <div className="flex items-baseline gap-2 border-l-2 border-[#1B614B] pl-3">
-          <span className="font-display text-lg font-bold tabular-nums text-[#0E261E]">
-            {filteredReports.length}
-            <span className="font-normal text-[#4A5550]">
-              /{reports.length}
+        <div className="flex flex-wrap items-center gap-3">
+          <div
+            role="tablist"
+            aria-label="Mode Tampilan Peta"
+            className="flex w-fit items-center gap-1 rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1"
+          >
+            {(
+              [
+                { key: "pin", label: "Mode Pin" },
+                { key: "heatmap", label: "Mode Heatmap" },
+              ] as const
+            ).map((mode) => {
+              const selected = viewMode === mode.key;
+              return (
+                <button
+                  key={mode.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setViewMode(mode.key)}
+                  className={cn(
+                    "inline-flex h-9 items-center justify-center rounded-full px-3.5 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                    selected
+                      ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
+                      : "font-medium text-[#4A5550] hover:text-[#18201D]"
+                  )}
+                >
+                  {mode.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-baseline gap-2 border-l-2 border-[#1B614B] pl-3">
+            <span className="font-display text-lg font-bold tabular-nums text-[#0E261E]">
+              {filteredReports.length}
+              <span className="font-normal text-[#4A5550]">
+                /{reports.length}
+              </span>
             </span>
-          </span>
-          <span className="text-sm font-medium text-[#4A5550]">
-            titik terpantau
-          </span>
+            <span className="text-sm font-medium text-[#4A5550]">
+              titik terpantau
+            </span>
+          </div>
         </div>
       </div>
 
@@ -479,24 +517,51 @@ export function SpatialMapWrapper({
       <div className="squircle-lg overflow-hidden bg-[#F2F6F3] ring-1 ring-[#DCE4DF]">
         <SpatialSurveillanceMap
           reports={filteredReports}
+          viewMode={viewMode}
           detailBasePath={detailBasePath}
           heightClass={heightClass}
         />
       </div>
 
-      {/* Distinct Semantic Pin Legend */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-sm font-medium text-[#4A5550]">
-        <span className="font-semibold text-[#18201D]">Keterangan Pin:</span>
-        {allowedStatuses.map((st) => (
-          <span key={st} className="inline-flex items-center gap-2">
-            <span
-              className="h-3 w-3 rounded-full ring-2 ring-white"
-              style={{ backgroundColor: REPORT_STATUS_CONFIG[st].hex }}
-            />
-            {REPORT_STATUS_CONFIG[st].label}
+      {/* Distinct Semantic Pin or Heatmap Legend */}
+      {viewMode === "heatmap" ? (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-sm font-medium text-[#4A5550]">
+          <span className="font-semibold text-[#18201D]">
+            Intensitas Klaster:
           </span>
-        ))}
-      </div>
+          {[
+            { label: "Rendah (1 laporan)", hex: "#1B614B" },
+            { label: "Sedang (2-3 laporan)", hex: "#D97706" },
+            { label: "Tinggi / Darurat (4+ laporan)", hex: "#DC2626" },
+          ].map((item) => (
+            <span key={item.label} className="inline-flex items-center gap-2">
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 10 10"
+                aria-hidden="true"
+                className="h-2.5 w-2.5 shrink-0"
+              >
+                <circle cx="5" cy="5" r="5" fill={item.hex} />
+              </svg>
+              <span>{item.label}</span>
+            </span>
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-sm font-medium text-[#4A5550]">
+          <span className="font-semibold text-[#18201D]">Keterangan Pin:</span>
+          {allowedStatuses.map((st) => (
+            <span key={st} className="inline-flex items-center gap-2">
+              <span
+                className="h-3 w-3 rounded-full ring-2 ring-white"
+                style={{ backgroundColor: REPORT_STATUS_CONFIG[st].hex }}
+              />
+              {REPORT_STATUS_CONFIG[st].label}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -747,7 +747,10 @@ export function UserManager({
                       htmlFor="newUserPhone"
                       className="text-sm font-semibold text-[#18201D]"
                     >
-                      Nomor Telepon (Opsional)
+                      Nomor Telepon{" "}
+                      <span className="font-normal text-[#6B7671]">
+                        (Opsional)
+                      </span>
                     </Label>
                     <Input
                       id="newUserPhone"

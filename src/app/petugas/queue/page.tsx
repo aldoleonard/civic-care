@@ -48,6 +48,7 @@ export const metadata: Metadata = {
 const VALID_STATUSES = new Set<string>(Object.values(ReportStatus));
 const VALID_PRIORITIES = new Set<string>(Object.values(PriorityLevel));
 const VALID_DOMAINS = new Set<string>(Object.values(CategoryDomain));
+const VALID_SLA_FILTERS = new Set<string>(["BREACHED", "DUE_SOON"]);
 const PAGE_SIZE = 10;
 
 const PRIORITY_DOT_COLORS: Record<PriorityLevel, string> = {
@@ -67,6 +68,7 @@ interface PetugasQueuePageProps {
     status?: string;
     domain?: string;
     priority?: string;
+    sla?: string;
     districtId?: string;
     categoryId?: string;
     q?: string;
@@ -145,6 +147,7 @@ function buildQueuePageHref(
     status: "ALL" | ReportStatus;
     domain: "" | CategoryDomain;
     priority: "" | PriorityLevel;
+    sla: "" | "BREACHED" | "DUE_SOON";
     districtId: string;
     categoryId: string;
     q: string;
@@ -155,6 +158,7 @@ function buildQueuePageHref(
   if (params.status !== "ALL") qs.set("status", params.status);
   if (params.domain) qs.set("domain", params.domain);
   if (params.priority) qs.set("priority", params.priority);
+  if (params.sla) qs.set("sla", params.sla);
   if (params.districtId) qs.set("districtId", params.districtId);
   if (params.categoryId) qs.set("categoryId", params.categoryId);
   if (params.q) qs.set("q", params.q);
@@ -197,6 +201,10 @@ export default async function PetugasQueuePage({
   const activePriority: "" | PriorityLevel = VALID_PRIORITIES.has(rawPriority)
     ? (rawPriority as PriorityLevel)
     : "";
+  const rawSla = resolvedParams.sla ?? "";
+  const activeSla: "" | "BREACHED" | "DUE_SOON" = VALID_SLA_FILTERS.has(rawSla)
+    ? (rawSla as "BREACHED" | "DUE_SOON")
+    : "";
   const activeDistrictId = resolvedParams.districtId?.trim() ?? "";
   const activeCategoryId = resolvedParams.categoryId?.trim() ?? "";
   const activeSearch = resolvedParams.q?.trim() ?? "";
@@ -213,6 +221,17 @@ export default async function PetugasQueuePage({
   }
   if (activePriority) {
     whereClause.priority = activePriority;
+  }
+  if (activeSla) {
+    const now = new Date();
+    const in24Hours = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    if (activeStatus === "ALL") {
+      whereClause.status = { in: ["SUBMITTED", "VERIFIED", "IN_PROGRESS"] };
+    }
+    whereClause.targetDate =
+      activeSla === "BREACHED"
+        ? { lt: now }
+        : { gte: now, lte: in24Hours };
   }
   if (activeDistrictId) {
     whereClause.districtId = activeDistrictId;
@@ -266,6 +285,7 @@ export default async function PetugasQueuePage({
       category: { select: { id: true, name: true, domain: true } },
       district: { select: { id: true, name: true, code: true } },
       reporter: { select: { name: true } },
+      _count: { select: { supports: true } },
     },
   });
 
@@ -287,6 +307,7 @@ export default async function PetugasQueuePage({
     status: activeStatus,
     domain: activeDomain,
     priority: activePriority,
+    sla: activeSla,
     districtId: activeDistrictId,
     categoryId: activeCategoryId,
     q: activeSearch,
@@ -505,6 +526,7 @@ export default async function PetugasQueuePage({
               activeStatus={activeStatus}
               activeDomain={activeDomain}
               activePriority={activePriority}
+              activeSla={activeSla}
               activeDistrictId={activeDistrictId}
               activeCategoryId={activeCategoryId}
               activeSearch={activeSearch}
@@ -601,6 +623,19 @@ export default async function PetugasQueuePage({
                               <span className="truncate">
                                 {report.category.name}
                               </span>
+                              {report._count.supports > 0 && (
+                                <>
+                                  <span
+                                    aria-hidden="true"
+                                    className="text-[#9AA8A1]"
+                                  >
+                                    ·
+                                  </span>
+                                  <span className="font-semibold tabular-nums text-[#1B614B]">
+                                    +{report._count.supports} terdampak
+                                  </span>
+                                </>
+                              )}
                             </div>
                           </TableCell>
 

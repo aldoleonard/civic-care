@@ -470,7 +470,8 @@ export function BlogEditorForm({
           {/* Right Column: Cover Image */}
           <div className="space-y-2 lg:col-span-5">
             <Label className="text-sm font-semibold text-[#18201D]">
-              Gambar Sampul (Opsional)
+              Gambar Sampul{" "}
+              <span className="font-normal text-[#6B7671]">(Opsional)</span>
             </Label>
 
             {coverPreviewUrl ? (

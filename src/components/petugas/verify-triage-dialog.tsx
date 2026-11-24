@@ -264,7 +264,8 @@ export function VerifyTriageDialog({
                   htmlFor="triageNote"
                   className="text-sm font-semibold text-[#18201D]"
                 >
-                  Catatan Verifikasi (Opsional)
+                  Catatan Verifikasi{" "}
+                  <span className="font-normal text-[#6B7671]">(Opsional)</span>
                 </Label>
                 <Textarea
                   id="triageNote"
