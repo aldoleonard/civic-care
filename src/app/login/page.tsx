@@ -8,7 +8,7 @@ import { LoginForm } from "@/components/auth/login-form";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Masuk & Daftar Portal | Civic Care Kabupaten Cirebon",
+  title: "Masuk & Daftar",
   description:
     "Masuk atau daftar akun warga ke Portal Pengaduan Infrastruktur dan Kesehatan Kabupaten Cirebon.",
 };
@@ -109,28 +109,28 @@ export default function LoginPage() {
         </p>
       </aside>
 
-      {/* Right Auth Workspace */}
+      {/* Right Auth Workspace (Vertically Balanced on Desktop, Mobile-First Safe Padding) */}
       <main
         id="konten-utama"
-        className="flex flex-col justify-between px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-5 sm:px-8 sm:py-6 lg:col-span-7 lg:justify-start lg:px-12 lg:py-8 xl:px-16"
+        className="flex min-h-[100dvh] flex-col justify-between px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-5 sm:px-8 sm:py-7 lg:col-span-7 lg:px-12 lg:py-8 xl:px-16"
       >
         {/* Top Navigation Row */}
-        <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-4">
-          <Link href="/" className="lg:hidden">
+        <div className="mx-auto flex w-full max-w-[520px] shrink-0 items-center justify-between gap-4">
+          <Link href="/" className="shrink-0 lg:hidden">
             <CivicCareLogo size="sm" theme="light" />
           </Link>
 
           <Link
             href="/"
-            className="civic-link-underline-tight inline-flex items-center gap-1.5 text-base font-semibold text-[#1B614B] transition-colors duration-150 hover:text-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] lg:ml-auto"
+            className="civic-link-underline-tight inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-[#1B614B] transition-colors duration-150 hover:text-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:text-base lg:ml-auto"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Kembali ke Beranda</span>
           </Link>
         </div>
 
-        {/* Auth Form Anchored at Fixed Top Offset (Zero Vertical Jump Between Masuk & Daftar) */}
-        <div className="mx-auto mt-6 w-full max-w-xl sm:mt-8">
+        {/* Vertically Centered Auth Form Container */}
+        <div className="mx-auto my-auto w-full max-w-[520px] py-8 sm:py-10 lg:py-8">
           <LoginForm
             initialChallenge={initialChallenge}
             googleEnabled={googleEnabled}
@@ -138,8 +138,11 @@ export default function LoginPage() {
           />
         </div>
 
+        {/* Quiet Desktop Optical Balance Spacer (Aligns Right Form with Left Hero Center) */}
+        <div aria-hidden="true" className="hidden h-6 shrink-0 lg:block" />
+
         {/* Mobile/Tablet Quiet Footer */}
-        <p className="mx-auto w-full max-w-xl border-t border-[#DCE4DF] pt-5 text-center text-xs text-[#4A5550] lg:hidden">
+        <p className="mx-auto w-full max-w-[520px] shrink-0 border-t border-[#DCE4DF] pt-5 text-center text-xs text-[#4A5550] lg:hidden">
           &copy; {new Date().getFullYear()} Civic Care, Pemerintah Kabupaten
           Cirebon.
         </p>
