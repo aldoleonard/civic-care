@@ -355,7 +355,7 @@ export function TicketLookupStrip({
                     <span className="inline-flex items-center gap-2 font-semibold text-[#18201D]">
                       <span
                         aria-hidden="true"
-                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full"
                         style={{ backgroundColor: selectedStatusCfg.hex }}
                       />
                       {selectedStatusCfg.label}
@@ -490,7 +490,7 @@ export function TicketLookupStrip({
                     <div className="flex items-center gap-2 text-sm font-semibold text-[#4A5550]">
                       <span
                         aria-hidden="true"
-                        className="h-2.5 w-2.5 rounded-full bg-[#64748B]"
+                        className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full bg-[#64748B]"
                       />
                       <span>Foto Laporan (Sebelum)</span>
                     </div>
@@ -519,7 +519,7 @@ export function TicketLookupStrip({
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "h-2.5 w-2.5 rounded-full",
+                          "inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full",
                           selectedTicket.resolutionImageUrl
                             ? "bg-[#1B614B]"
                             : "bg-[#CBD5CE]"

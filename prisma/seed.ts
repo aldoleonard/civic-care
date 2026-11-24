@@ -729,38 +729,48 @@ async function main() {
     "✅ Aset SVG placeholder dibuat di public/uploads/{reports,resolutions,blog}/"
   );
 
-  // 4. Seed 5 Representative Priority Sub-Districts in Kabupaten Cirebon
+  // 4. Seed All 40 Official Sub-Districts (Kecamatan) in Kabupaten Cirebon
   const districtSpecs = [
-    {
-      name: "Kecamatan Sumber",
-      code: "KEC-01",
-      centerLat: -6.7623,
-      centerLng: 108.481,
-    },
-    {
-      name: "Kecamatan Kedawung",
-      code: "KEC-02",
-      centerLat: -6.7128,
-      centerLng: 108.5322,
-    },
-    {
-      name: "Kecamatan Palimanan",
-      code: "KEC-03",
-      centerLat: -6.7082,
-      centerLng: 108.4267,
-    },
-    {
-      name: "Kecamatan Arjawinangun",
-      code: "KEC-04",
-      centerLat: -6.6458,
-      centerLng: 108.4092,
-    },
-    {
-      name: "Kecamatan Lemahabang",
-      code: "KEC-05",
-      centerLat: -6.8275,
-      centerLng: 108.6275,
-    },
+    { name: "Kecamatan Sumber", code: "KEC-01", centerLat: -6.7623, centerLng: 108.481 },
+    { name: "Kecamatan Kedawung", code: "KEC-02", centerLat: -6.7128, centerLng: 108.5322 },
+    { name: "Kecamatan Palimanan", code: "KEC-03", centerLat: -6.7082, centerLng: 108.4267 },
+    { name: "Kecamatan Arjawinangun", code: "KEC-04", centerLat: -6.6458, centerLng: 108.4092 },
+    { name: "Kecamatan Lemahabang", code: "KEC-05", centerLat: -6.8275, centerLng: 108.6275 },
+    { name: "Kecamatan Astanajapura", code: "KEC-06", centerLat: -6.7985, centerLng: 108.6305 },
+    { name: "Kecamatan Babakan", code: "KEC-07", centerLat: -6.859, centerLng: 108.7165 },
+    { name: "Kecamatan Beber", code: "KEC-08", centerLat: -6.8095, centerLng: 108.527 },
+    { name: "Kecamatan Ciledug", code: "KEC-09", centerLat: -6.9012, centerLng: 108.7425 },
+    { name: "Kecamatan Ciwaringin", code: "KEC-10", centerLat: -6.688, centerLng: 108.374 },
+    { name: "Kecamatan Depok", code: "KEC-11", centerLat: -6.7165, centerLng: 108.4625 },
+    { name: "Kecamatan Dukupuntang", code: "KEC-12", centerLat: -6.7745, centerLng: 108.424 },
+    { name: "Kecamatan Gebang", code: "KEC-13", centerLat: -6.825, centerLng: 108.748 },
+    { name: "Kecamatan Gegesik", code: "KEC-14", centerLat: -6.588, centerLng: 108.405 },
+    { name: "Kecamatan Gempol", code: "KEC-15", centerLat: -6.7035, centerLng: 108.399 },
+    { name: "Kecamatan Greged", code: "KEC-16", centerLat: -6.829, centerLng: 108.5675 },
+    { name: "Kecamatan Gunungjati", code: "KEC-17", centerLat: -6.6635, centerLng: 108.545 },
+    { name: "Kecamatan Jamblang", code: "KEC-18", centerLat: -6.697, centerLng: 108.461 },
+    { name: "Kecamatan Kaliwedi", code: "KEC-19", centerLat: -6.597, centerLng: 108.352 },
+    { name: "Kecamatan Kapetakan", code: "KEC-20", centerLat: -6.554, centerLng: 108.522 },
+    { name: "Kecamatan Karangsembung", code: "KEC-21", centerLat: -6.852, centerLng: 108.651 },
+    { name: "Kecamatan Karangwareng", code: "KEC-22", centerLat: -6.8855, centerLng: 108.658 },
+    { name: "Kecamatan Klangenan", code: "KEC-23", centerLat: -6.696, centerLng: 108.444 },
+    { name: "Kecamatan Losari", code: "KEC-24", centerLat: -6.842, centerLng: 108.8075 },
+    { name: "Kecamatan Mundu", code: "KEC-25", centerLat: -6.7685, centerLng: 108.589 },
+    { name: "Kecamatan Pabedilan", code: "KEC-26", centerLat: -6.8875, centerLng: 108.774 },
+    { name: "Kecamatan Pabuaran", code: "KEC-27", centerLat: -6.9125, centerLng: 108.716 },
+    { name: "Kecamatan Pangenan", code: "KEC-28", centerLat: -6.798, centerLng: 108.674 },
+    { name: "Kecamatan Panguragan", code: "KEC-29", centerLat: -6.618, centerLng: 108.4455 },
+    { name: "Kecamatan Pasaleman", code: "KEC-30", centerLat: -6.942, centerLng: 108.732 },
+    { name: "Kecamatan Plered", code: "KEC-31", centerLat: -6.7045, centerLng: 108.5045 },
+    { name: "Kecamatan Plumbon", code: "KEC-32", centerLat: -6.704, centerLng: 108.4775 },
+    { name: "Kecamatan Sedong", code: "KEC-33", centerLat: -6.8485, centerLng: 108.5875 },
+    { name: "Kecamatan Suranenggala", code: "KEC-34", centerLat: -6.632, centerLng: 108.532 },
+    { name: "Kecamatan Susukan", code: "KEC-35", centerLat: -6.6335, centerLng: 108.3635 },
+    { name: "Kecamatan Susukanlebak", code: "KEC-36", centerLat: -6.8425, centerLng: 108.6065 },
+    { name: "Kecamatan Talun", code: "KEC-37", centerLat: -6.767, centerLng: 108.516 },
+    { name: "Kecamatan Tengah Tani", code: "KEC-38", centerLat: -6.7095, centerLng: 108.519 },
+    { name: "Kecamatan Waled", code: "KEC-39", centerLat: -6.9245, centerLng: 108.698 },
+    { name: "Kecamatan Weru", code: "KEC-40", centerLat: -6.716, centerLng: 108.4995 },
   ];
 
   const districtByCode = new Map<string, string>();
@@ -768,7 +778,7 @@ async function main() {
     const created = await prisma.district.create({ data: dist });
     districtByCode.set(created.code, created.id);
   }
-  console.log("📍 5 Kecamatan Prioritas Kabupaten Cirebon berhasil dibuat.");
+  console.log("📍 40 Kecamatan resmi Kabupaten Cirebon berhasil dibuat.");
 
   // 5. Seed 18 Hybrid Reports + Chronological AuditLogs
   let reportAuditCount = 0;
