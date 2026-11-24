@@ -3,11 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import type { Role } from "@prisma/client";
-import { ChevronDown, ExternalLink, LogOut } from "lucide-react";
+import { ChevronDown, ExternalLink, LogOut, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROLE_BADGE_CONFIG } from "@/lib/status-meta";
 import { logoutAction } from "@/actions/auth-actions";
 import { AppSidebar } from "@/components/layout/app-sidebar";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   SidebarInset,
@@ -144,6 +145,19 @@ function TopbarUserMenu({
 
           <div className="mt-1.5 space-y-1">
             <Link
+              href="/settings/profile"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="squircle-sm flex w-full items-center gap-2.5 px-3 py-2 text-sm font-medium text-[#18201D] transition-colors hover:bg-[#F4F7F5]"
+            >
+              <Settings
+                className="h-4 w-4 text-[#6B7671]"
+                aria-hidden="true"
+              />
+              <span>Pengaturan Akun</span>
+            </Link>
+
+            <Link
               href="/"
               role="menuitem"
               onClick={() => setOpen(false)}
@@ -243,6 +257,7 @@ export function DashboardShell({
 
           <div className="flex shrink-0 items-center gap-2.5">
             {headerAction}
+            <NotificationBell />
             <TopbarUserMenu user={user} />
           </div>
         </header>

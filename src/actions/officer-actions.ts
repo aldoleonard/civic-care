@@ -23,6 +23,10 @@ import {
   saveUploadedFile,
   removeUploadedFileSafe,
 } from "@/lib/upload-service";
+import {
+  createNotificationInTx,
+  sendStatusEmailIfConfigured,
+} from "@/lib/notifications";
 
 export interface OfficerActionResult {
   success: boolean;
@@ -79,10 +83,17 @@ export async function verifyReportAction(
     : `${triagePrefix} Laporan diverifikasi valid dan dijadwalkan untuk penanganan lapangan.`;
 
   try {
-    await prisma.$transaction(async (tx) => {
+    const updatedReport = await prisma.$transaction(async (tx) => {
       const report = await tx.report.findUnique({
         where: { id: reportId },
-        select: { id: true, status: true },
+        select: {
+          id: true,
+          ticketNumber: true,
+          title: true,
+          status: true,
+          reporterId: true,
+          reporter: { select: { name: true, email: true } },
+        },
       });
 
       if (!report) {
@@ -113,6 +124,26 @@ export async function verifyReportAction(
           note: auditNote,
         },
       });
+
+      await createNotificationInTx(tx, {
+        userId: report.reporterId,
+        reportId: report.id,
+        type: "REPORT_VERIFIED",
+        title: `Tiket ${report.ticketNumber} terverifikasi`,
+        message: `Laporan Anda ditetapkan dengan prioritas ${priorityLabel} dan target selesai ${slaLabel}.`,
+        href: `/warga/laporan/${report.id}`,
+      });
+
+      return report;
+    });
+
+    await sendStatusEmailIfConfigured({
+      toEmail: updatedReport.reporter.email,
+      recipientName: updatedReport.reporter.name,
+      subject: `Tiket ${updatedReport.ticketNumber} Telah Diverifikasi`,
+      headline: "Laporan Anda Telah Diverifikasi",
+      body: `Laporan "${updatedReport.title}" dinyatakan valid dengan prioritas ${priorityLabel} dan target penyelesaian SLA ${slaLabel}.`,
+      ticketNumber: updatedReport.ticketNumber,
     });
 
     revalidateTicketPaths(reportId);
@@ -160,10 +191,17 @@ export async function rejectReportAction(
   const { reportId, rejectionReason } = parsed.data;
 
   try {
-    await prisma.$transaction(async (tx) => {
+    const rejectedReport = await prisma.$transaction(async (tx) => {
       const report = await tx.report.findUnique({
         where: { id: reportId },
-        select: { id: true, status: true },
+        select: {
+          id: true,
+          ticketNumber: true,
+          title: true,
+          status: true,
+          reporterId: true,
+          reporter: { select: { name: true, email: true } },
+        },
       });
 
       if (!report) {
@@ -193,6 +231,26 @@ export async function rejectReportAction(
           note: rejectionReason,
         },
       });
+
+      await createNotificationInTx(tx, {
+        userId: report.reporterId,
+        reportId: report.id,
+        type: "REPORT_REJECTED",
+        title: `Tiket ${report.ticketNumber} ditolak`,
+        message: `Alasan petugas: ${rejectionReason}`,
+        href: `/warga/laporan/${report.id}`,
+      });
+
+      return report;
+    });
+
+    await sendStatusEmailIfConfigured({
+      toEmail: rejectedReport.reporter.email,
+      recipientName: rejectedReport.reporter.name,
+      subject: `Pembaruan Status Tiket ${rejectedReport.ticketNumber}`,
+      headline: "Laporan Tidak Dapat Diproses",
+      body: `Laporan "${rejectedReport.title}" ditutup pada tahap verifikasi dengan catatan: ${rejectionReason}`,
+      ticketNumber: rejectedReport.ticketNumber,
     });
 
     revalidateTicketPaths(reportId);
@@ -243,10 +301,17 @@ export async function startProgressReportAction(
     note ?? "Tim petugas surveilans sedang menuju lokasi dan melakukan penanganan.";
 
   try {
-    await prisma.$transaction(async (tx) => {
+    const startedReport = await prisma.$transaction(async (tx) => {
       const report = await tx.report.findUnique({
         where: { id: reportId },
-        select: { id: true, status: true },
+        select: {
+          id: true,
+          ticketNumber: true,
+          title: true,
+          status: true,
+          reporterId: true,
+          reporter: { select: { name: true, email: true } },
+        },
       });
 
       if (!report) {
@@ -275,6 +340,26 @@ export async function startProgressReportAction(
           note: auditNote,
         },
       });
+
+      await createNotificationInTx(tx, {
+        userId: report.reporterId,
+        reportId: report.id,
+        type: "REPORT_IN_PROGRESS",
+        title: `Tiket ${report.ticketNumber} sedang ditangani`,
+        message: auditNote,
+        href: `/warga/laporan/${report.id}`,
+      });
+
+      return report;
+    });
+
+    await sendStatusEmailIfConfigured({
+      toEmail: startedReport.reporter.email,
+      recipientName: startedReport.reporter.name,
+      subject: `Petugas Menangani Tiket ${startedReport.ticketNumber}`,
+      headline: "Penanganan Lapangan Dimulai",
+      body: `Tim petugas mulai menangani laporan "${startedReport.title}". Catatan: ${auditNote}`,
+      ticketNumber: startedReport.ticketNumber,
     });
 
     revalidateTicketPaths(reportId);
@@ -379,10 +464,17 @@ export async function resolveReportAction(
   }
 
   try {
-    await prisma.$transaction(async (tx) => {
+    const resolvedReport = await prisma.$transaction(async (tx) => {
       const report = await tx.report.findUnique({
         where: { id: reportId },
-        select: { id: true, status: true },
+        select: {
+          id: true,
+          ticketNumber: true,
+          title: true,
+          status: true,
+          reporterId: true,
+          reporter: { select: { name: true, email: true } },
+        },
       });
 
       if (!report) {
@@ -413,6 +505,26 @@ export async function resolveReportAction(
           note: resolutionNote,
         },
       });
+
+      await createNotificationInTx(tx, {
+        userId: report.reporterId,
+        reportId: report.id,
+        type: "REPORT_RESOLVED",
+        title: `Tiket ${report.ticketNumber} selesai ditangani`,
+        message: `Foto bukti perbaikan sudah tersedia. Anda dapat memberikan penilaian kepuasan di halaman detail tiket.`,
+        href: `/warga/laporan/${report.id}`,
+      });
+
+      return report;
+    });
+
+    await sendStatusEmailIfConfigured({
+      toEmail: resolvedReport.reporter.email,
+      recipientName: resolvedReport.reporter.name,
+      subject: `Tiket ${resolvedReport.ticketNumber} Selesai Ditangani`,
+      headline: "Laporan Anda Telah Selesai Ditangani",
+      body: `Penanganan untuk "${resolvedReport.title}" telah selesai bersama bukti dokumentasi lapangan. Catatan petugas: ${resolutionNote}`,
+      ticketNumber: resolvedReport.ticketNumber,
     });
 
     revalidateTicketPaths(reportId);
