@@ -5,23 +5,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@prisma/client";
 import {
-  ShieldCheck,
-  LayoutDashboard,
-  FilePlus2,
-  BookOpen,
-  Map,
-  ClipboardList,
+  ArrowUpRight,
   BarChart3,
-  Newspaper,
-  Tags,
+  BookOpen,
+  ClipboardList,
+  FilePlus2,
+  LayoutDashboard,
+  Map,
   MapPinned,
+  Newspaper,
   ScrollText,
-  LogOut,
+  Tags,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ROLE_BADGE_CONFIG } from "@/lib/status-config";
-import { logoutAction } from "@/actions/auth-actions";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Sidebar,
   SidebarContent,
@@ -34,7 +31,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-  SidebarSeparator,
 } from "@/components/ui/sidebar";
 
 export interface AppSidebarUser {
@@ -60,7 +56,7 @@ function getSidebarGroups(role: Role): SidebarNavGroup[] {
   if (role === "WARGA") {
     return [
       {
-        label: "Portal Warga",
+        label: "Layanan Warga",
         items: [
           {
             label: "Ringkasan",
@@ -78,15 +74,9 @@ function getSidebarGroups(role: Role): SidebarNavGroup[] {
         label: "Informasi Publik",
         items: [
           {
-            label: "Buletin & Edukasi",
+            label: "Buletin & Info",
             href: "/blog",
             icon: BookOpen,
-          },
-          {
-            label: "Peta Publik",
-            href: "/",
-            icon: Map,
-            matchExact: true,
           },
         ],
       },
@@ -99,7 +89,7 @@ function getSidebarGroups(role: Role): SidebarNavGroup[] {
         label: "Operasi Lapangan",
         items: [
           {
-            label: "Antrean Work Order",
+            label: "Antrean Laporan",
             href: "/petugas/queue",
             icon: ClipboardList,
           },
@@ -109,15 +99,9 @@ function getSidebarGroups(role: Role): SidebarNavGroup[] {
         label: "Informasi Publik",
         items: [
           {
-            label: "Buletin & Edukasi",
+            label: "Buletin & Info",
             href: "/blog",
             icon: BookOpen,
-          },
-          {
-            label: "Peta Publik",
-            href: "/",
-            icon: Map,
-            matchExact: true,
           },
         ],
       },
@@ -126,25 +110,25 @@ function getSidebarGroups(role: Role): SidebarNavGroup[] {
 
   return [
     {
-      label: "Surveilans & Operasi",
+      label: "Operasi",
       items: [
         {
-          label: "Surveillance Dashboard",
+          label: "Ringkasan Surveilans",
           href: "/admin/dashboard",
           icon: BarChart3,
         },
         {
-          label: "Antrean Petugas",
+          label: "Antrean Laporan",
           href: "/petugas/queue",
           icon: ClipboardList,
         },
       ],
     },
     {
-      label: "Publikasi & Data Master",
+      label: "Konten & Master",
       items: [
         {
-          label: "Kelola Blog",
+          label: "Kelola Buletin",
           href: "/admin/blog",
           icon: Newspaper,
         },
@@ -161,10 +145,15 @@ function getSidebarGroups(role: Role): SidebarNavGroup[] {
       ],
     },
     {
-      label: "Keamanan Sistem",
+      label: "Akses & Keamanan",
       items: [
         {
-          label: "Security Audit Log",
+          label: "Kelola Pengguna",
+          href: "/admin/users",
+          icon: Users,
+        },
+        {
+          label: "Log Audit Keamanan",
           href: "/admin/audit-logs",
           icon: ScrollText,
         },
@@ -173,21 +162,9 @@ function getSidebarGroups(role: Role): SidebarNavGroup[] {
   ];
 }
 
-function getInitials(name: string): string {
-  const parts = name
-    .replace(/\(.*?\)/g, "")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (parts.length === 0) return "CC";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-}
-
 export function AppSidebar({ user }: { user: AppSidebarUser }) {
   const pathname = usePathname();
   const groups = React.useMemo(() => getSidebarGroups(user.role), [user.role]);
-  const roleCfg = ROLE_BADGE_CONFIG[user.role];
 
   function isActiveLink(item: SidebarNavItem): boolean {
     if (item.matchExact || item.href === "/") {
@@ -200,43 +177,56 @@ export function AppSidebar({ user }: { user: AppSidebarUser }) {
   }
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-zinc-200 bg-white">
-      <SidebarHeader className="h-16 justify-center border-b border-zinc-200/80 px-3">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              size="lg"
-              tooltip="CivicCare Kabupaten Cirebon"
-              className="hover:bg-zinc-100/80"
+    <Sidebar
+      collapsible="icon"
+      className="border-r border-[#DCE4DF] bg-white text-[#18201D] [&_[data-sidebar=sidebar]]:bg-white"
+    >
+      {/* Editorial Brand Header (Pixel-Centered in 76px Collapsed Rail) */}
+      <SidebarHeader className="h-16 justify-center border-b border-[#DCE4DF] px-4 py-0 group-data-[collapsible=icon]:px-0">
+        <div className="flex w-full items-center group-data-[collapsible=icon]:justify-center">
+          <SidebarMenuButton
+            asChild
+            size="lg"
+            tooltip="Civic Care Kabupaten Cirebon"
+            className="squircle-md h-11 w-full px-2 hover:bg-[#F4F7F5] group-data-[collapsible=icon]:h-11 group-data-[collapsible=icon]:w-11 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+          >
+            <Link
+              href="/"
+              className="flex items-center gap-3 group-data-[collapsible=icon]:gap-0"
             >
-              <Link href="/">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white p-1">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/logo-kab-cirebon.svg"
-                    alt="Lambang Kabupaten Cirebon"
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-                <div className="grid flex-1 text-left leading-tight">
-                  <span className="truncate font-display text-base font-bold tracking-tight text-zinc-950">
-                    CivicCare
-                  </span>
-                  <span className="truncate text-xs font-medium text-zinc-500">
-                    {roleCfg.workspaceLabel}
-                  </span>
-                </div>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/logo-kab-cirebon.svg"
+                  alt="Lambang Kabupaten Cirebon"
+                  className="h-8 w-8 object-contain"
+                />
+              </div>
+              <div className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
+                <span className="truncate font-brand text-[18px] font-bold tracking-[-0.02em] text-[#0E261E]">
+                  Civic Care
+                </span>
+                <span className="truncate text-xs font-medium text-[#4A5550]">
+                  Kabupaten Cirebon
+                </span>
+              </div>
+            </Link>
+          </SidebarMenuButton>
+        </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-2 py-3">
-        {groups.map((group) => (
-          <SidebarGroup key={group.label}>
-            <SidebarGroupLabel className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+      {/* Pure Navigation Groups (Subtle Architectural Surface + Elevated White Active Pill) */}
+      <SidebarContent className="px-3.5 py-5 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-4">
+        {groups.map((group, groupIdx) => (
+          <SidebarGroup
+            key={group.label}
+            className={cn(
+              "p-0",
+              groupIdx > 0 &&
+                "mt-5 border-t border-[#E6ECE8] pt-5 group-data-[collapsible=icon]:mt-3.5 group-data-[collapsible=icon]:pt-3.5"
+            )}
+          >
+            <SidebarGroupLabel className="mb-2 h-auto px-3 py-0 text-xs font-semibold text-[#6B7671] group-data-[collapsible=icon]:hidden">
               {group.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -245,26 +235,34 @@ export function AppSidebar({ user }: { user: AppSidebarUser }) {
                   const Icon = item.icon;
                   const active = isActiveLink(item);
                   return (
-                    <SidebarMenuItem key={item.href}>
+                    <SidebarMenuItem
+                      key={item.href}
+                      className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center"
+                    >
                       <SidebarMenuButton
                         asChild
                         isActive={active}
                         tooltip={item.label}
                         className={cn(
-                          "min-h-11 rounded-xl px-3 text-[15px] transition-colors",
+                          "squircle-md h-11 px-3 text-sm transition-colors group-data-[collapsible=icon]:h-11 group-data-[collapsible=icon]:w-11 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0",
                           active
-                            ? "bg-emerald-50 font-bold text-[#072620]"
-                            : "font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
+                            ? "!bg-[#E7EFEA] !font-semibold !text-[#14362B] hover:!bg-[#E7EFEA]"
+                            : "font-medium text-[#4A5550] hover:bg-[#F4F7F5] hover:text-[#18201D]"
                         )}
                       >
-                        <Link href={item.href}>
+                        <Link
+                          href={item.href}
+                          className="flex w-full items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0"
+                        >
                           <Icon
                             className={cn(
-                              "h-4 w-4 shrink-0",
-                              active ? "text-[#0D6E5E]" : "text-zinc-500"
+                              "h-[18px] w-[18px] shrink-0",
+                              active ? "text-[#1B614B]" : "text-[#6B7671]"
                             )}
                           />
-                          <span>{item.label}</span>
+                          <span className="truncate group-data-[collapsible=icon]:hidden">
+                            {item.label}
+                          </span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -276,44 +274,36 @@ export function AppSidebar({ user }: { user: AppSidebarUser }) {
         ))}
       </SidebarContent>
 
-      <SidebarSeparator className="bg-zinc-200/80" />
-
-      <SidebarFooter className="p-2.5">
-        <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:flex-col">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Avatar className="h-8 w-8 shrink-0 border border-zinc-200">
-              <AvatarFallback className="bg-zinc-900 text-xs font-medium text-white">
-                {getInitials(user.name)}
-              </AvatarFallback>
-            </Avatar>
-            <div className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
-              <span className="truncate text-xs font-medium text-zinc-950">
-                {user.name}
-              </span>
-              <div className="mt-0.5 flex items-center gap-1.5">
-                <span
-                  className={cn(
-                    "inline-flex items-center rounded-full border px-2 py-0 text-[10px] font-medium",
-                    roleCfg.badgeClass
-                  )}
-                >
-                  {roleCfg.label}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <form action={logoutAction}>
-            <button
-              type="submit"
-              title="Keluar"
-              aria-label="Keluar dari akun"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+      {/* Calm Public Portal Shortcut at Rail Bottom (Profile Moved to Top-Right Header Bar) */}
+      <SidebarFooter className="border-t border-[#E6ECE8] p-3.5 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-3">
+        <SidebarMenu>
+          <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
+            <SidebarMenuButton
+              asChild
+              tooltip="Beranda Publik"
+              className="squircle-md h-11 px-3 text-sm font-medium text-[#4A5550] hover:bg-[#F4F7F5] hover:text-[#18201D] group-data-[collapsible=icon]:h-11 group-data-[collapsible=icon]:w-11 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
             >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </form>
-        </div>
+              <Link
+                href="/"
+                className="flex w-full items-center justify-between group-data-[collapsible=icon]:justify-center"
+              >
+                <span className="flex min-w-0 items-center gap-3 group-data-[collapsible=icon]:gap-0">
+                  <Map
+                    className="h-[18px] w-[18px] shrink-0 text-[#6B7671]"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate group-data-[collapsible=icon]:hidden">
+                    Beranda Publik
+                  </span>
+                </span>
+                <ArrowUpRight
+                  className="h-4 w-4 shrink-0 text-[#8C9993] group-data-[collapsible=icon]:hidden"
+                  aria-hidden="true"
+                />
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarFooter>
 
       <SidebarRail />
