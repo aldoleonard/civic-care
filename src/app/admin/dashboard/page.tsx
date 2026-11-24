@@ -161,7 +161,7 @@ export default async function AdminDashboardPage({
               </p>
               <p className="text-xs tabular-nums text-[#4A5550] sm:text-sm">
                 {kpi.feedbackCount > 0 && kpi.avgSatisfactionRating !== null
-                  ? `Kepuasan ${kpi.avgSatisfactionRating.toFixed(1)}/5 (${kpi.feedbackCount} ulasan)`
+                  ? `Kepuasan ${Number.isInteger(kpi.avgSatisfactionRating) ? kpi.avgSatisfactionRating : kpi.avgSatisfactionRating.toFixed(1)}/5 (${kpi.feedbackCount} ulasan)`
                   : "Durasi masuk hingga selesai"}
               </p>
             </div>

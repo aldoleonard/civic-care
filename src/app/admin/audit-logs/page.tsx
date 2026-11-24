@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Download,
   ScrollText,
-  ShieldCheck,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
@@ -279,7 +278,7 @@ export default async function AdminAuditLogsPage({
       >
         <div className="space-y-8">
           {/* Direct-to-Work Page Heading (No Repetitive 4-Column Stat Strip) */}
-          <div className="flex flex-col justify-between gap-4 border-b border-[#DCE4DF] pb-6 lg:flex-row lg:items-end">
+          <div className="flex flex-col justify-between gap-4 border-b border-[#DCE4DF] pb-6 sm:flex-row sm:items-end">
             <div>
               <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
                 Log Audit Keamanan
@@ -303,25 +302,16 @@ export default async function AdminAuditLogsPage({
               </p>
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#14362B]">
-                <ShieldCheck
-                  className="h-4 w-4 text-[#1B614B]"
-                  aria-hidden="true"
-                />
-                <span>Catatan Permanen</span>
-              </div>
-              <a
-                href={buildPageHref(filterState, 1).replace(
-                  "/admin/audit-logs",
-                  "/api/export/audit-logs"
-                )}
-                className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-[#DCE4DF] bg-white px-5 text-sm font-semibold text-[#0E261E] transition-colors duration-150 hover:border-[#C5D6CC] hover:bg-[#E7EFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:w-auto"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>Ekspor CSV</span>
-              </a>
-            </div>
+            <a
+              href={buildPageHref(filterState, 1).replace(
+                "/admin/audit-logs",
+                "/api/export/audit-logs"
+              )}
+              className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-[#DCE4DF] bg-white px-5 text-sm font-semibold text-[#0E261E] transition-colors duration-150 hover:border-[#C5D6CC] hover:bg-[#E7EFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:w-auto"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>Ekspor CSV</span>
+            </a>
           </div>
 
           {/* Filter Bar + Smooth iOS Squircle Audit Table */}

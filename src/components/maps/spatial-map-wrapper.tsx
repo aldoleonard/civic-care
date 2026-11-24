@@ -384,8 +384,8 @@ export function SpatialMapWrapper({
 
   return (
     <div className="space-y-5">
-      {/* Top Bar: Wrapping Mobile-Safe Brand Domain Pills */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Top Bar: Clean 2-Row Tablet/Landscape Flow, Single Row on XL Desktop */}
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div
           role="tablist"
           aria-label="Filter Domain Laporan"
@@ -401,7 +401,7 @@ export function SpatialMapWrapper({
                 aria-selected={isActive}
                 onClick={() => handleDomainChange(tab.key)}
                 className={cn(
-                  "inline-flex min-h-11 items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                  "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
                   idx === 0 && "col-span-2 sm:col-span-1",
                   isActive
                     ? "border-[#1B614B] bg-[#1B614B] text-white"
@@ -414,7 +414,7 @@ export function SpatialMapWrapper({
           })}
         </div>
 
-        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between xl:w-auto xl:justify-end">
           <div
             role="tablist"
             aria-label="Mode Tampilan Peta"
@@ -435,7 +435,7 @@ export function SpatialMapWrapper({
                   aria-selected={selected}
                   onClick={() => setViewMode(mode.key)}
                   className={cn(
-                    "inline-flex h-9 flex-1 items-center justify-center rounded-full px-3.5 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:flex-none",
+                    "inline-flex h-9 flex-1 items-center justify-center whitespace-nowrap rounded-full px-3.5 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:flex-none",
                     selected
                       ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
                       : "font-medium text-[#4A5550] hover:text-[#18201D]"
@@ -447,14 +447,14 @@ export function SpatialMapWrapper({
             })}
           </div>
 
-          <div className="flex items-baseline gap-2 border-l-2 border-[#1B614B] pl-3">
+          <div className="flex shrink-0 items-baseline gap-2 border-l-2 border-[#1B614B] pl-3">
             <span className="font-display text-lg font-bold tabular-nums text-[#0E261E]">
               {filteredReports.length}
               <span className="font-normal text-[#4A5550]">
                 /{reports.length}
               </span>
             </span>
-            <span className="text-sm font-medium text-[#4A5550]">
+            <span className="whitespace-nowrap text-sm font-medium text-[#4A5550]">
               titik terpantau
             </span>
           </div>
