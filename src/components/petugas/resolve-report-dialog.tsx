@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import {
+  AlertCircle,
   CheckCircle2,
   ImagePlus,
   Loader2,
   Trash2,
-  AlertCircle,
 } from "lucide-react";
 import { resolveReportSchema } from "@/lib/validations/officer";
 import { resolveReportAction } from "@/actions/officer-actions";
@@ -22,8 +22,9 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { cn } from "@/lib/utils";
 
-const MAX_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
+const MAX_SIZE_BYTES = 2 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export interface ResolveReportDialogProps {
@@ -85,13 +86,13 @@ export function ResolveReportDialog({
 
     if (!ALLOWED_TYPES.includes(file.type)) {
       setSelectedFile(null);
-      setFileError("Format file tidak didukung. Gunakan JPG, PNG, atau WEBP");
+      setFileError("Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.");
       return;
     }
 
     if (file.size > MAX_SIZE_BYTES) {
       setSelectedFile(null);
-      setFileError("Ukuran file maksimal adalah 2MB");
+      setFileError("Ukuran file maksimal adalah 2 MB.");
       return;
     }
 
@@ -114,7 +115,7 @@ export function ResolveReportDialog({
     if (!parsed.success) {
       setNoteError(
         parsed.error.issues[0]?.message ??
-          "Catatan penanganan wajib diisi minimal 15 karakter"
+          "Catatan penanganan wajib diisi minimal 15 karakter."
       );
       hasClientError = true;
     }
@@ -138,12 +139,13 @@ export function ResolveReportDialog({
     startTransition(async () => {
       const result = await resolveReportAction(formData);
       if (!result.success) {
-        setServerError(result.error ?? "Gagal menyelesaikan proyek.");
+        setServerError(result.error ?? "Gagal menyelesaikan laporan.");
         return;
       }
       onOpenChange(false);
       onSuccess(
-        result.message ?? "Proyek selesai ditangani dan bukti foto tersimpan."
+        result.message ??
+          "Laporan selesai ditangani dan bukti foto berhasil tersimpan."
       );
     });
   };
@@ -151,173 +153,205 @@ export function ResolveReportDialog({
   const noteCharCount = resolutionNote.trim().length;
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !isPending && onOpenChange(next)}>
-      <DialogContent onClose={() => !isPending && onOpenChange(false)}>
-        <DialogHeader>
-          <div className="mb-1 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-700">
-              {ticketNumber}
-            </span>
-            <span className="font-mono text-[11px] text-zinc-500">
-              IN_PROGRESS → RESOLVED
-            </span>
-          </div>
-          <DialogTitle>Selesaikan Proyek &amp; Unggah Bukti</DialogTitle>
-          <DialogDescription>
-            Unggah foto dokumentasi hasil penanganan lapangan dan catatan
-            evaluasi tindakan untuk menutup proyek secara permanen.
-          </DialogDescription>
-        </DialogHeader>
-
-        {serverError && (
-          <Alert variant="destructive" className="mt-3">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{serverError}</AlertDescription>
-          </Alert>
-        )}
-
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
-          {/* Resolution Photo Dropzone */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <Label className="text-xs font-medium text-zinc-700">
-                Foto Bukti Penanganan <span className="text-rose-600">*</span>
-              </Label>
-              <span className="font-mono text-[11px] tabular-nums text-zinc-500">
-                {selectedFile
-                  ? `${formatFileSizeMB(selectedFile.size)} / 2.00 MB`
-                  : "JPG, PNG, WEBP • Maks 2.00 MB"}
-              </span>
-            </div>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              disabled={isPending}
-              onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
-              className="sr-only"
-              id="resolutionImageInput"
-            />
-
-            {previewUrl && selectedFile ? (
-              <div className="overflow-hidden rounded-lg border border-emerald-200 bg-white">
-                <div className="relative aspect-[16/10] w-full bg-zinc-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={previewUrl}
-                    alt="Pratinjau foto bukti penyelesaian"
-                    className="h-full w-full object-cover"
-                  />
-                  <span className="absolute left-2.5 top-2.5 rounded-md bg-emerald-700/90 px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
-                    PRATINJAU BUKTI SELESAI
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2 border-t border-zinc-200/80 bg-zinc-50/80 px-3 py-2 text-xs">
-                  <span className="truncate font-medium text-zinc-700">
-                    {selectedFile.name}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => {
-                      handleFileChange(null);
-                      if (fileInputRef.current) {
-                        fileInputRef.current.value = "";
-                      }
-                    }}
-                    className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-medium text-rose-600 hover:bg-rose-50"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Hapus</span>
-                  </button>
-                </div>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => !isPending && onOpenChange(next)}
+      maxWidthClass="max-w-2xl"
+      mobileFullscreen
+    >
+      <DialogContent
+        onClose={() => !isPending && onOpenChange(false)}
+        mobileFullscreen
+        className="flex flex-col p-0 sm:block sm:p-0"
+      >
+        <form
+          onSubmit={handleSubmit}
+          className="flex min-h-full flex-col justify-between"
+          noValidate
+        >
+          <div className="space-y-5 px-6 py-6 sm:px-7">
+            {/* Editorial Inset Header Band (Matches Landing Page Ticket Modal) */}
+            <DialogHeader className="border-b border-[#DCE4DF] pb-4">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="font-mono font-bold tabular-nums text-[#14362B]">
+                  {ticketNumber}
+                </span>
+                <span aria-hidden="true" className="text-[#9AA8A1]">
+                  ·
+                </span>
+                <span className="font-semibold text-[#1B614B]">
+                  Penyelesaian Lapangan
+                </span>
               </div>
-            ) : (
-              <label
-                htmlFor="resolutionImageInput"
-                className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-4 py-7 text-center transition-colors ${
-                  fileError
-                    ? "border-rose-300 bg-rose-50/50"
-                    : "border-zinc-300 bg-zinc-50/60 hover:border-teal-600 hover:bg-teal-50/30"
-                }`}
-              >
-                <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500">
-                  <ImagePlus className="h-4 w-4" />
+              <DialogTitle className="text-2xl text-[#18201D]">
+                Selesaikan &amp; Unggah Bukti
+              </DialogTitle>
+              <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
+                Unggah foto hasil penanganan lapangan beserta catatan evaluasi
+                untuk menutup laporan ini.
+              </DialogDescription>
+            </DialogHeader>
+
+            {/* Spacious Form Body */}
+            <div className="space-y-5">
+              {serverError && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                  <AlertDescription>{serverError}</AlertDescription>
+                </Alert>
+              )}
+
+              {/* Resolution Photo Dropzone */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Label className="text-sm font-semibold text-[#18201D]">
+                    Foto Hasil Perbaikan{" "}
+                    <span className="text-[#DC2626]">*</span>
+                  </Label>
+                  <span className="text-sm font-medium tabular-nums text-[#4A5550]">
+                    {selectedFile
+                      ? `${formatFileSizeMB(selectedFile.size)} / 2.00 MB`
+                      : "JPG, PNG, WEBP (Maks 2 MB)"}
+                  </span>
                 </div>
-                <p className="text-xs font-medium text-zinc-900">
-                  Klik untuk memilih foto hasil penanganan lapangan
-                </p>
-                <p className="mt-1 font-mono text-[11px] text-zinc-500">
-                  Format JPG, PNG, WEBP • Maksimal 2.00 MB
-                </p>
-              </label>
-            )}
 
-            {fileError && (
-              <p className="text-xs font-medium text-rose-600">{fileError}</p>
-            )}
-          </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={isPending}
+                  onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
+                  className="sr-only"
+                  id="resolutionImageInput"
+                />
 
-          {/* Resolution Note */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <Label
-                htmlFor="resolutionNote"
-                className="text-xs font-medium text-zinc-700"
-              >
-                Catatan Penanganan &amp; Evaluasi{" "}
-                <span className="text-rose-600">*</span>
-              </Label>
-              <span
-                className={`font-mono text-[11px] tabular-nums ${
-                  noteCharCount >= 15 ? "text-emerald-600" : "text-zinc-500"
-                }`}
-              >
-                {noteCharCount} / min 15 karakter
-              </span>
+                {previewUrl && selectedFile ? (
+                  <div className="space-y-2.5">
+                    <div className="squircle-md aspect-[16/9] w-full overflow-hidden bg-[#F4F7F5] ring-1 ring-[#1B614B]/30">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={previewUrl}
+                        alt="Pratinjau foto bukti penyelesaian"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                      <span className="truncate font-medium text-[#18201D]">
+                        {selectedFile.name}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() => {
+                          handleFileChange(null);
+                          if (fileInputRef.current) {
+                            fileInputRef.current.value = "";
+                          }
+                        }}
+                        className="civic-link-underline-tight inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#B91C1C] transition-colors hover:text-[#991B1B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        <span>Hapus</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label
+                    htmlFor="resolutionImageInput"
+                    className={cn(
+                      "squircle-md flex cursor-pointer flex-col items-center justify-center border border-dashed px-5 py-7 text-center transition-colors",
+                      fileError
+                        ? "border-[#FCA5A5] bg-[#FEF2F2]/60"
+                        : "border-[#CBD5CE] bg-[#F8FAF8] hover:border-[#1B614B] hover:bg-[#E7EFEA]/35"
+                    )}
+                  >
+                    <span className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#1B614B] ring-1 ring-[#DCE4DF]">
+                      <ImagePlus className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <p className="text-sm font-semibold text-[#18201D]">
+                      Pilih foto hasil perbaikan dari perangkat
+                    </p>
+                    <p className="mt-1 text-sm text-[#4A5550]">
+                      Format JPG, PNG, atau WEBP maksimal 2 MB
+                    </p>
+                  </label>
+                )}
+
+                {fileError && (
+                  <p className="text-sm font-medium text-[#B91C1C]">
+                    {fileError}
+                  </p>
+                )}
+              </div>
+
+              {/* Resolution Note */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Label
+                    htmlFor="resolutionNote"
+                    className="text-sm font-semibold text-[#18201D]"
+                  >
+                    Catatan Penyelesaian{" "}
+                    <span className="text-[#DC2626]">*</span>
+                  </Label>
+                  <span
+                    className={`text-sm font-medium tabular-nums ${
+                      noteCharCount >= 15 ? "text-[#1B614B]" : "text-[#6B7671]"
+                    }`}
+                  >
+                    {noteCharCount} / min 15 karakter
+                  </span>
+                </div>
+                <Textarea
+                  id="resolutionNote"
+                  rows={4}
+                  disabled={isPending}
+                  value={resolutionNote}
+                  onChange={(e) => {
+                    setResolutionNote(e.target.value);
+                    if (noteError) setNoteError(null);
+                  }}
+                  className="min-h-[116px] text-base sm:text-sm"
+                  placeholder="Contoh: Pembersihan saluran dan pengangkutan sampah selesai dilakukan bersama tim lapangan."
+                />
+                {noteError && (
+                  <p className="text-sm font-medium text-[#B91C1C]">
+                    {noteError}
+                  </p>
+                )}
+              </div>
             </div>
-            <Textarea
-              id="resolutionNote"
-              rows={4}
-              disabled={isPending}
-              value={resolutionNote}
-              onChange={(e) => {
-                setResolutionNote(e.target.value);
-                if (noteError) setNoteError(null);
-              }}
-              placeholder="Contoh: Fogging fokus radius 100m, pengurasan genangan, dan distribusi 60 paket abate telah selesai dilaksanakan bersama kader jumantik."
-            />
-            {noteError && (
-              <p className="text-xs font-medium text-rose-600">{noteError}</p>
-            )}
           </div>
 
-          <DialogFooter>
+          {/* Symmetrical Full-Bleed Modal Footer */}
+          <DialogFooter className="pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:py-4">
             <Button
               type="button"
               variant="outline"
               disabled={isPending}
               onClick={() => onOpenChange(false)}
-              className="min-h-11 sm:min-h-9"
+              className="min-h-11 border-[#DCE4DF] bg-white px-6 text-sm text-[#18201D] hover:border-[#C5D6CC] hover:bg-[#F4F7F5]"
             >
               Batal
             </Button>
             <Button
               type="submit"
-              variant="emerald"
+              variant="default"
               disabled={isPending}
-              className="min-h-11 sm:min-h-9"
+              className="min-h-11 px-6 text-sm"
             >
               {isPending ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Mengunggah &amp; Menyelesaikan...</span>
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                  <span>Menyimpan Bukti...</span>
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="h-4 w-4" />
-                  <span>Tandai Selesai (RESOLVED)</span>
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  <span>Tandai Selesai</span>
                 </>
               )}
             </Button>

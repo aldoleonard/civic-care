@@ -25,7 +25,7 @@ export function StatusBadge({
     >
       <span
         className={cn(
-          "h-1.5 w-1.5 shrink-0 rounded-full",
+          "inline-block h-1.5 w-1.5 shrink-0 aspect-square rounded-full",
           config.dotClass
         )}
         aria-hidden="true"

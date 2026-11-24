@@ -20,10 +20,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { cn } from "@/lib/utils";
 
 export interface VerifyTriageDialogProps {
   open: boolean;
@@ -45,12 +46,25 @@ function getDateInputString(daysOffset: number): string {
 
 const PRIORITY_OPTIONS: Array<{
   value: PriorityLevel;
+  dotColor: string;
   hint: string;
 }> = [
-  { value: "LOW", hint: "Pemantauan rutin (SLA 5–7 hari)" },
-  { value: "MEDIUM", hint: "Penanganan standar (SLA 2–3 hari)" },
-  { value: "HIGH", hint: "Risiko menyebar (SLA 24–48 jam)" },
-  { value: "CRITICAL", hint: "Darurat wabah / klaster (SLA <= 24 jam)" },
+  { value: "LOW", dotColor: "#64748B", hint: "Pemantauan rutin (SLA 5-7 hari)" },
+  {
+    value: "MEDIUM",
+    dotColor: "#1B614B",
+    hint: "Penanganan standar (SLA 2-3 hari)",
+  },
+  {
+    value: "HIGH",
+    dotColor: "#D97706",
+    hint: "Risiko meluas (SLA 24-48 jam)",
+  },
+  {
+    value: "CRITICAL",
+    dotColor: "#DC2626",
+    hint: "Darurat segera (SLA <= 24 jam)",
+  },
 ];
 
 export function VerifyTriageDialog({
@@ -85,6 +99,7 @@ export function VerifyTriageDialog({
   });
 
   const selectedPriority = watch("priority");
+  const selectedTargetDate = watch("targetDate");
 
   React.useEffect(() => {
     if (open) {
@@ -114,152 +129,188 @@ export function VerifyTriageDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !isPending && onOpenChange(next)}>
-      <DialogContent onClose={() => !isPending && onOpenChange(false)}>
-        <DialogHeader>
-          <div className="mb-1 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 font-mono text-[11px] font-medium text-sky-700">
-              {ticketNumber}
-            </span>
-            <span className="font-mono text-[11px] text-zinc-500">
-              SUBMITTED → VERIFIED
-            </span>
-          </div>
-          <DialogTitle>Verifikasi &amp; Tetapkan Prioritas Proyek</DialogTitle>
-          <DialogDescription>
-            Tetapkan tingkat kegawatan penyakit dan target tenggat SLA. Anda
-            akan tercatat otomatis sebagai Petugas PIC proyek ini.
-          </DialogDescription>
-        </DialogHeader>
-
-        {serverError && (
-          <Alert variant="destructive" className="mt-3">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{serverError}</AlertDescription>
-          </Alert>
-        )}
-
+    <Dialog
+      open={open}
+      onOpenChange={(next) => !isPending && onOpenChange(next)}
+      maxWidthClass="max-w-2xl"
+      mobileFullscreen
+    >
+      <DialogContent
+        onClose={() => !isPending && onOpenChange(false)}
+        mobileFullscreen
+        className="flex flex-col p-0 sm:block sm:p-0"
+      >
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="mt-4 space-y-4"
+          className="flex min-h-full flex-col justify-between"
           noValidate
         >
           <input type="hidden" {...register("reportId")} />
 
-          {/* PriorityLevel Selector */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-zinc-700">
-              Tingkat Prioritas Proyek <span className="text-rose-600">*</span>
-            </Label>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {PRIORITY_OPTIONS.map((opt) => {
-                const cfg = PRIORITY_LEVEL_CONFIG[opt.value];
-                const active = selectedPriority === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    disabled={isPending}
-                    onClick={() =>
-                      setValue("priority", opt.value, { shouldValidate: true })
-                    }
-                    className={`flex min-h-11 flex-col items-start justify-center rounded-md border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
-                      active
-                        ? "border-teal-700 bg-teal-50/50"
-                        : "border-zinc-200 bg-white hover:bg-zinc-50"
-                    }`}
-                  >
-                    <span
-                      className={`inline-flex rounded-full border px-2 py-0 text-[11px] font-medium ${cfg.badgeClass}`}
-                    >
-                      {cfg.label} ({opt.value})
-                    </span>
-                    <span className="mt-1 text-[11px] text-zinc-500">
-                      {opt.hint}
-                    </span>
-                  </button>
-                );
-              })}
+          <div className="space-y-5 px-6 py-6 sm:px-7">
+            {/* Editorial Inset Header Band (Matches Landing Page Ticket Modal) */}
+            <DialogHeader className="border-b border-[#DCE4DF] pb-4">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="font-mono font-bold tabular-nums text-[#14362B]">
+                  {ticketNumber}
+                </span>
+                <span aria-hidden="true" className="text-[#9AA8A1]">
+                  ·
+                </span>
+                <span className="font-semibold text-[#1B614B]">
+                  Verifikasi Lapangan
+                </span>
+              </div>
+              <DialogTitle className="text-2xl text-[#18201D]">
+                Verifikasi &amp; Tetapkan Prioritas
+              </DialogTitle>
+              <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
+                Pilih tingkat urgensi dan tenggat SLA. Anda akan tercatat
+                sebagai petugas penanggung jawab laporan ini.
+              </DialogDescription>
+            </DialogHeader>
+
+            {/* Spacious Form Body */}
+            <div className="space-y-5">
+              {serverError && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                  <AlertDescription>{serverError}</AlertDescription>
+                </Alert>
+              )}
+
+              {/* Priority Selector */}
+              <div className="space-y-2.5">
+                <Label className="text-sm font-semibold text-[#18201D]">
+                  Tingkat Prioritas <span className="text-[#DC2626]">*</span>
+                </Label>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {PRIORITY_OPTIONS.map((opt) => {
+                    const cfg = PRIORITY_LEVEL_CONFIG[opt.value];
+                    const active = selectedPriority === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        disabled={isPending}
+                        onClick={() =>
+                          setValue("priority", opt.value, {
+                            shouldValidate: true,
+                          })
+                        }
+                        className={cn(
+                          "squircle-md flex min-h-[68px] flex-col items-start justify-center border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#1B614B]",
+                          active
+                            ? "border-[#1B614B] bg-[#E7EFEA]/55"
+                            : "border-[#DCE4DF] bg-white hover:border-[#C5D6CC] hover:bg-[#FAFBF9]"
+                        )}
+                      >
+                        <span className="inline-flex items-center gap-2 text-sm font-bold text-[#18201D]">
+                          <span
+                            aria-hidden="true"
+                            className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full"
+                            style={{ backgroundColor: opt.dotColor }}
+                          />
+                          <span>{cfg.label}</span>
+                        </span>
+                        <span className="mt-1 text-[13px] leading-snug text-[#4A5550]">
+                          {opt.hint}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {errors.priority && (
+                  <p className="text-sm font-medium text-[#B91C1C]">
+                    {errors.priority.message}
+                  </p>
+                )}
+              </div>
+
+              {/* SLA Target Deadline */}
+              <div className="space-y-2">
+                <Label
+                  htmlFor="targetDate"
+                  className="flex items-center gap-2 text-sm font-semibold text-[#18201D]"
+                >
+                  <CalendarClock
+                    className="h-4 w-4 text-[#1B614B]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Target Tenggat SLA <span className="text-[#DC2626]">*</span>
+                  </span>
+                </Label>
+                <input type="hidden" {...register("targetDate")} />
+                <DatePicker
+                  id="targetDate"
+                  value={selectedTargetDate ?? ""}
+                  min={todayStr}
+                  disabled={isPending}
+                  onChange={(nextDate) =>
+                    setValue("targetDate", nextDate, { shouldValidate: true })
+                  }
+                />
+                {errors.targetDate && (
+                  <p className="text-sm font-medium text-[#B91C1C]">
+                    {errors.targetDate.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Optional Triage Note */}
+              <div className="space-y-2">
+                <Label
+                  htmlFor="triageNote"
+                  className="text-sm font-semibold text-[#18201D]"
+                >
+                  Catatan Verifikasi (Opsional)
+                </Label>
+                <Textarea
+                  id="triageNote"
+                  rows={3}
+                  disabled={isPending}
+                  className="min-h-[104px] text-base sm:text-sm"
+                  placeholder="Contoh: Kondisi lapangan terkonfirmasi, tim dijadwalkan turun besok pagi."
+                  {...register("note")}
+                />
+                {errors.note && (
+                  <p className="text-sm font-medium text-[#B91C1C]">
+                    {errors.note.message}
+                  </p>
+                )}
+              </div>
             </div>
-            {errors.priority && (
-              <p className="text-xs font-medium text-rose-600">
-                {errors.priority.message}
-              </p>
-            )}
           </div>
 
-          {/* SLA Target Deadline */}
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="targetDate"
-              className="flex items-center gap-1.5 text-xs font-medium text-zinc-700"
-            >
-              <CalendarClock className="h-3.5 w-3.5 text-teal-700" />
-              <span>
-                Target Tenggat SLA <span className="text-rose-600">*</span>
-              </span>
-            </Label>
-            <Input
-              id="targetDate"
-              type="date"
-              min={todayStr}
-              disabled={isPending}
-              className="min-h-11 rounded-md border-zinc-200 font-mono text-xs tabular-nums shadow-none focus-visible:ring-teal-700"
-              {...register("targetDate")}
-            />
-            {errors.targetDate && (
-              <p className="text-xs font-medium text-rose-600">
-                {errors.targetDate.message}
-              </p>
-            )}
-          </div>
-
-          {/* Optional Triage Note */}
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="triageNote"
-              className="text-xs font-medium text-zinc-700"
-            >
-              Catatan Triase Lapangan (Opsional)
-            </Label>
-            <Textarea
-              id="triageNote"
-              rows={3}
-              disabled={isPending}
-              placeholder="Contoh: Survei cepat jentik mengonfirmasi risiko DBD, dijadwalkan fogging fokus dan abatisasi."
-              {...register("note")}
-            />
-            {errors.note && (
-              <p className="text-xs font-medium text-rose-600">
-                {errors.note.message}
-              </p>
-            )}
-          </div>
-
-          <DialogFooter>
+          {/* Symmetrical Full-Bleed Modal Footer (Matches Landing Page Ticket Modal) */}
+          <DialogFooter className="pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:py-4">
             <Button
               type="button"
               variant="outline"
               disabled={isPending}
               onClick={() => onOpenChange(false)}
-              className="min-h-11 sm:min-h-9"
+              className="min-h-11 border-[#DCE4DF] bg-white px-6 text-sm text-[#18201D] hover:border-[#C5D6CC] hover:bg-[#F4F7F5]"
             >
               Batal
             </Button>
             <Button
               type="submit"
-              variant="primary"
+              variant="default"
               disabled={isPending}
-              className="min-h-11 sm:min-h-9"
+              className="min-h-11 px-6 text-sm"
             >
               {isPending ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
                   <span>Memverifikasi...</span>
                 </>
               ) : (
                 <>
-                  <ShieldCheck className="h-4 w-4" />
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                   <span>Konfirmasi Verifikasi</span>
                 </>
               )}
