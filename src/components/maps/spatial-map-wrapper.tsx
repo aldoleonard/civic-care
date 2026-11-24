@@ -389,9 +389,9 @@ export function SpatialMapWrapper({
         <div
           role="tablist"
           aria-label="Filter Domain Laporan"
-          className="flex flex-wrap items-center gap-2"
+          className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center"
         >
-          {DOMAIN_TABS.map((tab) => {
+          {DOMAIN_TABS.map((tab, idx) => {
             const isActive = domainFilter === tab.key;
             return (
               <button
@@ -401,7 +401,8 @@ export function SpatialMapWrapper({
                 aria-selected={isActive}
                 onClick={() => handleDomainChange(tab.key)}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                  "inline-flex min-h-11 items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                  idx === 0 && "col-span-2 sm:col-span-1",
                   isActive
                     ? "border-[#1B614B] bg-[#1B614B] text-white"
                     : "border-[#DCE4DF] bg-white text-[#4A5550] hover:border-[#1B614B] hover:text-[#14362B]"

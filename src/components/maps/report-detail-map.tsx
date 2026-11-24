@@ -62,7 +62,7 @@ export function ReportDetailMap({
         title={title}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <div className="flex items-center justify-between gap-2 pt-1">
         <div className="flex min-w-0 items-center gap-2 text-sm text-[#4A5550]">
           <MapPin
             className="h-4 w-4 shrink-0 text-[#1B614B]"
@@ -76,16 +76,16 @@ export function ReportDetailMap({
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-[#DCE4DF] bg-white px-4 text-sm font-semibold text-[#18201D] transition-colors hover:border-[#1B614B] hover:text-[#1B614B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
+          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#DCE4DF] bg-white px-3.5 text-sm font-semibold text-[#18201D] transition-colors hover:border-[#1B614B] hover:text-[#1B614B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
         >
           {copied ? (
             <>
-              <Check className="h-4 w-4 text-[#1B614B]" aria-hidden="true" />
-              <span className="text-[#1B614B]">Koordinat Tersalin</span>
+              <Check className="h-4 w-4 shrink-0 text-[#1B614B]" aria-hidden="true" />
+              <span className="text-[#1B614B]">Tersalin</span>
             </>
           ) : (
             <>
-              <Copy className="h-4 w-4" aria-hidden="true" />
+              <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Salin Koordinat</span>
             </>
           )}

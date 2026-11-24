@@ -212,7 +212,7 @@ export function BlogListManager({ posts }: { posts: AdminBlogListItem[] }) {
           <div
             role="tablist"
             aria-label="Filter Status Buletin"
-            className="civic-scrollbar-none flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1"
+            className="civic-scrollbar-none flex w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1 sm:w-fit sm:max-w-full"
           >
             {statusTabs.map((tab) => {
               const isSelected = activeTab === tab.key;
@@ -224,7 +224,7 @@ export function BlogListManager({ posts }: { posts: AdminBlogListItem[] }) {
                   aria-selected={isSelected}
                   onClick={() => setActiveTab(tab.key)}
                   className={cn(
-                    "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                    "inline-flex h-9 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:flex-none sm:gap-2 sm:px-4",
                     isSelected
                       ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
                       : "font-medium text-[#4A5550] hover:text-[#18201D]"

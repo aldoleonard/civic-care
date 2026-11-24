@@ -305,9 +305,9 @@ export function QueueFilters({
         <div
           role="tablist"
           aria-label="Filter Domain Antrean"
-          className="flex flex-wrap items-center gap-2"
+          className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center"
         >
-          {DOMAIN_TABS.map((tab) => {
+          {DOMAIN_TABS.map((tab, idx) => {
             const isActive = activeDomain === tab.key;
             return (
               <button
@@ -322,7 +322,8 @@ export function QueueFilters({
                   })
                 }
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                  "inline-flex min-h-11 items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                  idx === 0 && "col-span-2 sm:col-span-1",
                   isActive
                     ? "border-[#1B614B] bg-[#1B614B] text-white"
                     : "border-[#DCE4DF] bg-white text-[#4A5550] hover:border-[#1B614B] hover:text-[#14362B]"
@@ -338,7 +339,7 @@ export function QueueFilters({
         <div
           role="tablist"
           aria-label="Filter Status Antrean"
-          className="civic-scrollbar-none flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1"
+          className="civic-scrollbar-none flex w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1 sm:w-fit sm:max-w-full"
         >
           {STATUS_TABS.map((tab) => {
             const count = counts[tab.key];

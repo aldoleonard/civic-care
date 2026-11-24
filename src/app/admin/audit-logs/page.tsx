@@ -284,17 +284,17 @@ export default async function AdminAuditLogsPage({
               <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
                 Log Audit Keamanan
               </h1>
-              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
+              <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-[1.6] text-[#4A5550] sm:gap-x-2 sm:text-base sm:leading-[1.6]">
                 <span className="tabular-nums">{counts.ALL} catatan</span>
-                <span aria-hidden="true" className="text-[#9AA8A1]">
+                <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
                   ·
                 </span>
                 <span className="tabular-nums">{counts.REPORT} laporan</span>
-                <span aria-hidden="true" className="text-[#9AA8A1]">
+                <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
                   ·
                 </span>
                 <span className="tabular-nums">{counts.BLOG_POST} buletin</span>
-                <span aria-hidden="true" className="text-[#9AA8A1]">
+                <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
                   ·
                 </span>
                 <span className="tabular-nums">

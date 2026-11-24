@@ -378,17 +378,17 @@ export function CategoryManager({
           <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
             Master Kategori Layanan
           </h1>
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-[1.6] text-[#4A5550] sm:gap-x-2 sm:text-base sm:leading-[1.6]">
             <span className="tabular-nums">{stats.active} kategori aktif</span>
-            <span aria-hidden="true" className="text-[#9AA8A1]">
+            <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
               ·
             </span>
             <span className="tabular-nums">{stats.infra} infrastruktur</span>
-            <span aria-hidden="true" className="text-[#9AA8A1]">
+            <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
               ·
             </span>
             <span className="tabular-nums">{stats.health} kesehatan</span>
-            <span aria-hidden="true" className="text-[#9AA8A1]">
+            <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
               ·
             </span>
             <span className="tabular-nums">{stats.totalReports} laporan</span>
@@ -412,9 +412,9 @@ export function CategoryManager({
           <div
             role="tablist"
             aria-label="Filter Domain Kategori"
-            className="flex flex-wrap items-center gap-2"
+            className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center"
           >
-            {DOMAIN_FILTER_OPTIONS.map((opt) => {
+            {DOMAIN_FILTER_OPTIONS.map((opt, idx) => {
               const isActive = domainFilter === opt.key;
               return (
                 <button
@@ -424,7 +424,8 @@ export function CategoryManager({
                   aria-selected={isActive}
                   onClick={() => setDomainFilter(opt.key)}
                   className={cn(
-                    "inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                    "inline-flex min-h-11 items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                    idx === 0 && "col-span-2 sm:col-span-1",
                     isActive
                       ? "border-[#1B614B] bg-[#1B614B] text-white"
                       : "border-[#DCE4DF] bg-white text-[#4A5550] hover:border-[#1B614B] hover:text-[#14362B]"

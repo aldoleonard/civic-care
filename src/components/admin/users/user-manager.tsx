@@ -356,13 +356,13 @@ export function UserManager({
           <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
             Kelola Pengguna &amp; Akses
           </h1>
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-[1.6] text-[#4A5550] sm:gap-x-2 sm:text-base sm:leading-[1.6]">
             <span>{counts.ADMIN} admin</span>
-            <span aria-hidden="true" className="text-[#9AA8A1]">
+            <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
               ·
             </span>
             <span>{counts.PETUGAS} petugas lapangan</span>
-            <span aria-hidden="true" className="text-[#9AA8A1]">
+            <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
               ·
             </span>
             <span>{counts.WARGA} warga terdaftar</span>
@@ -386,7 +386,7 @@ export function UserManager({
           <div
             role="tablist"
             aria-label="Filter Peran Pengguna"
-            className="civic-scrollbar-none flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1"
+            className="civic-scrollbar-none flex w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1 sm:w-fit sm:max-w-full"
           >
             {roleTabs.map((tab) => {
               const isSelected = roleFilter === tab.key;
@@ -398,7 +398,7 @@ export function UserManager({
                   aria-selected={isSelected}
                   onClick={() => setRoleFilter(tab.key)}
                   className={cn(
-                    "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                    "inline-flex h-9 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:flex-none sm:gap-2 sm:px-4",
                     isSelected
                       ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
                       : "font-medium text-[#4A5550] hover:text-[#18201D]"

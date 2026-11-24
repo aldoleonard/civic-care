@@ -81,7 +81,7 @@ export function AuditLogFilters({
         <div
           role="tablist"
           aria-label="Filter Tipe Aktivitas"
-          className="civic-scrollbar-none flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1"
+          className="civic-scrollbar-none flex w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1 sm:w-fit sm:max-w-full"
         >
           {ENTITY_TABS.map((tab) => {
             const isSelected = activeEntityType === tab.key;

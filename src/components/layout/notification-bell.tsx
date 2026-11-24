@@ -165,7 +165,7 @@ export function NotificationBell() {
             )}
           </div>
 
-          <div className="civic-hover-scroll max-h-[360px] overflow-y-auto divide-y divide-[#EEF2EF]">
+          <div className="civic-hover-scroll max-h-[330px] overflow-y-auto overscroll-contain divide-y divide-[#EEF2EF]">
             {!loaded ? (
               <div className="space-y-3 p-4">
                 <div className="h-14 animate-pulse rounded-lg bg-[#F4F7F5]" />
@@ -189,12 +189,12 @@ export function NotificationBell() {
                   role="menuitem"
                   onClick={() => handleItemClick(item)}
                   className={cn(
-                    "block px-4 py-3.5 transition-colors hover:bg-[#FAFBF9]",
+                    "flex h-[110px] flex-col justify-center px-4 py-3 transition-colors hover:bg-[#FAFBF9]",
                     !item.isRead && "bg-[#F4F8F6]/70"
                   )}
                 >
                   <div className="flex items-start gap-2.5">
-                    <span className="mt-2 flex shrink-0">
+                    <span className="mt-1.5 flex shrink-0">
                       <svg
                         width="8"
                         height="8"
@@ -211,13 +211,13 @@ export function NotificationBell() {
                       </svg>
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold leading-snug text-[#18201D]">
+                      <p className="truncate text-sm font-semibold leading-snug text-[#18201D]">
                         {item.title}
                       </p>
-                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[#4A5550]">
+                      <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-[#4A5550]">
                         {item.message}
                       </p>
-                      <p className="mt-1.5 text-xs tabular-nums text-[#6B7671]">
+                      <p className="mt-1 text-xs tabular-nums text-[#6B7671]">
                         {formatDateTimeWIB(new Date(item.createdAt))}
                       </p>
                     </div>

@@ -557,7 +557,7 @@ export function BlogEditorForm({
           <div
             role="tablist"
             aria-label="Mode tampilan artikel"
-            className="inline-flex items-center gap-1 self-start rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1 sm:self-auto"
+            className="flex w-full items-center gap-1 rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1 sm:inline-flex sm:w-fit"
           >
             <button
               type="button"
@@ -565,7 +565,7 @@ export function BlogEditorForm({
               aria-selected={editorView === "editor"}
               onClick={() => setEditorView("editor")}
               className={cn(
-                "inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-sm transition-colors",
+                "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-sm transition-colors sm:flex-none",
                 editorView === "editor"
                   ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
                   : "font-medium text-[#4A5550] hover:text-[#18201D]"
@@ -580,7 +580,7 @@ export function BlogEditorForm({
               aria-selected={editorView === "preview"}
               onClick={() => setEditorView("preview")}
               className={cn(
-                "inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-sm transition-colors",
+                "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-sm transition-colors sm:flex-none",
                 editorView === "preview"
                   ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
                   : "font-medium text-[#4A5550] hover:text-[#18201D]"

@@ -343,13 +343,13 @@ export function DistrictManager({
           <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
             Master Wilayah Kecamatan
           </h1>
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-[1.6] text-[#4A5550] sm:gap-x-2 sm:text-base sm:leading-[1.6]">
             <span className="tabular-nums">{stats.active} kecamatan aktif</span>
-            <span aria-hidden="true" className="text-[#9AA8A1]">
+            <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
               ·
             </span>
             <span className="tabular-nums">{stats.inactive} nonaktif</span>
-            <span aria-hidden="true" className="text-[#9AA8A1]">
+            <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
               ·
             </span>
             <span className="tabular-nums">
@@ -375,7 +375,7 @@ export function DistrictManager({
           <div
             role="tablist"
             aria-label="Filter Status Wilayah"
-            className="civic-scrollbar-none flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1"
+            className="civic-scrollbar-none flex w-full items-center gap-1 overflow-x-auto rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1 sm:w-fit sm:max-w-full"
           >
             {statusTabs.map((tab) => {
               const isSelected = statusFilter === tab.key;
@@ -387,7 +387,7 @@ export function DistrictManager({
                   aria-selected={isSelected}
                   onClick={() => setStatusFilter(tab.key)}
                   className={cn(
-                    "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
+                    "inline-flex h-9 flex-1 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:flex-none sm:px-4",
                     isSelected
                       ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
                       : "font-medium text-[#4A5550] hover:text-[#18201D]"
@@ -732,7 +732,7 @@ export function DistrictManager({
 
                 {/* Human-Friendly Visual Map Picker Instead of Raw Lat/Lng */}
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
                     <Label className="text-sm font-semibold text-[#18201D]">
                       Titik Pusat Wilayah di Peta{" "}
                       <span className="text-[#DC2626]">*</span>
@@ -740,7 +740,7 @@ export function DistrictManager({
                     <button
                       type="button"
                       onClick={() => setShowManualCoords((prev) => !prev)}
-                      className="civic-link-underline-tight inline-flex items-center gap-1.5 text-sm font-semibold text-[#1B614B] hover:text-[#144B3A]"
+                      className="civic-link-underline-tight inline-flex shrink-0 items-center gap-1.5 self-start whitespace-nowrap text-sm font-semibold text-[#1B614B] hover:text-[#144B3A] sm:self-auto"
                     >
                       <SlidersHorizontal
                         className="h-3.5 w-3.5"
