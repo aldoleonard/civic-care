@@ -3,7 +3,11 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { requireRole } from "@/lib/auth-guard";
-import { getAdminDashboardAnalytics } from "@/lib/analytics";
+import {
+  getAdminDashboardAnalytics,
+  parseAnalyticsDateRange,
+} from "@/lib/analytics";
+import { DashboardDateRangeFilter } from "@/components/admin/date-range-filter";
 import {
   AUDIT_ENTITY_CONFIG,
   ROLE_BADGE_CONFIG,
@@ -53,9 +57,17 @@ function formatShortName(rawName: string): string {
   return rawName.replace(/\s*\([^)]*\)\s*/g, "").trim() || rawName;
 }
 
-export default async function AdminDashboardPage() {
+interface AdminDashboardPageProps {
+  searchParams: Promise<{ range?: string }>;
+}
+
+export default async function AdminDashboardPage({
+  searchParams,
+}: AdminDashboardPageProps) {
   const user = await requireRole(["ADMIN"]);
-  const analytics = await getAdminDashboardAnalytics();
+  const resolvedParams = await searchParams;
+  const activeRange = parseAnalyticsDateRange(resolvedParams.range);
+  const analytics = await getAdminDashboardAnalytics(activeRange);
   const { kpi } = analytics;
 
   return (
@@ -65,8 +77,8 @@ export default async function AdminDashboardPage() {
         breadcrumbs={[{ label: "Ringkasan Surveilans" }]}
       >
         <div className="space-y-10">
-          {/* Page Heading */}
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          {/* Page Heading + Global Date Range Filter */}
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div>
               <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
                 Ringkasan Operasi &amp; Surveilans
@@ -75,16 +87,19 @@ export default async function AdminDashboardPage() {
                 Pantau aduan infrastruktur, kesehatan, dan SLA Cirebon.
               </p>
             </div>
-            <Link
-              href="/admin/blog"
-              className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-3 rounded-full bg-[#1B614B] py-1.5 pl-5 pr-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:w-auto"
-            >
-              <BookOpen className="h-4 w-4" aria-hidden="true" />
-              <span>Kelola Buletin</span>
-              <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-[#14362B] px-2 text-xs font-bold leading-none tabular-nums text-white">
-                {kpi.publishedBlogCount}
-              </span>
-            </Link>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <DashboardDateRangeFilter activeRange={activeRange} />
+              <Link
+                href="/admin/blog"
+                className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-3 rounded-full bg-[#1B614B] py-1.5 pl-5 pr-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:w-auto"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <span>Kelola Buletin</span>
+                <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-[#14362B] px-2 text-xs font-bold leading-none tabular-nums text-white">
+                  {kpi.publishedBlogCount}
+                </span>
+              </Link>
+            </div>
           </div>
 
           {/* Section 1: Open Editorial 4-Column Stat Strip (Consistent 2-Font System) */}

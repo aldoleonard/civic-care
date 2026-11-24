@@ -133,7 +133,27 @@ const ORDERED_PRIORITIES: PriorityLevel[] = [
   "LOW",
 ];
 
-export async function getAdminDashboardAnalytics(): Promise<AdminDashboardAnalytics> {
+export type AnalyticsDateRange = "7d" | "30d" | "90d" | "all";
+
+export function parseAnalyticsDateRange(raw?: string): AnalyticsDateRange {
+  if (raw === "7d" || raw === "30d" || raw === "90d" || raw === "all") {
+    return raw;
+  }
+  return "all";
+}
+
+function getRangeCutoffDate(range: AnalyticsDateRange): Date | null {
+  if (range === "all") return null;
+  const days = range === "7d" ? 7 : range === "30d" ? 30 : 90;
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+}
+
+export async function getAdminDashboardAnalytics(
+  range: AnalyticsDateRange = "all"
+): Promise<AdminDashboardAnalytics> {
+  const cutoffDate = getRangeCutoffDate(range);
+  const reportDateWhere = cutoffDate ? { createdAt: { gte: cutoffDate } } : {};
+
   const [
     reports,
     categories,
@@ -143,6 +163,7 @@ export async function getAdminDashboardAnalytics(): Promise<AdminDashboardAnalyt
     feedbackAgg,
   ] = await Promise.all([
       prisma.report.findMany({
+        where: reportDateWhere,
         orderBy: { createdAt: "desc" },
         select: {
           id: true,
@@ -191,6 +212,7 @@ export async function getAdminDashboardAnalytics(): Promise<AdminDashboardAnalyt
         },
       }),
       prisma.reportFeedback.aggregate({
+        where: cutoffDate ? { report: { createdAt: { gte: cutoffDate } } } : {},
         _avg: { rating: true },
         _count: { id: true },
       }),
@@ -421,7 +443,7 @@ export async function getAdminDashboardAnalytics(): Promise<AdminDashboardAnalyt
       : Date.now();
   const anchorDate = new Date(latestReportTime);
 
-  const TREND_DAYS = 10;
+  const TREND_DAYS = range === "7d" ? 7 : 10;
   const trendMap = new Map<string, SurveillanceTrendPoint>();
   for (let offset = TREND_DAYS - 1; offset >= 0; offset -= 1) {
     const d = new Date(anchorDate.getTime() - offset * 24 * 60 * 60 * 1000);
