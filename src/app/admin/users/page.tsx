@@ -25,6 +25,8 @@ export default async function AdminUsersPage() {
       email: true,
       phone: true,
       role: true,
+      isActive: true,
+      totpEnabled: true,
       createdAt: true,
       _count: {
         select: {
@@ -42,6 +44,8 @@ export default async function AdminUsersPage() {
     email: u.email,
     phone: u.phone,
     role: u.role,
+    isActive: u.isActive,
+    totpEnabled: u.totpEnabled,
     createdAt: u.createdAt.toISOString(),
     reportsCreatedCount: u._count.reportsCreated,
     reportsHandledCount: u._count.reportsHandled,

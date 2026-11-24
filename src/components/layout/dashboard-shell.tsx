@@ -3,7 +3,13 @@
 import * as React from "react";
 import Link from "next/link";
 import type { Role } from "@prisma/client";
-import { ChevronDown, ExternalLink, LogOut, Settings } from "lucide-react";
+import {
+  ChevronDown,
+  ExternalLink,
+  LogOut,
+  Settings,
+  ShieldCheck,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROLE_BADGE_CONFIG } from "@/lib/status-meta";
 import { logoutAction } from "@/actions/auth-actions";
@@ -155,6 +161,19 @@ function TopbarUserMenu({
                 aria-hidden="true"
               />
               <span>Pengaturan Akun</span>
+            </Link>
+
+            <Link
+              href="/settings/security"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="squircle-sm flex w-full items-center gap-2.5 px-3 py-2 text-sm font-medium text-[#18201D] transition-colors hover:bg-[#F4F7F5]"
+            >
+              <ShieldCheck
+                className="h-4 w-4 text-[#6B7671]"
+                aria-hidden="true"
+              />
+              <span>Keamanan &amp; 2FA</span>
             </Link>
 
             <Link
