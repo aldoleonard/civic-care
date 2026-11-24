@@ -6,25 +6,29 @@ Proyek ini menyatukan tiga fokus utama ke dalam satu sistem: portal layanan publ
 
 ---
 
-## Tampilan Antarmuka
+## Demo Antarmuka Interaktif
 
-### Portal Publik & Peta Surveilans 40 Kecamatan
-![Halaman Utama Publik Civic Care](docs/screenshots/landing-page.png)
+[![Tonton Video Demo Civic Care Kabupaten Cirebon](docs/demo/civic-care-poster.png)](docs/demo/civic-care-showcase.webm)
 
-### Dasbor Surveilans Eksekutif (Admin)
-![Ringkasan Operasi dan Peta Surveilans Admin](docs/screenshots/admin-surveillance.png)
+> Klik gambar di atas untuk membuka video showcase animasi 22 detik ([`docs/demo/civic-care-showcase.webm`](docs/demo/civic-care-showcase.webm)) yang menampilkan alur Portal Publik 40 Kecamatan, Dasbor Surveilans Admin, Tren & Hotspot Kesehatan, Antrean Triase Petugas, dan Formulir Pelaporan Warga.
 
-### Tren Kasus Harian & Pantauan Hotspot Kesehatan
-![Tren Kasus Harian dan Hotspot Kesehatan Kabupaten Cirebon](docs/screenshots/admin-trend-hotspot.png)
+<details>
+<summary>Lihat tangkapan layar resolusi penuh per halaman (6 layar)</summary>
 
-### Antrean Penanganan Lapangan (Petugas)
-![Antrean Triase dan Filter SLA Petugas](docs/screenshots/petugas-queue.png)
+- **Portal Publik & Peta 40 Kecamatan**
+  ![Halaman Utama Publik Civic Care](docs/screenshots/landing-page.png)
+- **Dasbor Surveilans Eksekutif (Admin)**
+  ![Ringkasan Operasi dan Peta Surveilans Admin](docs/screenshots/admin-surveillance.png)
+- **Tren Kasus Harian & Pantauan Hotspot Kesehatan**
+  ![Tren Kasus Harian dan Hotspot Kesehatan Kabupaten Cirebon](docs/screenshots/admin-trend-hotspot.png)
+- **Antrean Penanganan Lapangan (Petugas)**
+  ![Antrean Triase dan Filter SLA Petugas](docs/screenshots/petugas-queue.png)
+- **Formulir Pelaporan Warga & Titik Lokasi Peta**
+  ![Formulir Buat Laporan Warga dengan Peta Interaktif](docs/screenshots/warga-lapor.png)
+- **Halaman Masuk & Akses Demo 1-Klik**
+  ![Halaman Masuk Civic Care](docs/screenshots/login-page.png)
 
-### Formulir Pelaporan Warga & Titik Lokasi Peta
-![Formulir Buat Laporan Warga dengan Peta Interaktif](docs/screenshots/warga-lapor.png)
-
-### Halaman Masuk & Akses Demo 1-Klik
-![Halaman Masuk Civic Care](docs/screenshots/login-page.png)
+</details>
 
 ---
 
