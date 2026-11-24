@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { CategoryDomain, PriorityLevel, ReportStatus } from "@prisma/client";
-import { ArrowLeft, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowLeft, Mail, MapPin, Phone, Star } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
 import {
@@ -18,6 +18,7 @@ import { BeforeAfterPhotoComparator } from "@/components/reports/before-after-co
 import { AuditTrailTimeline } from "@/components/reports/audit-trail-timeline";
 import { ReportDetailMap } from "@/components/maps/report-detail-map";
 import { OfficerActionPanel } from "@/components/petugas/officer-action-panel";
+import { CopyTicketButton } from "@/components/reports/copy-ticket-button";
 
 export const metadata: Metadata = {
   title: "Detail Laporan",
@@ -104,6 +105,8 @@ export default async function OfficerReportDetailPage({
       district: { select: { name: true, code: true } },
       reporter: { select: { name: true, email: true, phone: true } },
       assignedOfficer: { select: { name: true, email: true } },
+      feedback: { select: { rating: true, comment: true, createdAt: true } },
+      _count: { select: { supports: true } },
       auditLogs: {
         orderBy: { createdAt: "asc" },
         include: {
@@ -149,8 +152,11 @@ export default async function OfficerReportDetailPage({
             </Link>
 
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="font-mono font-bold tabular-nums text-[#14362B]">
-                {report.ticketNumber}
+              <span className="inline-flex items-center gap-1">
+                <span className="font-mono font-bold tabular-nums text-[#14362B]">
+                  {report.ticketNumber}
+                </span>
+                <CopyTicketButton ticketNumber={report.ticketNumber} />
               </span>
               <span aria-hidden="true" className="text-[#9AA8A1]">
                 ·
@@ -302,8 +308,65 @@ export default async function OfficerReportDetailPage({
                     </dd>
                   </div>
                 )}
+
+                {report._count.supports > 0 && (
+                  <div className="flex items-center justify-between gap-4 py-3">
+                    <dt className="text-[#4A5550]">Dukungan Warga</dt>
+                    <dd className="font-semibold tabular-nums text-[#1B614B]">
+                      +{report._count.supports} warga terdampak
+                    </dd>
+                  </div>
+                )}
               </dl>
             </div>
+
+            {report.feedback && (
+              <div className="squircle-lg border border-[#DCE4DF] bg-white p-6">
+                <h2 className="font-display text-lg font-bold text-[#18201D]">
+                  Penilaian Kepuasan Warga
+                </h2>
+                <div className="mt-3 flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      className={
+                        star <= report.feedback!.rating
+                          ? "h-5 w-5 fill-[#C48329] text-[#C48329]"
+                          : "h-5 w-5 text-[#CBD5CE]"
+                      }
+                      aria-hidden="true"
+                    />
+                  ))}
+                </div>
+                <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-[#14362B]">
+                  <span className="tabular-nums">
+                    {report.feedback.rating}/5
+                  </span>
+                  <span aria-hidden="true" className="text-[#9AA8A1]">
+                    ·
+                  </span>
+                  <span>
+                    {(
+                      {
+                        1: "Sangat Kurang",
+                        2: "Kurang Memuaskan",
+                        3: "Cukup Baik",
+                        4: "Memuaskan",
+                        5: "Sangat Memuaskan",
+                      } as Record<number, string>
+                    )[report.feedback.rating] ?? "Dinilai"}
+                  </span>
+                </p>
+                {report.feedback.comment && (
+                  <p className="mt-3 border-l-2 border-[#C48329] bg-[#FDF9F2] px-3.5 py-2.5 text-sm leading-relaxed text-[#2B3531]">
+                    &ldquo;{report.feedback.comment}&rdquo;
+                  </p>
+                )}
+                <p className="mt-3 text-xs tabular-nums text-[#6B7671]">
+                  Dikirim {formatDateTimeWIB(report.feedback.createdAt)}
+                </p>
+              </div>
+            )}
           </aside>
 
           {/* Left 8 Cols Open Editorial Inspection Flow */}

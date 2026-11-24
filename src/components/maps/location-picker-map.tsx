@@ -3,9 +3,11 @@
 import * as React from "react";
 import L from "leaflet";
 import {
+  CircleMarker,
   MapContainer,
   TileLayer,
   Marker,
+  Tooltip,
   useMap,
   useMapEvents,
 } from "react-leaflet";
@@ -17,10 +19,19 @@ import {
   createPickerPinIcon,
 } from "@/components/maps/map-icons";
 
+export interface PickerReferencePin {
+  id: string;
+  ticketNumber: string;
+  title: string;
+  latitude: number;
+  longitude: number;
+}
+
 export interface LocationPickerInnerProps {
   latitude: number;
   longitude: number;
   flyToTrigger: number;
+  referencePins?: PickerReferencePin[];
   onSelect: (lat: number, lng: number) => void;
 }
 
@@ -65,6 +76,7 @@ export default function LocationPickerLeafletMap({
   latitude,
   longitude,
   flyToTrigger,
+  referencePins = [],
   onSelect,
 }: LocationPickerInnerProps) {
   const pickerIcon = React.useMemo(() => createPickerPinIcon(), []);
@@ -90,6 +102,38 @@ export default function LocationPickerLeafletMap({
           longitude={longitude}
           flyToTrigger={flyToTrigger}
         />
+        {referencePins.map((pin) => (
+          <CircleMarker
+            key={pin.id}
+            center={[pin.latitude, pin.longitude]}
+            radius={7}
+            pathOptions={{
+              color: "#FFFFFF",
+              weight: 2,
+              fillColor: "#C48329",
+              fillOpacity: 0.9,
+            }}
+            eventHandlers={{
+              click: () => {
+                onSelect(pin.latitude, pin.longitude);
+              },
+            }}
+          >
+            <Tooltip direction="top" offset={[0, -6]}>
+              <div className="text-xs">
+                <p className="font-mono font-bold text-[#14362B]">
+                  {pin.ticketNumber}
+                </p>
+                <p className="max-w-[200px] truncate font-medium text-[#18201D]">
+                  {pin.title}
+                </p>
+                <p className="text-[#6B7671]">
+                  Klik titik untuk cek laporan serupa
+                </p>
+              </div>
+            </Tooltip>
+          </CircleMarker>
+        ))}
         <Marker
           position={[latitude, longitude]}
           icon={pickerIcon}

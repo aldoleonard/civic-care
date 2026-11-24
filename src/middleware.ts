@@ -72,6 +72,16 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
+  // 6. Account Settings ("/settings/*"): Any authenticated user
+  if (pathname.startsWith("/settings")) {
+    if (!isLoggedIn) {
+      const loginUrl = new URL("/login", nextUrl.origin);
+      loginUrl.searchParams.set("callbackUrl", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+    return NextResponse.next();
+  }
+
   return NextResponse.next();
 });
 

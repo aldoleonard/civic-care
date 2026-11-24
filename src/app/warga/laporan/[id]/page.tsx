@@ -17,6 +17,8 @@ import { StateMachineStepper } from "@/components/reports/state-machine-stepper"
 import { BeforeAfterPhotoComparator } from "@/components/reports/before-after-comparator";
 import { AuditTrailTimeline } from "@/components/reports/audit-trail-timeline";
 import { ReportDetailMap } from "@/components/maps/report-detail-map";
+import { ReportFeedbackCard } from "@/components/warga/report-feedback-card";
+import { CopyTicketButton } from "@/components/reports/copy-ticket-button";
 
 export const metadata: Metadata = {
   title: "Detail Laporan",
@@ -103,6 +105,8 @@ export default async function CitizenReportDetailPage({
       district: { select: { name: true, code: true } },
       reporter: { select: { name: true } },
       assignedOfficer: { select: { name: true } },
+      feedback: { select: { rating: true, comment: true } },
+      _count: { select: { supports: true } },
       auditLogs: {
         orderBy: { createdAt: "asc" },
         include: {
@@ -153,8 +157,11 @@ export default async function CitizenReportDetailPage({
             </Link>
 
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="font-mono font-bold tabular-nums text-[#14362B]">
-                {report.ticketNumber}
+              <span className="inline-flex items-center gap-1">
+                <span className="font-mono font-bold tabular-nums text-[#14362B]">
+                  {report.ticketNumber}
+                </span>
+                <CopyTicketButton ticketNumber={report.ticketNumber} />
               </span>
               <span aria-hidden="true" className="text-[#9AA8A1]">
                 ·
@@ -358,8 +365,25 @@ export default async function CitizenReportDetailPage({
                       : "Menunggu penugasan"}
                   </dd>
                 </div>
+
+                {report._count.supports > 0 && (
+                  <div className="flex items-center justify-between gap-4 py-3">
+                    <dt className="text-[#4A5550]">Dukungan Warga</dt>
+                    <dd className="text-right font-semibold tabular-nums text-[#1B614B]">
+                      +{report._count.supports} warga terdampak
+                    </dd>
+                  </div>
+                )}
               </dl>
             </div>
+
+            {report.status === "RESOLVED" &&
+              (user.role === "ADMIN" || report.reporterId === user.id) && (
+                <ReportFeedbackCard
+                  reportId={report.id}
+                  initialFeedback={report.feedback}
+                />
+              )}
 
             <div className="squircle-lg border border-[#DCE4DF] bg-white p-6">
               <div className="mb-4">

@@ -33,6 +33,8 @@ export interface ExecutiveKpiMetrics {
   publishedBlogCount: number;
   infrastructureCount: number;
   healthSanitationCount: number;
+  avgSatisfactionRating: number | null;
+  feedbackCount: number;
 }
 
 export interface CategoryBreakdownItem {
@@ -132,8 +134,14 @@ const ORDERED_PRIORITIES: PriorityLevel[] = [
 ];
 
 export async function getAdminDashboardAnalytics(): Promise<AdminDashboardAnalytics> {
-  const [reports, categories, districts, publishedBlogCount, recentLogs] =
-    await Promise.all([
+  const [
+    reports,
+    categories,
+    districts,
+    publishedBlogCount,
+    recentLogs,
+    feedbackAgg,
+  ] = await Promise.all([
       prisma.report.findMany({
         orderBy: { createdAt: "desc" },
         select: {
@@ -181,6 +189,10 @@ export async function getAdminDashboardAnalytics(): Promise<AdminDashboardAnalyt
           report: { select: { ticketNumber: true, title: true } },
           blogPost: { select: { slug: true, title: true } },
         },
+      }),
+      prisma.reportFeedback.aggregate({
+        _avg: { rating: true },
+        _count: { id: true },
       }),
     ]);
 
@@ -550,6 +562,11 @@ export async function getAdminDashboardAnalytics(): Promise<AdminDashboardAnalyt
       publishedBlogCount,
       infrastructureCount,
       healthSanitationCount,
+      avgSatisfactionRating:
+        feedbackAgg._avg.rating !== null
+          ? Number(feedbackAgg._avg.rating.toFixed(1))
+          : null,
+      feedbackCount: feedbackAgg._count.id,
     },
     reportsByCategory,
     reportsByDistrict,

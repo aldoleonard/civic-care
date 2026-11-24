@@ -9,14 +9,17 @@ import {
   ChevronDown,
   ImagePlus,
   Loader2,
+  MapPin,
   Search,
   Send,
   ShieldCheck,
+  ThumbsUp,
   Trash2,
 } from "lucide-react";
 import type { CategoryDomain } from "@prisma/client";
 import { createReportSchema } from "@/lib/validations/report";
 import { createCitizenReportAction } from "@/actions/report-actions";
+import { toggleReportSupportAction } from "@/actions/support-actions";
 import { LocationPickerWrapper } from "@/components/maps/location-picker-wrapper";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,6 +45,14 @@ export interface CreateReportFormProps {
     centerLat: number;
     centerLng: number;
   }>;
+  activeReports?: Array<{
+    id: string;
+    ticketNumber: string;
+    title: string;
+    categoryId: string;
+    latitude: number;
+    longitude: number;
+  }>;
 }
 
 interface SelectOption {
@@ -49,6 +60,17 @@ interface SelectOption {
   label: string;
   sublabel?: string;
   dotColor?: string;
+}
+
+interface NearbyReportMatch {
+  id: string;
+  ticketNumber: string;
+  title: string;
+  status: string;
+  districtName: string;
+  distanceMeters: number;
+  supportCount: number;
+  supportedByMe: boolean;
 }
 
 function SearchableDropdown({
@@ -247,6 +269,7 @@ function SearchableDropdown({
 export function CreateReportForm({
   categories,
   districts,
+  activeReports = [],
 }: CreateReportFormProps) {
   const router = useRouter();
   const [title, setTitle] = React.useState("");
@@ -268,7 +291,66 @@ export function CreateReportForm({
   const [formError, setFormError] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
+  const [nearbyMatches, setNearbyMatches] = React.useState<NearbyReportMatch[]>(
+    []
+  );
+  const [supportingId, setSupportingId] = React.useState<string | null>(null);
+
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    if (!categoryId || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      setNearbyMatches([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({
+          lat: String(latitude),
+          lng: String(longitude),
+          categoryId,
+        });
+        const res = await fetch(`/api/reports/nearby?${params.toString()}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as { matches?: NearbyReportMatch[] };
+        setNearbyMatches(data.matches ?? []);
+      } catch {
+        // Ignore abort or transient network errors
+      }
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [categoryId, latitude, longitude]);
+
+  const handleToggleSupport = async (reportId: string) => {
+    setSupportingId(reportId);
+    try {
+      const res = await toggleReportSupportAction(reportId);
+      if (res.success && typeof res.supportCount === "number") {
+        setNearbyMatches((prev) =>
+          prev.map((m) =>
+            m.id === reportId
+              ? {
+                  ...m,
+                  supportCount: res.supportCount ?? m.supportCount,
+                  supportedByMe: Boolean(res.supported),
+                }
+              : m
+          )
+        );
+      }
+    } finally {
+      setSupportingId(null);
+    }
+  };
 
   const categoryOptions: SelectOption[] = React.useMemo(
     () =>
@@ -288,6 +370,20 @@ export function CreateReportForm({
         sublabel: dist.code,
       })),
     [districts]
+  );
+
+  const categoryReferencePins = React.useMemo(
+    () =>
+      activeReports
+        .filter((r) => r.categoryId === categoryId)
+        .map((r) => ({
+          id: r.id,
+          ticketNumber: r.ticketNumber,
+          title: r.title,
+          latitude: r.latitude,
+          longitude: r.longitude,
+        })),
+    [activeReports, categoryId]
   );
 
   const handleDistrictChange = (nextId: string) => {
@@ -380,11 +476,11 @@ export function CreateReportForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12"
+      className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12"
       noValidate
     >
       {/* Left 7 Cols: Structured Editorial Form */}
-      <div className="squircle-lg space-y-6 border border-[#DCE4DF] bg-white p-6 sm:p-7 lg:col-span-7">
+      <div className="squircle-lg flex h-full flex-col gap-6 border border-[#DCE4DF] bg-white p-6 sm:p-7 lg:col-span-7">
         <div className="border-b border-[#EEF2EF] pb-5">
           <h2 className="font-display text-xl font-bold text-[#18201D]">
             Informasi Laporan
@@ -405,6 +501,85 @@ export function CreateReportForm({
             untuk penanganan layanan publik dan pemetaan risiko wilayah.
           </p>
         </div>
+
+        {nearbyMatches.length > 0 && (
+          <div className="squircle-md border border-[#F1DEC4] border-l-[3px] border-l-[#C48329] bg-[#FDF9F2] p-4">
+            <div className="flex items-start gap-2.5">
+              <MapPin
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#C48329]"
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-[#6E450F]">
+                  Laporan Serupa Terdeteksi di Radius 150 Meter
+                </p>
+                <p className="mt-0.5 text-xs leading-[1.55] text-[#7D5521] sm:text-sm">
+                  Anda dapat langsung mendukung laporan warga berikut agar
+                  prioritas penanganannya meningkat, atau tetap lanjutkan
+                  mengirim laporan baru.
+                </p>
+              </div>
+            </div>
+
+            <ul className="mt-3 space-y-2.5">
+              {nearbyMatches.map((match) => {
+                const isBusy = supportingId === match.id;
+                return (
+                  <li
+                    key={match.id}
+                    className="squircle-sm flex flex-col justify-between gap-3 border border-[#EEDBC1] bg-white p-3 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-center gap-2 text-xs text-[#6B7671]">
+                        <span className="font-mono font-semibold tabular-nums text-[#14362B]">
+                          {match.ticketNumber}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">
+                          ~{match.distanceMeters} m
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{match.districtName}</span>
+                      </p>
+                      <p className="mt-0.5 truncate text-sm font-semibold text-[#18201D]">
+                        {match.title}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => void handleToggleSupport(match.id)}
+                      className={cn(
+                        "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] disabled:opacity-60",
+                        match.supportedByMe
+                          ? "border-[#1B614B] bg-[#1B614B] text-white"
+                          : "border-[#DCE4DF] bg-white text-[#14362B] hover:border-[#1B614B] hover:bg-[#F2F7F4]"
+                      )}
+                    >
+                      {isBusy ? (
+                        <Loader2
+                          className="h-3.5 w-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <ThumbsUp
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>
+                        {match.supportedByMe
+                          ? `Didukung (${match.supportCount})`
+                          : `Saya Juga Terdampak (${match.supportCount})`}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
 
         {formError && (
           <Alert variant="destructive">
@@ -511,7 +686,7 @@ export function CreateReportForm({
           </div>
         </div>
 
-        <div className="flex flex-col-reverse gap-3 border-t border-[#EEF2EF] pt-5 sm:flex-row sm:justify-end">
+        <div className="mt-auto flex flex-col-reverse gap-3 border-t border-[#EEF2EF] pt-5 sm:flex-row sm:justify-end">
           <Link href="/warga/dashboard" className="w-full sm:w-auto">
             <Button
               type="button"
@@ -543,8 +718,8 @@ export function CreateReportForm({
         </div>
       </div>
 
-      {/* Right 5 Cols: Sticky Map Location Picker + Field Evidence Dropzone */}
-      <div className="space-y-6 lg:sticky lg:top-24 lg:col-span-5">
+      {/* Right 5 Cols: Map Location Picker + Field Evidence Dropzone */}
+      <div className="flex h-full flex-col gap-6 lg:col-span-5">
         <div className="squircle-lg space-y-4 border border-[#DCE4DF] bg-white p-6">
           <div>
             <h2 className="font-display text-lg font-bold text-[#18201D]">
@@ -560,6 +735,7 @@ export function CreateReportForm({
             latitude={latitude}
             longitude={longitude}
             flyToTrigger={flyToTrigger}
+            referencePins={categoryReferencePins}
             onChange={(lat, lng, shouldFly) => {
               setLatitude(lat);
               setLongitude(lng);
@@ -570,7 +746,7 @@ export function CreateReportForm({
           />
         </div>
 
-        <div className="squircle-lg space-y-4 border border-[#DCE4DF] bg-white p-6">
+        <div className="squircle-lg flex flex-1 flex-col gap-4 border border-[#DCE4DF] bg-white p-6">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="font-display text-lg font-bold text-[#18201D]">
@@ -628,7 +804,7 @@ export function CreateReportForm({
             <label
               htmlFor="citizenEvidenceInput"
               className={cn(
-                "squircle-md flex cursor-pointer flex-col items-center justify-center border border-dashed px-5 py-9 text-center transition-colors",
+                "squircle-md flex flex-1 cursor-pointer flex-col items-center justify-center border border-dashed px-5 py-9 text-center transition-colors",
                 fileError
                   ? "border-[#FCA5A5] bg-[#FEF2F2]/60"
                   : "border-[#CBD5CE] bg-[#FAFBF9] hover:border-[#1B614B] hover:bg-[#F2F7F4]"

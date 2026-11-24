@@ -10,6 +10,7 @@ import {
   saveUploadedFile,
   removeUploadedFileSafe,
 } from "@/lib/upload-service";
+import { createNotificationsForRolesInTx } from "@/lib/notifications";
 
 export interface CreateCitizenReportResult {
   success: boolean;
@@ -123,6 +124,19 @@ export async function createCitizenReportAction(
           note: `Laporan kasus baru dibuat oleh warga di ${district.name} (${category.name}).`,
         },
       });
+
+      await createNotificationsForRolesInTx(
+        tx,
+        ["PETUGAS", "ADMIN"],
+        {
+          reportId: report.id,
+          type: "REPORT_CREATED",
+          title: `Laporan baru masuk: ${report.ticketNumber}`,
+          message: `${parsed.data.title} (${category.name}, ${district.name}) menunggu verifikasi.`,
+          href: `/petugas/laporan/${report.id}`,
+        },
+        user.id
+      );
 
       return report;
     });
