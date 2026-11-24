@@ -1,131 +1,151 @@
-# CivicCare — Platform CivicTech Terpadu: Pengaduan Layanan Publik, Manajemen Work Order, Surveilans Kesehatan & Buletin Resmi Kabupaten Cirebon
+# Civic Care Kabupaten Cirebon
 
-**CivicCare** is a unified, production-grade Hybrid CivicTech full-stack web platform scoped to **Kabupaten Cirebon (Cirebon Regency, West Java, Indonesia)**. It combines a **citizen public complaint portal**, an **internal agency ticket-based work order / project management system**, an **integrated disease & environmental sanitation spatial surveillance dashboard**, and a **secure official public information & health bulletin blog** inside one cohesive architecture:
+Aplikasi web layanan pengaduan warga, manajemen penanganan lapangan berbasis SLA, surveilans spasial penyakit dan sanitasi, serta publikasi buletin resmi untuk 40 kecamatan di Kabupaten Cirebon.
 
-1. **Web Programming (*Pemrograman Web*):** Modern Next.js 15 App Router architecture with React 19, strict TypeScript (`strict: true`), official CLI-installed `shadcn/ui` Sidebar & Chart primitives, responsive mobile-first layouts (`375px` / `768px` / `1280px+`), SSR-safe OpenStreetMap spatial mapping (`React-Leaflet`) with **Dual-Domain toggles** (`Semua Domain`, `Infrastruktur Publik`, `Penyakit & Sanitasi`), and server-aggregated analytics (`Recharts`).
-2. **Project Management — Work Orders & Disease Surveillance (*Manajemen Proyek & Surveilans*):** Uses a single unified engine with `CategoryDomain` (`INFRASTRUCTURE` | `HEALTH_SANITATION`) to manage both public infrastructure hazards and disease/environmental sanitation risks—featuring a deterministic 5-stage Finite-State Machine (`SUBMITTED → VERIFIED → IN_PROGRESS → RESOLVED` / `REJECTED`), severity `PriorityLevel` (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`), assigned Field Officer (PIC), SLA target deadlines (`targetDate`), SLA compliance telemetry, and mandatory resolution proof photos.
-3. **Web Security & Official Blog (*Keamanan Web & Blog*):** Defense-in-depth OWASP Top 10 controls (see [SECURITY.md](./SECURITY.md)), Edge + Server Action RBAC guards, strict anti-IDOR ownership verification, hardened `<= 2MB` local upload validation (MIME whitelist + magic-bytes inspection + UUID renaming + path traversal guard), an XSS-safe Markdown official bulletin CMS (`/admin/blog/*`) + public portal (`/blog`, `/blog/[slug]`), and an immutable transactional security `AuditLog` ledger (`/admin/audit-logs`).
+Proyek ini menyatukan kebutuhan dari tiga mata kuliah ke dalam satu sistem yang saling terhubung: layanan pemerintahan berbasis transparansi publik, dashboard pemantauan sebaran penyakit dan sanitasi wilayah, serta penerapan kontrol keamanan aplikasi web sesuai praktik OWASP.
 
 ---
 
-## Geographic Scope: Kabupaten Cirebon
+## Ringkasan Cakupan
 
-- **Default Leaflet Map Viewport:** Center `(-6.7400, 108.5100)` at zoom `11`, with automatic fly-to zoom `14` when selecting a specific sub-district (*Kecamatan*).
-- **Seeded Priority Sub-Districts (5 Representative *Kecamatan* out of 40):**
-  - `KEC-01` — **Kecamatan Sumber** `(-6.7623, 108.4810)` *(Regency Capital / Central)*
-  - `KEC-02` — **Kecamatan Kedawung** `(-6.7128, 108.5322)` *(Central-Urban Corridor)*
-  - `KEC-03` — **Kecamatan Palimanan** `(-6.7082, 108.4267)` *(Western Corridor)*
-  - `KEC-04` — **Kecamatan Arjawinangun** `(-6.6458, 108.4092)` *(North-West Hub)*
-  - `KEC-05` — **Kecamatan Lemahabang** `(-6.8275, 108.6275)` *(Eastern Regency Hub)*
+Di sisi publik, warga dapat membuka peta sebaran laporan Kabupaten Cirebon, memantau persentase penyelesaian SLA, membaca buletin edukasi resmi, serta melacak progres tiket (`CC-YYYYMMDD-XXXX`) tanpa perlu masuk terlebih dahulu.
+
+Untuk pemantauan penyakit dan sanitasi, dashboard memisahkan domain Infrastruktur Publik dari Penyakit & Sanitasi (DBD, ISPA, sanitasi air). Admin dapat melihat sebaran titik pada peta 40 kecamatan, membaca grafik tren harian 10 hari, serta memantau daftar kecamatan berstatus Siaga atau Waspada berdasarkan jumlah kasus aktif.
+
+Untuk keamanan perangkat lunak, seluruh rute dilindungi kontrol akses berbasis peran (RBAC) di Edge Middleware sekaligus verifikasi ulang di Server Component dan Server Action. Detail tiket warga memeriksa kepemilikan data untuk mencegah IDOR, unggahan gambar diperiksa hingga *magic bytes*, artikel buletin dirender bebas XSS, ekspor CSV disanitasi dari *formula injection*, header keamanan HTTP dipasang pada konfigurasi Next.js, dan setiap perubahan status tercatat permanen di `AuditLog`.
 
 ---
 
-## Core Architectural & Security Highlights
+## Fitur Berdasarkan Peran
 
-- **Defense-in-Depth RBAC & Anti-IDOR (`src/middleware.ts`, `src/lib/auth-guard.ts`):**
-  - Edge-compatible Auth.js v5 (`src/auth.config.ts` & `src/auth.ts`) guards `/warga/*`, `/petugas/*`, and `/admin/*` at the middleware layer.
-  - Every Server Component and Server Action re-verifies role authorization via `requireRole([...])`.
-  - Citizen detail routes (`/warga/laporan/[id]`) enforce strict ownership (`report.reporterId === session.user.id`) to prevent Horizontal IDOR (`OWASP A01`).
-- **Deterministic Disease Project FSM (`src/lib/ticket-fsm.ts`):**
-  - `SUBMITTED → VERIFIED` *(assigns Field Officer PIC, `PriorityLevel`, and SLA `targetDate`)* or `REJECTED` *(mandatory reason ≥ 15 chars)*.
-  - `VERIFIED → IN_PROGRESS` *(field intervention dispatch)*.
-  - `IN_PROGRESS → RESOLVED` *(mandatory proof photo ≤ 2MB + intervention note ≥ 15 chars)*.
-  - `RESOLVED` and `REJECTED` are strictly terminal and immutable.
-- **XSS-Safe Official Health Blog CMS (`/admin/blog/*` & `/blog/*`):**
-  - Admin-only creation, editing, publishing, and archiving with strict kebab-case slug regex (`/^[a-z0-9]+(?:-[a-z0-9]+)*$/`) and optional `<= 2MB` cover image upload (`public/uploads/blog/`).
-  - Rendered via `SafeMarkdownRenderer` (`react-markdown` **without** `rehype-raw` and **zero** `dangerouslySetInnerHTML`) plus protocol sanitization blocking `javascript:` / `data:` URLs (`OWASP A03`).
-  - Public `/blog` and `/blog/[slug]` strictly query `status: "PUBLISHED"` (returning HTTP 404 for `DRAFT` or `ARCHIVED` posts).
-- **Hardened Local File Upload Pipeline (`src/lib/upload-service.ts`):**
-  - Server-side validation of MIME whitelist (`image/jpeg`, `image/png`, `image/webp`), binary magic-byte header verification, hard `2MB` (`2,097,152` bytes) cap, `crypto.randomUUID()` filename sanitization, and `path.resolve` traversal guards (`OWASP A04 / A08`).
-- **Atomic Immutable Security Audit Ledger (`/admin/audit-logs`):**
-  - All mutations across `REPORT`, `BLOG_POST`, and `MASTER_DATA` execute inside `prisma.$transaction`, writing permanent read-only `AuditLog` entries filterable by keyword, entity type, and actor role (`OWASP A09`).
+| Peran | Rute | Kemampuan |
+| :--- | :--- | :--- |
+| Publik | `/`, `/blog`, `/blog/[slug]` | Membuka peta sebaran laporan Cirebon, memeriksa statistik penyelesaian SLA, melacak nomor tiket, dan membaca buletin resmi. |
+| Warga | `/warga/dashboard`, `/warga/lapor`, `/warga/laporan/[id]` | Mengirim laporan dengan pin peta 40 kecamatan dan foto lapangan (maks. 2 MB), menyaring status tiket pribadi, dan melihat bukti foto sebelum-sesudah penanganan. |
+| Petugas | `/petugas/queue`, `/petugas/laporan/[id]` | Menyaring antrean berdasarkan domain, status, prioritas, kecamatan, dan kategori; memverifikasi tiket sambil mengunci prioritas serta tenggat SLA; menolak laporan disertai alasan; memperbarui progres lapangan; mengunggah bukti selesai; dan mengunduh rekap CSV. |
+| Admin | `/admin/dashboard`, `/admin/blog`, `/admin/master/*`, `/admin/users`, `/admin/audit-logs` | Memantau KPI surveilans, grafik tren harian, hotspot kesehatan, dan sebaran wilayah; menyusun buletin melalui editor WYSIWYG (Tiptap); mengelola master kategori, master 40 wilayah kecamatan, serta akun pengguna; dan memeriksa atau mengekspor Log Audit Keamanan. |
 
 ---
 
-## Tech Stack Summary
+## Alur Status Penanganan
 
-| Layer | Technology |
+Transisi status laporan dijaga oleh aturan deterministik pada `src/lib/ticket-fsm.ts`:
+
+```text
+SUBMITTED (Menunggu Verifikasi)
+  ├─> VERIFIED (Terverifikasi, menetapkan prioritas dan target SLA)
+  │     └─> IN_PROGRESS (Sedang Ditangani Petugas)
+  │           └─> RESOLVED (Selesai, wajib foto bukti dan catatan resmi)
+  └─> REJECTED (Ditolak, wajib alasan minimal 15 karakter)
+```
+
+Tiket yang sudah berstatus `RESOLVED` atau `REJECTED` bersifat final dan tidak dapat dibuka kembali.
+
+---
+
+## Kontrol Keamanan
+
+| Aspek | Implementasi | Berkas Terkait |
+| :--- | :--- | :--- |
+| Autentikasi & RBAC | Auth.js v5 (sesi JWT), hashing `bcryptjs`, pembatasan rute di Middleware, dan `requireRole()` di Server Component serta Server Action. | `src/middleware.ts`, `src/auth.ts`, `src/lib/auth-guard.ts` |
+| Anti-IDOR (OWASP A01) | Warga hanya diizinkan membaca tiket miliknya (`report.reporterId === session.user.id`); percobaan akses tiket lain dialihkan ke `/unauthorized`. | `src/app/warga/laporan/[id]/page.tsx` |
+| HTTP Security Headers | `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, dan `Permissions-Policy`. | `next.config.mjs` |
+| Proteksi Login & Daftar | Field honeypot, pembatasan laju permintaan, Google reCAPTCHA atau tantangan keamanan bawaan, serta pesan reset sandi anti-enumerasi akun. | `src/lib/security/auth-guard.ts`, `src/actions/auth-actions.ts` |
+| Validasi Unggahan | Whitelist MIME (`JPG`, `PNG`, `WEBP`), verifikasi *magic bytes* biner, batas ukuran 2 MB, penamaan `crypto.randomUUID()`, dan penjagaan *path traversal*. | `src/lib/upload-service.ts` |
+| Anti-XSS Buletin | Konten dari editor WYSIWYG Tiptap dikonversi ke Markdown bersih dan dirender lewat `react-markdown` tanpa `rehype-raw` maupun `dangerouslySetInnerHTML`. | `src/lib/rich-text-markdown.ts`, `src/components/blog/safe-markdown-renderer.tsx` |
+| Anti-CSV Injection & Audit | Penyaringan karakter awal formula (`=`, `+`, `-`, `@`) pada ekspor CSV khusus peran berwenang, serta pencatatan seluruh mutasi ke `AuditLog` dalam transaksi Prisma. | `src/lib/security/csv-export.ts`, `src/app/api/export/*` |
+
+---
+
+## Teknologi
+
+| Lapisan | Teknologi |
 | :--- | :--- |
-| **Framework & Language** | Next.js 15 (App Router), React 19, TypeScript (`strict: true`) |
-| **UI & Design System** | Tailwind CSS, official `shadcn/ui` primitives (`Sidebar`, `Table`, `Card`, `Tabs`, `Chart`, `Dialog`, `Sheet`), Lucide Icons (`DESIGN_SYSTEM.md`) |
-| **Database & ORM** | PostgreSQL 16 (Docker Compose) + Prisma ORM v6 |
-| **Auth & Security** | Auth.js (NextAuth v5 Beta), JWT Session Strategy, `bcryptjs`, Zod Dual Validation, OWASP Top 10 Blueprint (`SECURITY.md`) |
-| **Geospatial Mapping** | Leaflet, React-Leaflet, OpenStreetMap Tile Layer (SSR-isolated via `next/dynamic`) |
-| **Executive Analytics** | `shadcn/ui` `ChartContainer` + Recharts (BarChart, Donut PieChart, SLA Telemetry) |
-| **Safe Blog Rendering** | `react-markdown` (no `rehype-raw`, zero `dangerouslySetInnerHTML`) |
-| **Local Asset Storage** | `public/uploads/{reports,resolutions,blog}/` |
+| Framework & Bahasa | Next.js 15 (App Router), React 19, TypeScript (`strict: true`) |
+| Antarmuka | Tailwind CSS, Radix UI / shadcn primitives, Lucide Icons |
+| Basis Data & ORM | PostgreSQL 16 (Docker Compose), Prisma ORM v6 |
+| Autentikasi & Validasi | Auth.js (NextAuth v5 Beta), `bcryptjs`, Zod, React Hook Form |
+| Peta Spasial | Leaflet, React-Leaflet, OpenStreetMap |
+| Editor Buletin | Tiptap WYSIWYG, `react-markdown` |
 
 ---
 
-## Local Setup & Execution Guide
+## Menjalankan Proyek di Komputer Lokal
 
-### Prerequisites
-- Node.js `v20+` and `npm`
-- Docker & Docker Compose
+### Prasyarat
+- Node.js 20 atau lebih baru
+- Docker dan Docker Compose
 
-### Step-by-Step Commands
+### Langkah Instalasi
 
-1. **Start PostgreSQL 16 in Docker:**
+1. Clone repositori dan masuk ke direktori proyek:
+   ```bash
+   git clone <url-repositori-anda>
+   cd civiccare
+   ```
+
+2. Jalankan PostgreSQL 16 melalui Docker Compose:
    ```bash
    docker compose up -d
    ```
-   *(Verify container health with `docker ps` — container `civiccare-db` on port `5432`.)*
 
-2. **Install Dependencies:**
+3. Pasang dependensi:
    ```bash
    npm install
    ```
 
-3. **Configure Environment Variables:**
-   Copy `.env.example` to `.env` (pre-configured for local Docker PostgreSQL):
+4. Salin berkas konfigurasi environment:
    ```bash
    cp .env.example .env
    ```
+   Untuk pengujian lokal, nilai bawaan pada `.env.example` sudah cukup agar aplikasi berjalan. Google OAuth dan reCAPTCHA bersifat opsional; bila dikosongkan, halaman masuk memakai tantangan keamanan bawaan. Jika suatu saat di-deploy ke server publik, ganti `AUTH_SECRET` dengan kunci acak (`openssl rand -base64 32`) dan ubah kata sandi seluruh akun bawaan.
 
-4. **Push Prisma Schema & Seed the Hybrid Kabupaten Cirebon Dataset:**
+5. Terapkan skema basis data dan jalankan seeder data awal Kabupaten Cirebon:
    ```bash
    npx prisma db push
-   npx prisma db seed
+   npm run db:seed
    ```
-   *The idempotent seeder creates 4 accounts, 6 hybrid categories (`3 INFRASTRUCTURE` + `3 HEALTH_SANITATION`), 5 Kabupaten Cirebon priority sub-districts, 18 geospatial work orders & surveillance projects (`9 INFRASTRUCTURE` + `9 HEALTH_SANITATION`) distributed across all 5 FSM statuses & 4 priorities with SLA target dates, 5 official bulletins (`4 PUBLISHED`, `1 DRAFT`), synchronized `AuditLog` entries, and local SVG imagery.*
+   Seeder bersifat idempoten dan mengisi 4 akun demo, 6 kategori layanan (3 Infrastruktur dan 3 Kesehatan & Sanitasi), seluruh 40 kecamatan resmi Kabupaten Cirebon (`KEC-01` hingga `KEC-40`), 18 laporan lintas status dan prioritas, 5 buletin resmi, serta catatan audit awal.
 
-5. **Run the Development Server:**
+6. Jalankan server pengembangan:
    ```bash
    npm run dev
    ```
-   Open [http://localhost:3000](http://localhost:3000) to explore the public Kabupaten Cirebon dual-domain surveillance map & official bulletins, or visit [http://localhost:3000/login](http://localhost:3000/login) for **1-Click Demo Login**.
+   Buka [http://localhost:3000](http://localhost:3000) untuk melihat halaman publik, atau [http://localhost:3000/login](http://localhost:3000/login) untuk masuk menggunakan kartu demo satu klik.
 
 ---
 
-## Pre-Seeded Demo Accounts
+## Akun Demo
 
-All demo accounts share the password `Password123!` and are wired into **1-Click Demo Login** cards on `/login`:
+Seluruh akun bawaan menggunakan kata sandi `Password123!`:
 
-| Role | Name | Email | Default Redirect | Core Capabilities to Verify |
-| :--- | :--- | :--- | :--- | :--- |
-| **`WARGA`** | Budi Santoso (Warga Kab. Cirebon) | `warga@civiccare.id` | `/warga/dashboard` | Submit infrastructure or disease/sanitation reports with interactive Kabupaten Cirebon map pin (`/warga/lapor`), upload `<= 2MB` photo, track SLA & timeline (`/warga/laporan/[id]`). |
-| **`PETUGAS`** | Andi Pratama (Petugas Lapangan Kab. Cirebon) | `petugas@civiccare.id` | `/petugas/queue` | Filter work orders by domain/status/priority/kecamatan, verify with Priority + PIC + SLA deadline, reject with reason, transition to `IN_PROGRESS`, resolve with proof photo (`/petugas/laporan/[id]`). |
-| **`ADMIN`** | Rina Wijaya (Admin Command Center Kab. Cirebon) | `admin@civiccare.id` | `/admin/dashboard` | Monitor cross-domain executive KPIs & SLA compliance, multi-status dual-domain map & `shadcn/ui` Recharts analytics, publish Markdown bulletins (`/admin/blog`), manage Hybrid Master Data (`/admin/master/*`), and inspect the immutable security ledger (`/admin/audit-logs`). |
+| Peran | Nama | Email | Rute Awal |
+| :--- | :--- | :--- | :--- |
+| `ADMIN` | Rina Wijaya | `admin@civiccare.id` | `/admin/dashboard` |
+| `PETUGAS` | Andi Pratama | `petugas@civiccare.id` | `/petugas/queue` |
+| `WARGA` | Budi Santoso | `warga@civiccare.id` | `/warga/dashboard` |
+| `WARGA` | Siti Aminah | `siti.warga@civiccare.id` | `/warga/dashboard` |
 
 ---
 
-## Useful npm Scripts
+## Daftar Perintah
 
-| Command | Purpose |
+| Perintah | Keterangan |
 | :--- | :--- |
-| `npm run dev` | Start Next.js development server |
-| `npm run build` | Build production bundle & verify SSR/linting/types |
-| `npm run typecheck` | Run `tsc --noEmit` in strict mode |
-| `npm run db:up` / `db:down` | Start / stop Docker PostgreSQL container |
-| `npm run db:push` | Sync `prisma/schema.prisma` to PostgreSQL |
-| `npm run db:seed` | Run idempotent Kabupaten Cirebon database seeder (`prisma/seed.ts`) |
-| `npm run db:studio` | Launch Prisma Studio database inspector |
+| `npm run dev` | Menjalankan server pengembangan Next.js |
+| `npm run build` | Membangun bundle produksi |
+| `npm run typecheck` | Memeriksa tipe TypeScript (`tsc --noEmit`) |
+| `npm run lint` | Menjalankan pemeriksaan ESLint |
+| `npm run db:up` / `npm run db:down` | Menyalakan atau menghentikan kontainer PostgreSQL |
+| `npm run db:push` | Menyinkronkan skema Prisma ke PostgreSQL |
+| `npm run db:seed` | Mengisi data awal 40 kecamatan dan contoh laporan |
+| `npm run db:studio` | Membuka Prisma Studio di browser |
 
 ---
 
-## Governance & Engineering Blueprints
+## Dokumen Rancangan
 
-- [PRD.md](./PRD.md) — Unified 3-Pillar Product Requirements, Kabupaten Cirebon Scope, Routes & RBAC Matrix
-- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) — Calm, Authentic Civic Health Craft (`shadcn/ui` & Responsive Specifications)
-- [AGENT_RULES.md](./AGENT_RULES.md) — Non-Negotiable Engineering Constitution & Architectural Invariants
-- [SECURITY.md](./SECURITY.md) — OWASP Top 10 Threat Model, Privacy Policy, Blog Security Spec & Verifiable Test Cases (`SEC-TC-01`..`SEC-TC-08`)
+- [PRD.md](./PRD.md) : Spesifikasi fitur, cakupan Kabupaten Cirebon, dan matriks rute RBAC
+- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) : Aturan tipografi, warna, dan konsistensi komponen
+- [SECURITY.md](./SECURITY.md) : Model ancaman OWASP Top 10 dan skenario pengujian keamanan
+- [AGENT_RULES.md](./AGENT_RULES.md) : Batasan arsitektur dan konvensi kode
