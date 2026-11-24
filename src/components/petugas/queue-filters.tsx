@@ -36,6 +36,7 @@ export interface QueueFiltersProps {
   activeStatus: string;
   activeDomain: string;
   activePriority: string;
+  activeSla: string;
   activeDistrictId: string;
   activeCategoryId: string;
   activeSearch: string;
@@ -160,7 +161,7 @@ function QueueDropdown({
           role="listbox"
           aria-label={ariaLabel}
           className={cn(
-            "squircle-md absolute top-[calc(100%+6px)] z-30 max-h-[212px] w-max min-w-full max-w-[min(320px,calc(100vw-2rem))] overflow-y-auto overflow-x-hidden overscroll-contain border border-[#DCE4DF] bg-white p-1.5 shadow-[0_10px_28px_-4px_rgba(14,38,30,0.14)]",
+            "squircle-md absolute top-[calc(100%+6px)] z-30 max-h-[248px] w-max min-w-full max-w-[min(320px,calc(100vw-2rem))] overflow-y-auto overflow-x-hidden overscroll-contain border border-[#DCE4DF] bg-white p-1.5 shadow-[0_10px_28px_-4px_rgba(14,38,30,0.14)]",
             align === "right" ? "right-0" : "left-0"
           )}
         >
@@ -210,6 +211,7 @@ export function QueueFilters({
   activeStatus,
   activeDomain,
   activePriority,
+  activeSla,
   activeDistrictId,
   activeCategoryId,
   activeSearch,
@@ -250,6 +252,7 @@ export function QueueFilters({
     activeStatus !== "ALL" ||
     Boolean(activeDomain) ||
     Boolean(activePriority) ||
+    Boolean(activeSla) ||
     Boolean(activeDistrictId) ||
     Boolean(activeCategoryId) ||
     Boolean(activeSearch);
@@ -266,6 +269,15 @@ export function QueueFilters({
         value: p,
         label: `Prioritas ${PRIORITY_LEVEL_CONFIG[p].label}`,
       })),
+    ],
+    []
+  );
+
+  const slaOptions = React.useMemo(
+    () => [
+      { value: "", label: "Semua SLA" },
+      { value: "BREACHED", label: "Lewat Tenggat" },
+      { value: "DUE_SOON", label: "Tenggat < 24 Jam" },
     ],
     []
   );
@@ -394,13 +406,21 @@ export function QueueFilters({
           )}
         </form>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:flex xl:items-center">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:flex xl:items-center">
           <QueueDropdown
             ariaLabel="Filter prioritas"
             value={activePriority}
             options={priorityOptions}
             onChange={(val) => updateParams({ priority: val || null })}
-            className="w-full xl:w-[178px]"
+            className="w-full xl:w-[168px]"
+          />
+
+          <QueueDropdown
+            ariaLabel="Filter status SLA"
+            value={activeSla}
+            options={slaOptions}
+            onChange={(val) => updateParams({ sla: val || null })}
+            className="w-full xl:w-[164px]"
           />
 
           <QueueDropdown
@@ -408,7 +428,7 @@ export function QueueFilters({
             value={activeDistrictId}
             options={districtOptions}
             onChange={(val) => updateParams({ districtId: val || null })}
-            className="w-full xl:w-[190px]"
+            className="w-full xl:w-[178px]"
           />
 
           <QueueDropdown
@@ -417,7 +437,7 @@ export function QueueFilters({
             options={categoryOptions}
             onChange={(val) => updateParams({ categoryId: val || null })}
             align="right"
-            className="w-full xl:w-[210px]"
+            className="w-full xl:w-[196px]"
           />
 
           {hasActiveFilters && (
@@ -427,7 +447,7 @@ export function QueueFilters({
                 setSearchValue("");
                 router.push(pathname);
               }}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#1B614B] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:col-span-3 xl:w-auto"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#1B614B] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:col-span-2 lg:col-span-4 xl:w-auto"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Reset Filter</span>
