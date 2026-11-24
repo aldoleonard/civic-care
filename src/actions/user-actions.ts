@@ -160,3 +160,71 @@ export async function updateUserRoleAction(
     };
   }
 }
+
+export async function toggleUserActiveAction(
+  userId: string,
+  nextActive: boolean
+): Promise<UserAdminActionResult> {
+  const admin = await requireRole(["ADMIN"]);
+
+  if (userId === admin.id && !nextActive) {
+    return {
+      success: false,
+      error: "Anda tidak dapat menonaktifkan akun Admin yang sedang digunakan.",
+    };
+  }
+
+  const target = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, name: true, email: true, isActive: true },
+  });
+
+  if (!target) {
+    return {
+      success: false,
+      error: "Pengguna tidak ditemukan.",
+    };
+  }
+
+  if (target.isActive === nextActive) {
+    return {
+      success: true,
+      message: "Status akun pengguna tidak berubah.",
+    };
+  }
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: target.id },
+        data: { isActive: nextActive },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          entityType: AuditEntityType.MASTER_DATA,
+          actorId: admin.id,
+          action: nextActive ? "USER_ACTIVATED" : "USER_DEACTIVATED",
+          previousState: target.isActive ? "ACTIVE" : "INACTIVE",
+          newState: nextActive ? "ACTIVE" : "INACTIVE",
+          note: `Admin ${nextActive ? "mengaktifkan kembali" : "menonaktifkan"} akun ${target.name} (${target.email}).`,
+        },
+      });
+    });
+
+    revalidatePath("/admin/users");
+    revalidatePath("/admin/audit-logs");
+    return {
+      success: true,
+      message: nextActive
+        ? `Akun ${target.name} telah diaktifkan kembali.`
+        : `Akun ${target.name} telah dinonaktifkan.`,
+    };
+  } catch (err) {
+    console.error("[toggleUserActiveAction] Failed:", err);
+    return {
+      success: false,
+      error: "Terjadi kesalahan saat mengubah status akun.",
+    };
+  }
+}

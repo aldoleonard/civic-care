@@ -11,6 +11,7 @@ import {
   removeUploadedFileSafe,
 } from "@/lib/upload-service";
 import { createNotificationsForRolesInTx } from "@/lib/notifications";
+import { evaluateCitizenReportQuota } from "@/lib/report-rate-limit";
 
 export interface CreateCitizenReportResult {
   success: boolean;
@@ -32,6 +33,50 @@ export async function createCitizenReportAction(
   formData: FormData
 ): Promise<CreateCitizenReportResult> {
   const user = await requireRole(["WARGA", "ADMIN"]);
+
+  if (user.role === "WARGA") {
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const [dbUser, recentHourCount, rejectedLast30DaysCount] =
+      await Promise.all([
+        prisma.user.findUnique({
+          where: { id: user.id },
+          select: { isActive: true },
+        }),
+        prisma.report.count({
+          where: {
+            reporterId: user.id,
+            createdAt: { gte: oneHourAgo },
+          },
+        }),
+        prisma.report.count({
+          where: {
+            reporterId: user.id,
+            status: ReportStatus.REJECTED,
+            rejectedAt: { gte: thirtyDaysAgo },
+          },
+        }),
+      ]);
+
+    if (!dbUser?.isActive) {
+      return {
+        success: false,
+        error:
+          "Akun Anda sedang dinonaktifkan oleh administrator. Hubungi admin layanan untuk informasi lebih lanjut.",
+      };
+    }
+
+    const quota = evaluateCitizenReportQuota({
+      recentHourCount,
+      rejectedLast30DaysCount,
+    });
+    if (!quota.allowed) {
+      return {
+        success: false,
+        error: quota.reason,
+      };
+    }
+  }
 
   const parsed = createReportSchema.safeParse({
     title: formData.get("title"),
