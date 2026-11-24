@@ -440,12 +440,12 @@ export function LoginForm({
         />
       )}
 
-      {/* Header + Segmented Mode Switcher */}
-      <div className="space-y-4">
+      {/* Header + Pill-Rounded Apple Segmented Control (1:1 Consistent with Dashboard) */}
+      <div className="space-y-5">
         <div
           role="tablist"
           aria-label="Mode autentikasi"
-          className="squircle-md grid grid-cols-2 bg-[#F4F7F5] p-1 ring-1 ring-[#DCE4DF]"
+          className="grid grid-cols-2 gap-1 rounded-full border border-[#DCE4DF] bg-[#F4F7F5] p-1"
         >
           <button
             type="button"
@@ -453,10 +453,10 @@ export function LoginForm({
             aria-selected={mode === "login"}
             onClick={() => handleModeSwitch("login")}
             className={cn(
-              "squircle-sm min-h-11 text-sm font-semibold transition-colors",
+              "inline-flex h-10 items-center justify-center rounded-full px-4 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
               mode === "login"
-                ? "bg-white text-[#18201D] shadow-sm"
-                : "text-[#4A5550] hover:text-[#18201D]"
+                ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
+                : "font-medium text-[#4A5550] hover:text-[#18201D]"
             )}
           >
             Masuk
@@ -467,10 +467,10 @@ export function LoginForm({
             aria-selected={mode === "register"}
             onClick={() => handleModeSwitch("register")}
             className={cn(
-              "squircle-sm min-h-11 text-sm font-semibold transition-colors",
+              "inline-flex h-10 items-center justify-center rounded-full px-4 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]",
               mode === "register"
-                ? "bg-white text-[#18201D] shadow-sm"
-                : "text-[#4A5550] hover:text-[#18201D]"
+                ? "bg-white font-semibold text-[#14362B] shadow-[0_1px_3px_rgba(14,38,30,0.10)]"
+                : "font-medium text-[#4A5550] hover:text-[#18201D]"
             )}
           >
             Daftar Warga
@@ -481,7 +481,7 @@ export function LoginForm({
           <h2 className="font-display text-2xl font-bold tracking-[-0.015em] text-[#18201D] sm:text-3xl">
             {mode === "login" ? "Masuk ke Civic Care" : "Buat Akun Warga"}
           </h2>
-          <p className="text-base text-[#4A5550]">
+          <p className="text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
             {mode === "login"
               ? "Gunakan alamat email dan kata sandi resmi Anda untuk melanjutkan."
               : "Daftar gratis untuk mengirim laporan infrastruktur dan memantau status tiket."}
