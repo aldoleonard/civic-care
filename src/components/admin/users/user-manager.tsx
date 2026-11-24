@@ -34,6 +34,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Table,
@@ -214,22 +215,29 @@ export function UserManager({
     setSelectedNewRole(target.role);
   };
 
-  const handleToggleActive = (target: ManagedUserItem) => {
+  const [togglingId, setTogglingId] = React.useState<string | null>(null);
+
+  const handleToggleActive = (target: ManagedUserItem, nextActive: boolean) => {
     setFeedback(null);
+    setTogglingId(target.id);
     startTransition(async () => {
-      const result = await toggleUserActiveAction(target.id, !target.isActive);
-      if (!result.success) {
+      try {
+        const result = await toggleUserActiveAction(target.id, nextActive);
+        if (!result.success) {
+          setFeedback({
+            type: "error",
+            text: result.error ?? "Gagal mengubah status akun.",
+          });
+          return;
+        }
         setFeedback({
-          type: "error",
-          text: result.error ?? "Gagal mengubah status akun.",
+          type: "success",
+          text: result.message ?? "Status akun diperbarui.",
         });
-        return;
+        router.refresh();
+      } finally {
+        setTogglingId(null);
       }
-      setFeedback({
-        type: "success",
-        text: result.message ?? "Status akun diperbarui.",
-      });
-      router.refresh();
     });
   };
 
@@ -490,6 +498,7 @@ export function UserManager({
                     <TableHead>Kontak</TableHead>
                     <TableHead>Aktivitas</TableHead>
                     <TableHead>Terdaftar</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -524,11 +533,6 @@ export function UserManager({
                                     (Anda)
                                   </span>
                                 )}
-                                {!u.isActive && (
-                                  <span className="text-xs font-semibold text-[#B91C1C]">
-                                    · Nonaktif
-                                  </span>
-                                )}
                               </p>
                               <p className="truncate text-sm text-[#4A5550]">
                                 {u.email}
@@ -560,38 +564,43 @@ export function UserManager({
                           {formatDateTimeWIB(u.createdAt)}
                         </TableCell>
 
+                        <TableCell className="whitespace-nowrap">
+                          <div className="inline-flex items-center gap-3">
+                            <Switch
+                              checked={u.isActive}
+                              disabled={isSelf || togglingId === u.id}
+                              label={`Ubah status ${formatShortName(u.name)}`}
+                              onCheckedChange={(checked) =>
+                                handleToggleActive(u, checked)
+                              }
+                            />
+                            <span
+                              className={cn(
+                                "text-sm font-semibold",
+                                u.isActive
+                                  ? "text-[#14362B]"
+                                  : "text-[#6B7671]"
+                              )}
+                            >
+                              {u.isActive ? "Aktif" : "Nonaktif"}
+                            </span>
+                          </div>
+                        </TableCell>
+
                         <TableCell className="whitespace-nowrap text-right">
                           {isSelf ? (
                             <span className="text-sm text-[#6B7671]">
-                              Akun aktif
+                              Akun Anda
                             </span>
                           ) : (
-                            <div className="inline-flex items-center gap-3">
-                              <button
-                                type="button"
-                                disabled={isPending}
-                                onClick={() => openRoleDialog(u)}
-                                className="civic-link-underline-tight inline-flex items-center text-sm font-semibold text-[#1B614B] hover:text-[#144B3A] disabled:opacity-50"
-                              >
-                                Ubah Peran
-                              </button>
-                              <span aria-hidden="true" className="text-[#9AA8A1]">
-                                ·
-                              </span>
-                              <button
-                                type="button"
-                                disabled={isPending}
-                                onClick={() => handleToggleActive(u)}
-                                className={cn(
-                                  "civic-link-underline-tight inline-flex items-center text-sm font-semibold disabled:opacity-50",
-                                  u.isActive
-                                    ? "text-[#B91C1C] hover:text-[#991B1B]"
-                                    : "text-[#1B614B] hover:text-[#144B3A]"
-                                )}
-                              >
-                                {u.isActive ? "Nonaktifkan" : "Aktifkan"}
-                              </button>
-                            </div>
+                            <button
+                              type="button"
+                              disabled={isPending}
+                              onClick={() => openRoleDialog(u)}
+                              className="civic-link-underline-tight inline-flex items-center text-sm font-semibold text-[#1B614B] hover:text-[#144B3A] disabled:opacity-50"
+                            >
+                              Ubah Peran
+                            </button>
                           )}
                         </TableCell>
                       </TableRow>
@@ -644,29 +653,35 @@ export function UserManager({
                       </div>
 
                       {!isSelf && (
-                        <div className="grid grid-cols-2 gap-2.5 pt-1">
+                        <div className="flex items-center justify-between gap-3 border-t border-[#EEF2EF] pt-3">
+                          <div className="inline-flex items-center gap-2.5">
+                            <Switch
+                              checked={u.isActive}
+                              disabled={togglingId === u.id}
+                              label={`Ubah status ${formatShortName(u.name)}`}
+                              onCheckedChange={(checked) =>
+                                handleToggleActive(u, checked)
+                              }
+                            />
+                            <span
+                              className={cn(
+                                "text-sm font-semibold",
+                                u.isActive
+                                  ? "text-[#14362B]"
+                                  : "text-[#6B7671]"
+                              )}
+                            >
+                              {u.isActive ? "Aktif" : "Nonaktif"}
+                            </span>
+                          </div>
                           <Button
                             type="button"
                             variant="outline"
                             disabled={isPending}
                             onClick={() => openRoleDialog(u)}
-                            className="min-h-11 w-full border-[#DCE4DF] text-sm"
+                            className="min-h-10 border-[#DCE4DF] px-4 text-sm"
                           >
                             Ubah Peran
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            disabled={isPending}
-                            onClick={() => handleToggleActive(u)}
-                            className={cn(
-                              "min-h-11 w-full text-sm",
-                              u.isActive
-                                ? "border-[#FCA5A5] text-[#B91C1C] hover:bg-[#FEF2F2]"
-                                : "border-[#DCE4DF] text-[#1B614B]"
-                            )}
-                          >
-                            {u.isActive ? "Nonaktifkan" : "Aktifkan"}
                           </Button>
                         </div>
                       )}
