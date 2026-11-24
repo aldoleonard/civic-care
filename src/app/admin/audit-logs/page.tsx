@@ -279,7 +279,7 @@ export default async function AdminAuditLogsPage({
       >
         <div className="space-y-8">
           {/* Direct-to-Work Page Heading (No Repetitive 4-Column Stat Strip) */}
-          <div className="flex flex-col justify-between gap-4 border-b border-[#DCE4DF] pb-6 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-4 border-b border-[#DCE4DF] pb-6 lg:flex-row lg:items-end">
             <div>
               <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
                 Log Audit Keamanan

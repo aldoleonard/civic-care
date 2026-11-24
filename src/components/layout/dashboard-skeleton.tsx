@@ -13,7 +13,7 @@ export function DashboardSkeletonShell({
       className="flex min-h-screen w-full bg-white text-[#18201D]"
     >
       {/* Desktop Sidebar Frame Skeleton (Matches AppSidebar 16rem Pure White Surface) */}
-      <aside className="hidden w-[16rem] shrink-0 flex-col border-r border-[#DCE4DF] bg-white md:flex">
+      <aside className="hidden w-[16rem] shrink-0 flex-col border-r border-[#DCE4DF] bg-white lg:flex">
         <div className="flex h-16 items-center gap-3 border-b border-[#DCE4DF] px-5">
           <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
           <div className="space-y-1.5">

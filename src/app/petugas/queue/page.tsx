@@ -444,8 +444,8 @@ export default async function PetugasQueuePage({
     >
       <div className="space-y-10">
         {/* Page Heading (Mirrors Ringkasan Surveilans Rhythm & Signature Primary Pill CTA) */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div className="min-w-0">
             <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
               Antrean Penanganan Lapangan
             </h1>
@@ -454,7 +454,7 @@ export default async function PetugasQueuePage({
             </p>
           </div>
 
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center lg:shrink-0">
             <a
               href={buildQueuePageHref(filterState, 1).replace(
                 "/petugas/queue",
