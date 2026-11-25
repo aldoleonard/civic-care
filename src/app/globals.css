@@ -464,3 +464,25 @@ input[type="date"].civic-date-input::-webkit-calendar-picker-indicator:hover {
 .leaflet-container .leaflet-tooltip.civic-map-tooltip::before {
   border-top-color: #dce4df;
 }
+
+/* GPU-composited scroll reveal for landing page (transform + opacity only) */
+.civic-scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 480ms var(--ease-out),
+    transform 520ms var(--ease-out);
+}
+
+.civic-scroll-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .civic-scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

@@ -3,7 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { CategoryDomain, PriorityLevel, ReportStatus } from "@prisma/client";
-import { ArrowLeft, Mail, MapPin, Phone, Star } from "lucide-react";
+import {
+  ArrowLeft,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Star,
+} from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
 import {
@@ -40,6 +47,20 @@ const DOMAIN_DOT_COLORS: Record<CategoryDomain, string> = {
 
 interface OfficerReportDetailPageProps {
   params: Promise<{ id: string }>;
+}
+
+function toWhatsAppUrl(phone: string, ticketNumber: string): string | null {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 9) return null;
+  const intl = digits.startsWith("0")
+    ? `62${digits.slice(1)}`
+    : digits.startsWith("62")
+      ? digits
+      : `62${digits}`;
+  const text = encodeURIComponent(
+    `Halo, saya petugas Civic Care Kabupaten Cirebon terkait laporan ${ticketNumber}. Mohon konfirmasi patokan alamat detail lokasi Anda.`
+  );
+  return `https://wa.me/${intl}?text=${text}`;
 }
 
 function formatShortName(raw: string): string {
@@ -443,22 +464,50 @@ export default async function OfficerReportDetailPage({
                   <p className="text-base font-bold text-[#18201D]">
                     {formatShortName(report.reporter.name)}
                   </p>
-                  <div className="space-y-1 text-sm text-[#4A5550]">
+                  <div className="space-y-1.5 text-sm text-[#4A5550]">
                     <p className="flex items-center gap-2">
                       <Mail
                         className="h-4 w-4 shrink-0 text-[#6B7671]"
                         aria-hidden="true"
                       />
-                      <span>{report.reporter.email}</span>
+                      <a
+                        href={`mailto:${report.reporter.email}`}
+                        className="hover:text-[#1B614B] hover:underline"
+                      >
+                        {report.reporter.email}
+                      </a>
                     </p>
                     {report.reporter.phone && (
-                      <p className="flex items-center gap-2 tabular-nums">
-                        <Phone
-                          className="h-4 w-4 shrink-0 text-[#6B7671]"
-                          aria-hidden="true"
-                        />
-                        <span>{report.reporter.phone}</span>
-                      </p>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                        <p className="flex items-center gap-2 tabular-nums">
+                          <Phone
+                            className="h-4 w-4 shrink-0 text-[#6B7671]"
+                            aria-hidden="true"
+                          />
+                          <span>{report.reporter.phone}</span>
+                        </p>
+                        {(() => {
+                          const waHref = toWhatsAppUrl(
+                            report.reporter.phone,
+                            report.ticketNumber
+                          );
+                          if (!waHref) return null;
+                          return (
+                            <a
+                              href={waHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="civic-link-underline-tight inline-flex items-center gap-1.5 text-sm font-semibold text-[#1B614B] hover:text-[#144B3A]"
+                            >
+                              <MessageCircle
+                                className="h-4 w-4 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>Hubungi via WhatsApp</span>
+                            </a>
+                          );
+                        })()}
+                      </div>
                     )}
                   </div>
                 </div>

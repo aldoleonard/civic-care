@@ -20,15 +20,37 @@ interface NotificationItem {
   createdAt: string;
 }
 
+const NOTIFICATION_CACHE_TTL_MS = 15_000;
+let cachedNotifications: {
+  unreadCount: number;
+  items: NotificationItem[];
+  fetchedAt: number;
+} | null = null;
+
 export function NotificationBell() {
   const [open, setOpen] = React.useState(false);
-  const [items, setItems] = React.useState<NotificationItem[]>([]);
-  const [unreadCount, setUnreadCount] = React.useState(0);
-  const [loaded, setLoaded] = React.useState(false);
+  const [items, setItems] = React.useState<NotificationItem[]>(
+    () => cachedNotifications?.items ?? []
+  );
+  const [unreadCount, setUnreadCount] = React.useState(
+    () => cachedNotifications?.unreadCount ?? 0
+  );
+  const [loaded, setLoaded] = React.useState(() => cachedNotifications !== null);
   const [markingAll, setMarkingAll] = React.useState(false);
   const panelRef = React.useRef<HTMLDivElement>(null);
 
-  const fetchNotifications = React.useCallback(async () => {
+  const fetchNotifications = React.useCallback(async (force = false) => {
+    if (
+      !force &&
+      cachedNotifications &&
+      Date.now() - cachedNotifications.fetchedAt < NOTIFICATION_CACHE_TTL_MS
+    ) {
+      setUnreadCount(cachedNotifications.unreadCount);
+      setItems(cachedNotifications.items);
+      setLoaded(true);
+      return;
+    }
+
     try {
       const res = await fetch("/api/notifications", { cache: "no-store" });
       if (!res.ok) return;
@@ -36,8 +58,15 @@ export function NotificationBell() {
         unreadCount: number;
         items: NotificationItem[];
       };
-      setUnreadCount(data.unreadCount ?? 0);
-      setItems(data.items ?? []);
+      const nextCount = data.unreadCount ?? 0;
+      const nextItems = data.items ?? [];
+      cachedNotifications = {
+        unreadCount: nextCount,
+        items: nextItems,
+        fetchedAt: Date.now(),
+      };
+      setUnreadCount(nextCount);
+      setItems(nextItems);
       setLoaded(true);
     } catch {
       // Non-blocking UI poll
@@ -45,12 +74,12 @@ export function NotificationBell() {
   }, []);
 
   React.useEffect(() => {
-    void fetchNotifications();
+    void fetchNotifications(false);
   }, [fetchNotifications]);
 
   React.useEffect(() => {
     if (!open) return;
-    void fetchNotifications();
+    void fetchNotifications(true);
 
     const handlePointerDown = (event: MouseEvent) => {
       if (

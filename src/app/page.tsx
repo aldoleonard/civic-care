@@ -23,6 +23,7 @@ import {
   TicketLookupStrip,
   type PublicLookupTicket,
 } from "@/components/landing/ticket-lookup-strip";
+import { ScrollReveal } from "@/components/landing/scroll-reveal";
 import { SpatialMapWrapper } from "@/components/maps/spatial-map-wrapper";
 import type { SpatialMapRecord } from "@/components/maps/spatial-surveillance-map";
 import { Button } from "@/components/ui/button";
@@ -356,7 +357,7 @@ export default async function LandingPage() {
           aria-label="Ringkasan Standar Layanan"
           className="bg-white pt-14 sm:pt-16"
         >
-          <div className="mx-auto max-w-[1680px] px-4 sm:px-6 lg:px-10">
+          <ScrollReveal className="mx-auto max-w-[1680px] px-4 sm:px-6 lg:px-10">
             <dl className="grid grid-cols-2 gap-y-8 border-b border-[#DCE4DF] pb-14 sm:grid-cols-4 sm:divide-x sm:divide-[#DCE4DF] sm:pb-16">
               {KEY_METRICS.map((metric, idx) => (
                 <div
@@ -372,7 +373,7 @@ export default async function LandingPage() {
                 </div>
               ))}
             </dl>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* SECTION 4: Balanced 2-Column Editorial Service List (Zero Redundant Subtitle, Zero Curved-Border Artifact) */}
@@ -380,9 +381,11 @@ export default async function LandingPage() {
           id="cakupan-layanan"
           className="mx-auto max-w-[1680px] bg-white px-4 py-16 sm:px-6 sm:py-24 lg:px-10"
         >
-          <h2 className="max-w-[26ch] font-display text-3xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-4xl">
-            Pilih Masalah yang Ingin Dilaporkan
-          </h2>
+          <ScrollReveal>
+            <h2 className="max-w-[26ch] font-display text-3xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-4xl">
+              Pilih Masalah yang Ingin Dilaporkan
+            </h2>
+          </ScrollReveal>
 
           <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
             {/* Column 1: Infrastruktur & Fasilitas Umum */}
@@ -496,7 +499,8 @@ export default async function LandingPage() {
           id="alur-penanganan"
           className="mx-auto max-w-[1680px] px-4 py-4 sm:px-6 lg:px-10"
         >
-          <div className="squircle-xl relative overflow-hidden bg-[#0E261E] px-6 py-14 text-white sm:px-12 sm:py-16 lg:px-14 lg:py-20">
+          <ScrollReveal>
+            <div className="squircle-xl relative overflow-hidden bg-[#0E261E] px-6 py-14 text-white sm:px-12 sm:py-16 lg:px-14 lg:py-20">
             {/* Subtle Mount Ciremai / Cirebon Topographic Contour SVG Pattern */}
             <svg
               aria-hidden="true"
@@ -572,8 +576,9 @@ export default async function LandingPage() {
                   );
                 })}
               </ol>
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* SECTION 6: Clean Before & After Proof Cards (1-Line Heading, Zero Nested Boxes) */}
@@ -581,9 +586,11 @@ export default async function LandingPage() {
           id="tentang"
           className="mx-auto max-w-[1680px] px-4 py-16 sm:px-6 sm:py-24 lg:px-10"
         >
-          <h2 className="font-display text-3xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-4xl">
-            Setiap Laporan Ditutup dengan Bukti Foto
-          </h2>
+          <ScrollReveal>
+            <h2 className="font-display text-3xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-4xl">
+              Setiap Laporan Ditutup dengan Bukti Foto
+            </h2>
+          </ScrollReveal>
 
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* Case 1: Infrastructure Resolution Proof */}
@@ -831,39 +838,42 @@ export default async function LandingPage() {
           id="faq"
           className="mx-auto max-w-[1680px] bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-10"
         >
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <h2 className="font-display text-3xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-4xl">
-              Pertanyaan Umum Warga
-            </h2>
-            <Link
-              href={reportCtaHref}
-              className="civic-link-underline-tight inline-flex shrink-0 items-center gap-1.5 text-base font-semibold text-[#1B614B] hover:text-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
-            >
-              <span>Kirim Laporan Sekarang</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <dl className="mt-10 grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
-            {FAQ_ITEMS.map((faq) => (
-              <div
-                key={faq.question}
-                className="border-t border-[#DCE4DF] pt-6"
+          <ScrollReveal>
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <h2 className="font-display text-3xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-4xl">
+                Pertanyaan Umum Warga
+              </h2>
+              <Link
+                href={reportCtaHref}
+                className="civic-link-underline-tight inline-flex shrink-0 items-center gap-1.5 text-base font-semibold text-[#1B614B] hover:text-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
               >
-                <dt className="font-display text-xl font-bold leading-[1.35] text-[#18201D]">
-                  {faq.question}
-                </dt>
-                <dd className="mt-2.5 max-w-[54ch] text-base leading-[1.65] text-[#4A5550]">
-                  {faq.answer}
-                </dd>
-              </div>
-            ))}
-          </dl>
+                <span>Kirim Laporan Sekarang</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <dl className="mt-10 grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
+              {FAQ_ITEMS.map((faq) => (
+                <div
+                  key={faq.question}
+                  className="border-t border-[#DCE4DF] pt-6"
+                >
+                  <dt className="font-display text-xl font-bold leading-[1.35] text-[#18201D]">
+                    {faq.question}
+                  </dt>
+                  <dd className="mt-2.5 max-w-[54ch] text-base leading-[1.65] text-[#4A5550]">
+                    {faq.answer}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </ScrollReveal>
         </section>
 
         {/* SECTION 8C: Contained Deep Forest Closing CTA Banner */}
         <section className="mx-auto max-w-[1680px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
-          <div className="squircle-xl relative overflow-hidden bg-[#0E261E] px-6 py-16 text-center text-white sm:px-14 sm:py-20">
+          <ScrollReveal>
+            <div className="squircle-xl relative overflow-hidden bg-[#0E261E] px-6 py-16 text-center text-white sm:px-14 sm:py-20">
             <svg
               aria-hidden="true"
               viewBox="0 0 1200 420"
@@ -921,6 +931,7 @@ export default async function LandingPage() {
               </div>
             </div>
           </div>
+          </ScrollReveal>
         </section>
       </main>
 
