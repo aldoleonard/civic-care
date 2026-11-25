@@ -486,3 +486,34 @@ input[type="date"].civic-date-input::-webkit-calendar-picker-indicator:hover {
     transition: none;
   }
 }
+
+/* Smart inline dot divider: hides leading separator on every line (including wrapped lines)
+   so a dot never dangles without text on both its left and right sides. */
+.civic-dot-list {
+  overflow: hidden;
+}
+
+.civic-dot-list-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.25rem;
+  margin-left: -1rem;
+}
+
+.civic-dot-list-inner > * {
+  position: relative;
+  margin-left: 1rem;
+}
+
+.civic-dot-list-inner > *::before {
+  content: "·";
+  position: absolute;
+  left: -0.625rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9aa8a1;
+  font-weight: 400;
+  pointer-events: none;
+  user-select: none;
+}

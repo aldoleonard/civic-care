@@ -6,6 +6,11 @@ import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/lib/validations/auth";
 import { verifyTotpToken } from "@/lib/totp";
+import {
+  checkLoginLockout,
+  clearFailedLogins,
+  recordFailedLogin,
+} from "@/lib/security/auth-guard";
 import { authConfig } from "@/auth.config";
 
 async function recordLoginActivity(params: {
@@ -59,6 +64,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         const { email, password, totpCode } = parsed.data;
+
+        if (checkLoginLockout(email).locked) {
+          return null;
+        }
+
         const ipAddress =
           request?.headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ??
           request?.headers?.get("x-real-ip") ??
@@ -70,10 +80,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
 
         if (!user) {
+          recordFailedLogin(email);
           return null;
         }
 
         if (!user.isActive) {
+          recordFailedLogin(email);
           await recordLoginActivity({
             userId: user.id,
             success: false,
@@ -90,6 +102,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         );
 
         if (!isPasswordValid) {
+          recordFailedLogin(email);
           await recordLoginActivity({
             userId: user.id,
             success: false,
@@ -105,6 +118,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             ? verifyTotpToken(user.totpSecret, totpCode)
             : false;
           if (!validTotp) {
+            recordFailedLogin(email);
             await recordLoginActivity({
               userId: user.id,
               success: false,
@@ -116,6 +130,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           }
         }
 
+        clearFailedLogins(email);
         await recordLoginActivity({
           userId: user.id,
           success: true,
@@ -163,6 +178,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             userId: dbUser.id,
             success: false,
             reason: "Login Google ditolak (akun nonaktif)",
+          });
+          return false;
+        }
+
+        // Prevent OAuth from bypassing TOTP 2FA on protected accounts
+        if (dbUser.totpEnabled) {
+          await recordLoginActivity({
+            userId: dbUser.id,
+            success: false,
+            reason: "Login Google ditolak (akun mengaktifkan 2FA TOTP)",
           });
           return false;
         }

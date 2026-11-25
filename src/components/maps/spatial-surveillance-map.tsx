@@ -19,6 +19,7 @@ import {
   createStatusPinIcon,
 } from "@/components/maps/map-icons";
 import { REPORT_STATUS_CONFIG, PRIORITY_LEVEL_CONFIG } from "@/lib/status-meta";
+import { InlineDotList } from "@/components/ui/inline-dot-list";
 
 /**
  * Privacy-Safe Spatial Map Record.
@@ -205,25 +206,17 @@ export default function SpatialSurveillanceMap({
                             {zone.districtName}
                           </p>
                         </div>
-                        <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums text-[#4A5550]">
+                        <InlineDotList className="text-xs tabular-nums text-[#4A5550]">
                           <strong className="font-semibold text-[#18201D]">
                             {zone.total} laporan
                           </strong>
-                          <span aria-hidden="true" className="text-[#9AA8A1]">
-                            ·
-                          </span>
                           <span>{zone.activeCount} aktif</span>
                           {zone.urgentCount > 0 && (
-                            <>
-                              <span aria-hidden="true" className="text-[#9AA8A1]">
-                                ·
-                              </span>
-                              <span className="font-semibold text-[#B91C1C]">
-                                {zone.urgentCount} darurat/tinggi
-                              </span>
-                            </>
+                            <span className="font-semibold text-[#B91C1C]">
+                              {zone.urgentCount} darurat/tinggi
+                            </span>
                           )}
-                        </div>
+                        </InlineDotList>
                       </div>
                     </Tooltip>
                   </Circle>

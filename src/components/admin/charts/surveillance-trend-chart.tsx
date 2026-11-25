@@ -422,27 +422,26 @@ export function SurveillanceTrendChart({ data }: SurveillanceTrendChartProps) {
 
       {/* Contextual Surveillance Summary Footer */}
       <div className="flex flex-col gap-2 border-t border-[#EEF2EF] pt-4 text-sm text-[#4A5550] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
-        <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
-          <span>Tren kasus kesehatan</span>
-          <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
-            ·
-          </span>
-          <strong
-            className={cn(
-              "font-semibold tabular-nums",
-              healthDelta > 0
-                ? "text-[#B45309]"
+        <div className="civic-dot-list">
+          <div className="civic-dot-list-inner">
+            <span>Tren kasus kesehatan</span>
+            <strong
+              className={cn(
+                "font-semibold tabular-nums",
+                healthDelta > 0
+                  ? "text-[#B45309]"
+                  : healthDelta < 0
+                    ? "text-[#1B614B]"
+                    : "text-[#18201D]"
+              )}
+            >
+              {healthDelta > 0
+                ? `Naik +${healthDelta} kasus di paruh terakhir`
                 : healthDelta < 0
-                  ? "text-[#1B614B]"
-                  : "text-[#18201D]"
-            )}
-          >
-            {healthDelta > 0
-              ? `Naik +${healthDelta} kasus di paruh terakhir`
-              : healthDelta < 0
-                ? `Turun ${Math.abs(healthDelta)} kasus di paruh terakhir`
-                : "Stabil sepanjang periode pantau"}
-          </strong>
+                  ? `Turun ${Math.abs(healthDelta)} kasus di paruh terakhir`
+                  : "Stabil sepanjang periode pantau"}
+            </strong>
+          </div>
         </div>
         <span className="tabular-nums text-[#4A5550]">
           {data.length} hari pengamatan

@@ -20,6 +20,7 @@ import {
   formatDateTimeWIB,
 } from "@/lib/status-meta";
 import { Button } from "@/components/ui/button";
+import { InlineDotList } from "@/components/ui/inline-dot-list";
 import {
   Table,
   TableBody,
@@ -523,15 +524,9 @@ export function CitizenReportList({
                       >
                         {report.title}
                       </Link>
-                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#4A5550]">
+                      <InlineDotList className="mt-1 text-xs text-[#4A5550]">
                         <span>{report.categoryName}</span>
-                        <span aria-hidden="true" className="text-[#9AA8A1]">
-                          ·
-                        </span>
                         <span>{report.districtName}</span>
-                        <span aria-hidden="true" className="text-[#9AA8A1]">
-                          ·
-                        </span>
                         <span className="inline-flex items-center gap-1 font-medium text-[#18201D]">
                           <span
                             aria-hidden="true"
@@ -543,7 +538,7 @@ export function CitizenReportList({
                           />
                           <span>{priorityCfg.label}</span>
                         </span>
-                      </p>
+                      </InlineDotList>
                     </div>
 
                     <div className="flex items-center justify-between gap-3 pt-1">

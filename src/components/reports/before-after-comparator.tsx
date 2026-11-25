@@ -56,14 +56,13 @@ export function BeforeAfterPhotoComparator({
             />
           </div>
 
-          <figcaption className="flex flex-wrap items-center gap-2 text-sm text-[#4A5550]">
-            <span className="font-medium text-[#18201D]">
-              {formatShortName(reporterName)}
+          <figcaption className="civic-dot-list text-sm text-[#4A5550]">
+            <span className="civic-dot-list-inner">
+              <span className="font-medium text-[#18201D]">
+                {formatShortName(reporterName)}
+              </span>
+              <span className="tabular-nums">{formatDateTimeWIB(createdAt)}</span>
             </span>
-            <span aria-hidden="true" className="text-[#9AA8A1]">
-              ·
-            </span>
-            <span className="tabular-nums">{formatDateTimeWIB(createdAt)}</span>
           </figcaption>
         </figure>
 
@@ -91,15 +90,14 @@ export function BeforeAfterPhotoComparator({
                   className="h-full w-full object-cover"
                 />
               </div>
-              <figcaption className="flex flex-wrap items-center gap-2 text-sm text-[#4A5550]">
-                <span className="font-medium text-[#14362B]">
-                  {formatShortName(officerName ?? "Petugas Lapangan")}
-                </span>
-                <span aria-hidden="true" className="text-[#9AA8A1]">
-                  ·
-                </span>
-                <span className="tabular-nums">
-                  {formatDateTimeWIB(resolvedAt ?? null)}
+              <figcaption className="civic-dot-list text-sm text-[#4A5550]">
+                <span className="civic-dot-list-inner">
+                  <span className="font-medium text-[#14362B]">
+                    {formatShortName(officerName ?? "Petugas Lapangan")}
+                  </span>
+                  <span className="tabular-nums">
+                    {formatDateTimeWIB(resolvedAt ?? null)}
+                  </span>
                 </span>
               </figcaption>
             </>

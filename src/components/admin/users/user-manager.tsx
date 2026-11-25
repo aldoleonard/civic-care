@@ -23,6 +23,7 @@ import {
   createManagedUserSchema,
   type CreateManagedUserInput,
 } from "@/lib/validations/user-admin";
+import { InlineDotList } from "@/components/ui/inline-dot-list";
 import {
   createManagedUserAction,
   toggleUserActiveAction,
@@ -356,17 +357,11 @@ export function UserManager({
           <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
             Kelola Pengguna &amp; Akses
           </h1>
-          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-[1.6] text-[#4A5550] sm:gap-x-2 sm:text-base sm:leading-[1.6]">
+          <InlineDotList className="mt-2 text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
             <span>{counts.ADMIN} admin</span>
-            <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
-              ·
-            </span>
             <span>{counts.PETUGAS} petugas lapangan</span>
-            <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
-              ·
-            </span>
             <span>{counts.WARGA} warga terdaftar</span>
-          </p>
+          </InlineDotList>
         </div>
 
         <Button

@@ -27,6 +27,19 @@ export interface SecurityActionResult {
 export async function beginTotpSetupAction(): Promise<TotpSetupResult> {
   const user = await requireRole(["WARGA", "PETUGAS", "ADMIN"]);
 
+  const existing = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { totpEnabled: true },
+  });
+
+  if (existing?.totpEnabled) {
+    return {
+      success: false,
+      error:
+        "Autentikasi dua faktor (2FA) sudah aktif. Nonaktifkan 2FA terlebih dahulu dengan kata sandi Anda sebelum mengatur ulang.",
+    };
+  }
+
   const secret = generateTotpSecret();
   await prisma.user.update({
     where: { id: user.id },

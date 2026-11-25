@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AuditEntityType, Prisma, Role } from "@prisma/client";
-import { auth } from "@/auth";
+import { requireApiUser } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import {
   AUDIT_ENTITY_CONFIG,
@@ -14,21 +14,9 @@ const VALID_ENTITY_TYPES = new Set<string>(Object.values(AuditEntityType));
 const VALID_ROLES = new Set<string>(Object.values(Role));
 
 export async function GET(request: NextRequest) {
-  const session = await auth();
-  const user = session?.user;
-
-  if (!user) {
-    return NextResponse.json(
-      { error: "Autentikasi diperlukan." },
-      { status: 401 }
-    );
-  }
-
-  if (user.role !== "ADMIN") {
-    return NextResponse.json(
-      { error: "Akses ditolak. Khusus Admin." },
-      { status: 403 }
-    );
+  const { errorResponse } = await requireApiUser(["ADMIN"]);
+  if (errorResponse) {
+    return errorResponse;
   }
 
   const sp = request.nextUrl.searchParams;

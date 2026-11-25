@@ -522,12 +522,11 @@ export function BlogListManager({ posts }: { posts: AdminBlogListItem[] }) {
                         >
                           {post.title}
                         </Link>
-                        <div className="flex flex-wrap items-center gap-2 text-sm text-[#4A5550]">
-                          <span>{post.categoryName ?? "Umum"}</span>
-                          <span aria-hidden="true" className="text-[#9AA8A1]">
-                            ·
-                          </span>
-                          <span>{formatShortName(post.authorName)}</span>
+                        <div className="civic-dot-list text-sm text-[#4A5550]">
+                          <div className="civic-dot-list-inner">
+                            <span>{post.categoryName ?? "Umum"}</span>
+                            <span>{formatShortName(post.authorName)}</span>
+                          </div>
                         </div>
                       </div>
 

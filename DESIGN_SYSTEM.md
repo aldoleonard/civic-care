@@ -3,7 +3,7 @@
 | Attribute | Specification |
 | :--- | :--- |
 | Product | Civic Care Kabupaten Cirebon |
-| Design System Version | `5.1.0` (Pure White Editorial Canvas, Bespoke SVG Charts, Apple Segmented Controls & Squircle Geometry) |
+| Design System Version | `5.2.0` (Pure White Editorial Canvas, Bespoke SVG Charts, Wrap-Safe Inline Dot Dividers & GPU Scroll Reveal) |
 | Stack | Next.js 15 App Router, React 19, Tailwind CSS, Radix UI / shadcn primitives, Lucide Icons, React-Leaflet (OpenStreetMap), Tiptap WYSIWYG, Lambang Kabupaten Cirebon SVG |
 | Language Policy | Architecture and tokens documented in English; all user-facing UI labels, navigation links, empty states, status labels, and validation errors remain in plain, concise Indonesian without em dashes |
 
@@ -73,4 +73,6 @@ Civic Care serves citizens of all ages across 40 sub-districts in Kabupaten Cire
 - **Portal-Rendered Modals & Custom DatePicker:** Dialogs render via `createPortal(..., document.body)` at `z-[100]` so the backdrop covers the full viewport cleanly. SLA deadline selection uses a custom Indonesian portal DatePicker with 1-click presets (`Besok`, `+3 Hari`, `+7 Hari`).
 - **Bespoke Data Visualizations:** All dashboard charts (`StatusDistributionChart`, `SurveillanceTrendChart` with 1:1 `ResizeObserver` SVG aspect ratio, `CategoryBreakdownChart`, and 5-district paginated `DistrictBreakdownChart`) use lightweight SVG/CSS implementations with pure white elevated hover tooltips and zero layout shift.
 - **Route Skeleton Loaders:** Every dashboard route (`/admin/*`, `/petugas/*`, `/warga/*`) ships a tailored `loading.tsx` built on `DashboardSkeletonShell` so sidebar and topbar geometry remain stable during server transitions.
+- **Wrap-Safe Inline Dot Dividers (`InlineDotList`):** Inline metadata rows use `.civic-dot-list` (overflow-clipped negative left margin + `::before` middle dot) so dots only appear between adjacent items on the same line and never dangle at the start or end of wrapped lines on mobile portrait or landscape screens.
+- **Purposeful Motion & Restraint:** Below-the-fold landing page sections use GPU-composited `ScrollReveal` (`IntersectionObserver` + `transform: translate3d` & `opacity` only, honoring `prefers-reduced-motion`). High-frequency dashboard workspaces omit page-entrance delays and keep only crisp `<= 160ms` micro-interactions.
 - **Native Root Scrollbar:** Root viewport scrollbars remain native OS default so full-bleed dark hero sections stay edge-to-edge; restrained translucent scrollbars apply only inside internal scrollable lists, dialogs, and sidebar nav.

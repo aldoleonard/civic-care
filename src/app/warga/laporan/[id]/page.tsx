@@ -19,6 +19,7 @@ import { AuditTrailTimeline } from "@/components/reports/audit-trail-timeline";
 import { ReportDetailMap } from "@/components/maps/report-detail-map";
 import { ReportFeedbackCard } from "@/components/warga/report-feedback-card";
 import { CopyTicketButton } from "@/components/reports/copy-ticket-button";
+import { InlineDotList } from "@/components/ui/inline-dot-list";
 
 export const metadata: Metadata = {
   title: "Detail Laporan",
@@ -156,15 +157,12 @@ export default async function CitizenReportDetailPage({
               <span>Kembali ke Ringkasan Laporan</span>
             </Link>
 
-            <div className="flex flex-wrap items-center gap-2 text-sm">
+            <InlineDotList className="text-sm">
               <span className="inline-flex items-center gap-1">
                 <span className="font-mono font-bold tabular-nums text-[#14362B]">
                   {report.ticketNumber}
                 </span>
                 <CopyTicketButton ticketNumber={report.ticketNumber} />
-              </span>
-              <span aria-hidden="true" className="text-[#9AA8A1]">
-                ·
               </span>
               <span className="inline-flex items-center gap-2 font-semibold text-[#18201D]">
                 <span
@@ -174,9 +172,6 @@ export default async function CitizenReportDetailPage({
                 />
                 <span>{statusCfg.label}</span>
               </span>
-              <span aria-hidden="true" className="text-[#9AA8A1]">
-                ·
-              </span>
               <span className="inline-flex items-center gap-2 font-semibold text-[#18201D]">
                 <span
                   aria-hidden="true"
@@ -185,13 +180,13 @@ export default async function CitizenReportDetailPage({
                 />
                 <span>Prioritas {priorityCfg.label}</span>
               </span>
-            </div>
+            </InlineDotList>
 
             <h1 className="max-w-[38ch] font-display text-3xl font-bold leading-[1.2] tracking-[-0.02em] text-[#18201D] sm:text-4xl">
               {report.title}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#4A5550]">
+            <InlineDotList className="text-sm text-[#4A5550]">
               <span className="inline-flex items-center gap-2 font-medium text-[#18201D]">
                 <span
                   aria-hidden="true"
@@ -200,21 +195,12 @@ export default async function CitizenReportDetailPage({
                 />
                 <span>{domainCfg.label}</span>
               </span>
-              <span aria-hidden="true" className="text-[#9AA8A1]">
-                ·
-              </span>
               <span>{report.category.name}</span>
-              <span aria-hidden="true" className="text-[#9AA8A1]">
-                ·
-              </span>
               <span>{report.district.name}</span>
-              <span aria-hidden="true" className="text-[#9AA8A1]">
-                ·
-              </span>
               <span className="tabular-nums">
                 Dikirim {formatDateTimeWIB(report.createdAt)}
               </span>
-            </div>
+            </InlineDotList>
           </div>
 
           <StateMachineStepper

@@ -22,6 +22,7 @@ import { createCitizenReportAction } from "@/actions/report-actions";
 import { toggleReportSupportAction } from "@/actions/support-actions";
 import { LocationPickerWrapper } from "@/components/maps/location-picker-wrapper";
 import { Button } from "@/components/ui/button";
+import { InlineDotList } from "@/components/ui/inline-dot-list";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -693,21 +694,15 @@ export function CreateReportForm({
                       className="squircle-sm flex w-full max-w-none flex-col gap-3 border border-[#EEDBC1] bg-white px-3.5 py-3"
                     >
                       <div className="min-w-0">
-                        <p className="flex max-w-none flex-wrap items-center gap-2 text-xs text-[#6B7671]">
+                        <InlineDotList className="text-xs text-[#6B7671]">
                           <span className="font-mono font-semibold tabular-nums text-[#14362B]">
                             {match.ticketNumber}
-                          </span>
-                          <span aria-hidden="true" className="text-[#9AA8A1]">
-                            ·
                           </span>
                           <span className="tabular-nums">
                             ~{match.distanceMeters} m
                           </span>
-                          <span aria-hidden="true" className="text-[#9AA8A1]">
-                            ·
-                          </span>
                           <span>{match.districtName}</span>
-                        </p>
+                        </InlineDotList>
                         <p className="mt-0.5 max-w-none text-sm font-semibold leading-snug text-[#18201D]">
                           {match.title}
                         </p>

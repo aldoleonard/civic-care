@@ -60,8 +60,17 @@ export async function createNotificationsForRolesInTx(
   });
 }
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 /**
- * Optional transactional email notification via Resend REST API.
+ * Optional transactional email adapter via Resend HTTP API.
  * Safely skips without throwing when RESEND_API_KEY is unset in local development.
  */
 export async function sendStatusEmailIfConfigured(params: {
@@ -81,19 +90,25 @@ export async function sendStatusEmailIfConfigured(params: {
   const appUrl =
     process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000";
 
+  const safeHeadline = escapeHtml(params.headline);
+  const safeRecipient = escapeHtml(params.recipientName);
+  const safeBody = escapeHtml(params.body);
+  const safeTicket = params.ticketNumber ? escapeHtml(params.ticketNumber) : "";
+  const safeAppUrl = escapeHtml(appUrl);
+
   const html = `
     <div style="font-family: 'DM Sans', Arial, sans-serif; color: #18201D; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #DCE4DF; border-radius: 16px;">
       <p style="font-size: 13px; color: #1B614B; font-weight: 700; margin: 0 0 8px;">Civic Care Kabupaten Cirebon</p>
-      <h2 style="font-size: 20px; margin: 0 0 12px; color: #0E261E;">${params.headline}</h2>
-      <p style="font-size: 15px; line-height: 1.6; color: #4A5550; margin: 0 0 16px;">Halo ${params.recipientName},</p>
-      <p style="font-size: 15px; line-height: 1.6; color: #18201D; margin: 0 0 20px;">${params.body}</p>
+      <h2 style="font-size: 20px; margin: 0 0 12px; color: #0E261E;">${safeHeadline}</h2>
+      <p style="font-size: 15px; line-height: 1.6; color: #4A5550; margin: 0 0 16px;">Halo ${safeRecipient},</p>
+      <p style="font-size: 15px; line-height: 1.6; color: #18201D; margin: 0 0 20px;">${safeBody}</p>
       ${
-        params.ticketNumber
-          ? `<p style="font-family: monospace; font-size: 13px; background: #F4F7F5; padding: 10px 14px; border-radius: 10px; color: #14362B;">Nomor Tiket: <strong>${params.ticketNumber}</strong></p>`
+        safeTicket
+          ? `<p style="font-family: monospace; font-size: 13px; background: #F4F7F5; padding: 10px 14px; border-radius: 10px; color: #14362B;">Nomor Tiket: <strong>${safeTicket}</strong></p>`
           : ""
       }
       <p style="margin-top: 24px;">
-        <a href="${appUrl}/warga/dashboard" style="display: inline-block; background: #1B614B; color: #FFFFFF; text-decoration: none; padding: 10px 20px; border-radius: 9999px; font-weight: 600; font-size: 14px;">Pantau Laporan di Portal</a>
+        <a href="${safeAppUrl}/warga/dashboard" style="display: inline-block; background: #1B614B; color: #FFFFFF; text-decoration: none; padding: 10px 20px; border-radius: 9999px; font-weight: 600; font-size: 14px;">Pantau Laporan di Portal</a>
       </p>
     </div>
   `;

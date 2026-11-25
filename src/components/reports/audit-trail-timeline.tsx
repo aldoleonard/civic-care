@@ -95,15 +95,14 @@ export function AuditTrailTimeline({ logs }: AuditTrailTimelineProps) {
               </time>
             </div>
 
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[#4A5550]">
-              <span className="font-semibold text-[#18201D]">
-                {formatShortName(log.actor.name)}
-              </span>
-              <span aria-hidden="true" className="text-[#9AA8A1]">
-                ·
-              </span>
-              <span>{roleCfg.label}</span>
-            </p>
+            <div className="civic-dot-list mt-1 text-sm text-[#4A5550]">
+              <div className="civic-dot-list-inner">
+                <span className="font-semibold text-[#18201D]">
+                  {formatShortName(log.actor.name)}
+                </span>
+                <span>{roleCfg.label}</span>
+              </div>
+            </div>
 
             <p className="mt-2 max-w-none text-sm leading-[1.6] text-[#4A5550]">
               {log.note}

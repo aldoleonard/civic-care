@@ -5,7 +5,7 @@
 export function escapeCsvCell(raw: string | number | null | undefined): string {
   if (raw === null || raw === undefined) return '""';
   let text = String(raw).replace(/\r\n|\r|\n/g, " ");
-  if (/^[=+\-@\t\r]/.test(text)) {
+  if (/^[\s]*[=+\-@|]/.test(text)) {
     text = `'${text}`;
   }
   const escaped = text.replace(/"/g, '""');

@@ -234,14 +234,13 @@ export function DistrictBreakdownChart({ data }: DistrictBreakdownChartProps) {
 
       {/* Contextual Footer Strip + Automatic Pager When > 5 Districts */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF2EF] pt-4 text-sm text-[#4A5550]">
-        <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
-          <span>Volume tertinggi</span>
-          <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
-            ·
-          </span>
-          <strong className="font-semibold text-[#18201D]">
-            {topDistrict.districtName.replace(/^Kecamatan\s+/i, "")}
-          </strong>
+        <div className="civic-dot-list">
+          <div className="civic-dot-list-inner">
+            <span>Volume tertinggi</span>
+            <strong className="font-semibold text-[#18201D]">
+              {topDistrict.districtName.replace(/^Kecamatan\s+/i, "")}
+            </strong>
+          </div>
         </div>
 
         {totalPages > 1 ? (

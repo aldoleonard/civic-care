@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { CategoryDomain } from "@prisma/client";
+import { InlineDotList } from "@/components/ui/inline-dot-list";
 import {
   AlertCircle,
   Bug,
@@ -378,21 +379,12 @@ export function CategoryManager({
           <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
             Master Kategori Layanan
           </h1>
-          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-[1.6] text-[#4A5550] sm:gap-x-2 sm:text-base sm:leading-[1.6]">
+          <InlineDotList className="mt-2 text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
             <span className="tabular-nums">{stats.active} kategori aktif</span>
-            <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
-              ·
-            </span>
             <span className="tabular-nums">{stats.infra} infrastruktur</span>
-            <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
-              ·
-            </span>
             <span className="tabular-nums">{stats.health} kesehatan</span>
-            <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
-              ·
-            </span>
             <span className="tabular-nums">{stats.totalReports} laporan</span>
-          </p>
+          </InlineDotList>
         </div>
 
         <Button
@@ -642,7 +634,7 @@ export function CategoryManager({
                             <p className="text-base font-bold text-[#18201D]">
                               {cat.name}
                             </p>
-                            <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[#4A5550]">
+                            <InlineDotList className="mt-1 text-sm text-[#4A5550]">
                               <span className="inline-flex items-center gap-1.5 font-medium text-[#18201D]">
                                 <span
                                   aria-hidden="true"
@@ -651,13 +643,10 @@ export function CategoryManager({
                                 />
                                 <span>{domainCfg.label}</span>
                               </span>
-                              <span aria-hidden="true" className="text-[#9AA8A1]">
-                                ·
-                              </span>
                               <span className="tabular-nums">
                                 {cat.reportCount} laporan
                               </span>
-                            </div>
+                            </InlineDotList>
                           </div>
                         </div>
                       </div>

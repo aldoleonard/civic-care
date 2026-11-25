@@ -14,11 +14,16 @@ interface AttemptRecord {
 const attemptStore = new Map<string, AttemptRecord>();
 
 function getChallengeSecret(): string {
-  return (
-    process.env.AUTH_SECRET ??
-    process.env.NEXTAUTH_SECRET ??
-    "civiccare-local-challenge-fallback-key"
-  );
+  const configured = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET;
+  if (configured && configured.trim().length > 0) {
+    return configured;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "AUTH_SECRET atau NEXTAUTH_SECRET wajib disetel pada lingkungan produksi."
+    );
+  }
+  return "civiccare-local-challenge-fallback-key";
 }
 
 export interface SignedHumanChallenge {

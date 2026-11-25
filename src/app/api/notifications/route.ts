@@ -1,16 +1,11 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { requireApiUser } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
-  const session = await auth();
-  const user = session?.user;
-
-  if (!user) {
-    return NextResponse.json(
-      { error: "Autentikasi diperlukan." },
-      { status: 401 }
-    );
+  const { user, errorResponse } = await requireApiUser();
+  if (errorResponse || !user) {
+    return errorResponse!;
   }
 
   const [items, unreadCount] = await Promise.all([

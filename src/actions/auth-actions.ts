@@ -167,10 +167,31 @@ export async function loginWithCredentials(
   try {
     const existingUser = await prisma.user.findUnique({
       where: { email },
-      select: { role: true, isActive: true, totpEnabled: true },
+      select: {
+        role: true,
+        isActive: true,
+        totpEnabled: true,
+        passwordHash: true,
+      },
     });
 
-    if (existingUser && !existingUser.isActive) {
+    // Verify password BEFORE revealing account suspension or 2FA state to prevent pre-auth enumeration
+    const passwordMatches = existingUser
+      ? await bcrypt.compare(password, existingUser.passwordHash)
+      : false;
+
+    if (!existingUser || !passwordMatches) {
+      const failState = recordFailedLogin(email);
+      return {
+        success: false,
+        error: failState.locked
+          ? "Batas 5 percobaan gagal tercapai. Akses login dikunci selama 5 menit."
+          : `Email atau kata sandi salah. Sisa percobaan: ${failState.remainingAttempts} kali.`,
+        nextChallenge: createHumanChallenge(),
+      };
+    }
+
+    if (!existingUser.isActive) {
       return {
         success: false,
         error:
@@ -179,7 +200,7 @@ export async function loginWithCredentials(
       };
     }
 
-    if (existingUser?.totpEnabled && !totpCode?.trim()) {
+    if (existingUser.totpEnabled && !totpCode?.trim()) {
       return {
         success: false,
         requiresTotp: true,
@@ -189,7 +210,7 @@ export async function loginWithCredentials(
       };
     }
 
-    targetRedirect = getRoleHomeDashboard(existingUser?.role);
+    targetRedirect = getRoleHomeDashboard(existingUser.role);
 
     await signIn("credentials", {
       email,
@@ -336,6 +357,17 @@ export async function registerCitizenAccount(
 export async function loginWithDemoRole(
   role: "WARGA" | "PETUGAS" | "ADMIN"
 ): Promise<AuthActionResult> {
+  const isDemoAllowed =
+    process.env.NODE_ENV !== "production" ||
+    process.env.ENABLE_DEMO_LOGIN === "true";
+
+  if (!isDemoAllowed) {
+    return {
+      success: false,
+      error: "Akses login demo dinonaktifkan pada lingkungan produksi.",
+    };
+  }
+
   const demoAccount = DEMO_ROLE_CREDENTIALS[role];
   if (!demoAccount) {
     return {

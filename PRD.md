@@ -4,7 +4,7 @@
 | Document Attribute | Specification |
 | :--- | :--- |
 | **Product Name** | **Civic Care** |
-| **Version** | `3.1.0` (Implemented 3-Pillar Release + Modules A, B, and C: Notifications, Spatial Deduplication, Heatmap/Date-Range Analytics, 2FA TOTP & CI Quality Gate) |
+| **Version** | `3.2.0` (Implemented 3-Pillar Release + Modules A, B, C, `/api/health`, 1-Click Officer WhatsApp Coordination & Security Audit Hardening) |
 | **Status** | Implemented & Verified |
 | **Default Geographic Scope** | **Kabupaten Cirebon**, Jawa Barat (`-6.7400, 108.5100`, Zoom `11`, District Fly-To Zoom `14`) covering all **40 official Kecamatan** (`KEC-01` through `KEC-40`) |
 | **Core Stack** | Next.js 15 App Router, React 19, TypeScript (`strict: true`), PostgreSQL 16 (Docker), Prisma ORM v6, Auth.js v5, Zod, React-Leaflet, Tiptap WYSIWYG, Tailwind CSS + Radix/shadcn primitives |

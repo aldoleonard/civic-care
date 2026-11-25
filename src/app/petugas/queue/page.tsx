@@ -29,6 +29,7 @@ import {
   type StatusCounts,
 } from "@/components/petugas/queue-filters";
 import { Button } from "@/components/ui/button";
+import { InlineDotList } from "@/components/ui/inline-dot-list";
 import {
   Table,
   TableBody,
@@ -608,7 +609,7 @@ export default async function PetugasQueuePage({
                             >
                               {report.title}
                             </Link>
-                            <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[#4A5550]">
+                            <InlineDotList className="mt-1 text-sm text-[#4A5550]">
                               <span className="inline-flex items-center gap-1.5 font-medium text-[#18201D]">
                                 <span
                                   aria-hidden="true"
@@ -617,26 +618,15 @@ export default async function PetugasQueuePage({
                                 />
                                 <span>{domainCfg.label}</span>
                               </span>
-                              <span aria-hidden="true" className="text-[#9AA8A1]">
-                                ·
-                              </span>
                               <span className="truncate">
                                 {report.category.name}
                               </span>
                               {report._count.supports > 0 && (
-                                <>
-                                  <span
-                                    aria-hidden="true"
-                                    className="text-[#9AA8A1]"
-                                  >
-                                    ·
-                                  </span>
-                                  <span className="font-semibold tabular-nums text-[#1B614B]">
-                                    +{report._count.supports} terdampak
-                                  </span>
-                                </>
+                                <span className="font-semibold tabular-nums text-[#1B614B]">
+                                  +{report._count.supports} terdampak
+                                </span>
                               )}
-                            </div>
+                            </InlineDotList>
                           </TableCell>
 
                           <TableCell className="whitespace-nowrap text-sm text-[#18201D]">
@@ -741,7 +731,7 @@ export default async function PetugasQueuePage({
                           >
                             {report.title}
                           </Link>
-                          <div className="flex flex-wrap items-center gap-2 text-sm text-[#4A5550]">
+                          <InlineDotList className="text-sm text-[#4A5550]">
                             <span className="inline-flex items-center gap-1.5 font-medium text-[#18201D]">
                               <span
                                 aria-hidden="true"
@@ -750,15 +740,14 @@ export default async function PetugasQueuePage({
                               />
                               <span>{domainCfg.label}</span>
                             </span>
-                            <span aria-hidden="true" className="text-[#9AA8A1]">
-                              ·
-                            </span>
                             <span>{report.category.name}</span>
-                            <span aria-hidden="true" className="text-[#9AA8A1]">
-                              ·
-                            </span>
                             <span>{shortDistrict}</span>
-                          </div>
+                            {report._count.supports > 0 && (
+                              <span className="font-semibold tabular-nums text-[#1B614B]">
+                                +{report._count.supports} warga terdampak
+                              </span>
+                            )}
+                          </InlineDotList>
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">

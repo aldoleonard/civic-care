@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ReportStatus } from "@prisma/client";
-import { auth } from "@/auth";
+import { requireApiUser } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import {
   DUPLICATE_RADIUS_METERS,
@@ -8,14 +8,9 @@ import {
 } from "@/lib/geo-distance";
 
 export async function GET(request: NextRequest) {
-  const session = await auth();
-  const user = session?.user;
-
-  if (!user) {
-    return NextResponse.json(
-      { error: "Autentikasi diperlukan." },
-      { status: 401 }
-    );
+  const { user, errorResponse } = await requireApiUser();
+  if (errorResponse || !user) {
+    return errorResponse!;
   }
 
   const sp = request.nextUrl.searchParams;

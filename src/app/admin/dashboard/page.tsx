@@ -15,6 +15,7 @@ import {
   formatDateTimeWIB,
 } from "@/lib/status-meta";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { InlineDotList } from "@/components/ui/inline-dot-list";
 import { SpatialMapWrapper } from "@/components/maps/spatial-map-wrapper";
 import { StatusDistributionChart } from "@/components/admin/charts/status-distribution-chart";
 import { CategoryBreakdownChart } from "@/components/admin/charts/category-breakdown-chart";
@@ -118,13 +119,10 @@ export default async function AdminDashboardPage({
               <p className="font-display text-[26px] font-bold leading-tight tabular-nums tracking-tight text-[#18201D] sm:text-3xl xl:text-4xl">
                 {kpi.totalReports}
               </p>
-              <p className="flex flex-col gap-0.5 text-xs tabular-nums text-[#4A5550] sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 sm:text-sm">
+              <InlineDotList className="text-xs tabular-nums text-[#4A5550] sm:text-sm">
                 <span>{kpi.infrastructureCount} infrastruktur</span>
-                <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
-                  ·
-                </span>
                 <span>{kpi.healthSanitationCount} kesehatan</span>
-              </p>
+              </InlineDotList>
             </div>
 
             <div className="flex flex-col justify-between gap-1.5 sm:gap-2 xl:border-l xl:border-[#DCE4DF] xl:pl-8">
@@ -177,13 +175,10 @@ export default async function AdminDashboardPage({
               <p className="font-display text-[26px] font-bold leading-tight tabular-nums tracking-tight text-[#B91C1C] sm:text-3xl xl:text-4xl">
                 {kpi.criticalActiveCount}
               </p>
-              <p className="flex flex-col gap-0.5 text-xs tabular-nums text-[#4A5550] sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 sm:text-sm">
+              <InlineDotList className="text-xs tabular-nums text-[#4A5550] sm:text-sm">
                 <span>{kpi.submittedCount} baru</span>
-                <span aria-hidden="true" className="hidden text-[#9AA8A1] sm:inline">
-                  ·
-                </span>
                 <span>{kpi.inProgressCount} ditangani</span>
-              </p>
+              </InlineDotList>
             </div>
           </section>
 
@@ -669,15 +664,12 @@ export default async function AdminDashboardPage({
                           {log.note}
                         </p>
 
-                        <p className="flex flex-wrap items-center gap-2 text-sm text-[#4A5550]">
+                        <InlineDotList className="text-sm text-[#4A5550]">
                           <strong className="font-semibold text-[#18201D]">
                             {formatShortName(log.actorName)}
                           </strong>
-                          <span aria-hidden="true" className="text-[#9AA8A1]">
-                            ·
-                          </span>
                           <span>{roleCfg.label}</span>
-                        </p>
+                        </InlineDotList>
                       </div>
                     );
                   })}

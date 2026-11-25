@@ -5,7 +5,7 @@ import {
   Prisma,
   ReportStatus,
 } from "@prisma/client";
-import { auth } from "@/auth";
+import { requireApiUser } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import {
   CATEGORY_DOMAIN_CONFIG,
@@ -20,21 +20,9 @@ const VALID_DOMAINS = new Set<string>(Object.values(CategoryDomain));
 const VALID_PRIORITIES = new Set<string>(Object.values(PriorityLevel));
 
 export async function GET(request: NextRequest) {
-  const session = await auth();
-  const user = session?.user;
-
-  if (!user) {
-    return NextResponse.json(
-      { error: "Autentikasi diperlukan." },
-      { status: 401 }
-    );
-  }
-
-  if (user.role !== "ADMIN" && user.role !== "PETUGAS") {
-    return NextResponse.json(
-      { error: "Akses ditolak. Khusus Admin atau Petugas." },
-      { status: 403 }
-    );
+  const { errorResponse } = await requireApiUser(["ADMIN", "PETUGAS"]);
+  if (errorResponse) {
+    return errorResponse;
   }
 
   const sp = request.nextUrl.searchParams;
@@ -71,6 +59,7 @@ export async function GET(request: NextRequest) {
   const reports = await prisma.report.findMany({
     where: whereClause,
     orderBy: [{ createdAt: "desc" }],
+    take: 2000,
     include: {
       category: { select: { name: true, domain: true } },
       district: { select: { name: true, code: true } },

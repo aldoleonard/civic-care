@@ -78,29 +78,41 @@ export async function toggleReportSupportAction(
       });
 
       if (supported) {
-        if (report.reporterId !== user.id) {
-          await createNotificationInTx(tx, {
-            userId: report.reporterId,
+        // Prevent toggle-spam notification flooding within a 10-minute cooldown window per report
+        const recentNotif = await tx.notification.findFirst({
+          where: {
             reportId: report.id,
             type: "REPORT_SUPPORTED",
-            title: "Warga lain ikut mendukung laporan Anda",
-            message: `Tiket ${report.ticketNumber} (${report.title}) kini didukung ${supportCount} warga terdampak.`,
-            href: `/warga/laporan/${report.id}`,
-          });
-        }
-
-        await createNotificationsForRolesInTx(
-          tx,
-          ["PETUGAS", "ADMIN"],
-          {
-            reportId: report.id,
-            type: "REPORT_SUPPORTED",
-            title: `Dukungan warga bertambah: ${report.ticketNumber}`,
-            message: `${report.title} kini didukung ${supportCount} warga terdampak.`,
-            href: `/petugas/laporan/${report.id}`,
+            createdAt: { gte: new Date(Date.now() - 10 * 60 * 1000) },
           },
-          user.id
-        );
+          select: { id: true },
+        });
+
+        if (!recentNotif) {
+          if (report.reporterId !== user.id) {
+            await createNotificationInTx(tx, {
+              userId: report.reporterId,
+              reportId: report.id,
+              type: "REPORT_SUPPORTED",
+              title: "Warga lain ikut mendukung laporan Anda",
+              message: `Tiket ${report.ticketNumber} (${report.title}) kini didukung ${supportCount} warga terdampak.`,
+              href: `/warga/laporan/${report.id}`,
+            });
+          }
+
+          await createNotificationsForRolesInTx(
+            tx,
+            ["PETUGAS", "ADMIN"],
+            {
+              reportId: report.id,
+              type: "REPORT_SUPPORTED",
+              title: `Dukungan warga bertambah: ${report.ticketNumber}`,
+              message: `${report.title} kini didukung ${supportCount} warga terdampak.`,
+              href: `/petugas/laporan/${report.id}`,
+            },
+            user.id
+          );
+        }
       }
 
       return { supported, supportCount };
