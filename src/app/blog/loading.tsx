@@ -7,7 +7,7 @@ export default function BlogIndexLoading() {
     >
       {/* Sticky Navbar Skeleton */}
       <header className="sticky top-0 z-40 border-b border-[#D8D6CC] bg-white">
-        <div className="mx-auto flex h-20 max-w-[1680px] items-center justify-between px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-10">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 animate-pulse rounded-full bg-[#EBF0ED]" />
             <div className="h-6 w-28 animate-pulse rounded-md bg-[#EBF0ED]" />
@@ -27,7 +27,7 @@ export default function BlogIndexLoading() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-[1680px] flex-1 flex-col gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-5 py-10 sm:px-8 sm:py-12 lg:px-10">
         {/* Split Header Skeleton */}
         <div className="flex flex-col justify-between gap-4 border-b border-[#DCE4DF] pb-8 lg:flex-row lg:items-end">
           <div className="space-y-3">

@@ -292,7 +292,7 @@ export default async function LandingPage() {
 
       <main id="konten-utama">
         {/* SECTION 2: Responsive Full-Height (100svh) Centered Editorial Hero */}
-        <section className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-[#0E261E] pb-14 pt-28 text-white sm:pb-16 sm:pt-32">
+        <section className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-[#0E261E] pb-10 pt-24 text-white sm:pb-12 sm:pt-28">
           {/* Real Full-Bleed Landscape Photograph of Mount Ciremai / Cirebon Region */}
           <div className="pointer-events-none absolute inset-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -310,35 +310,47 @@ export default async function LandingPage() {
             />
           </div>
 
-          <div className="relative mx-auto max-w-[1680px] px-4 sm:px-6 lg:px-10">
-            <div className="mx-auto max-w-4xl text-center">
-              <p className="mx-auto text-base font-medium leading-[1.65] text-[#C2CEC8] lg:text-lg">
+          <div className="relative mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
+            <div className="mx-auto max-w-3xl text-center">
+              <p
+                style={{ animationDelay: "0ms" }}
+                className="civic-hero-enter mx-auto text-sm font-medium leading-[1.6] text-[#C2CEC8] sm:text-base"
+              >
                 Pemerintah Kabupaten Cirebon
               </p>
 
-              <h1 className="mx-auto mt-3.5 max-w-[24ch] font-display text-4xl font-bold leading-[1.12] tracking-[-0.02em] text-white sm:text-5xl lg:text-[62px] xl:text-[68px]">
+              <h1
+                style={{ animationDelay: "70ms" }}
+                className="civic-hero-enter mx-auto mt-3 max-w-[24ch] font-display text-3xl font-bold leading-[1.24] tracking-[-0.02em] text-white sm:text-4xl sm:leading-[1.22] lg:text-[48px] lg:leading-[1.2] xl:text-[54px]"
+              >
                 Lapor Masalah Jalan hingga Kesehatan Lingkungan.
               </h1>
 
-              <p className="mx-auto mt-5 max-w-[48ch] text-lg leading-[1.65] text-[#E8ECE9] lg:text-xl">
+              <p
+                style={{ animationDelay: "140ms" }}
+                className="civic-hero-enter mx-auto mt-4 max-w-[46ch] text-base leading-[1.65] text-[#E8ECE9] lg:text-[17px]"
+              >
                 Kirim foto jalan rusak, lampu padam, banjir, atau sarang nyamuk
                 DBD di kecamatan Anda.
               </p>
 
-              <div className="mt-9 flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:items-center">
+              <div
+                style={{ animationDelay: "200ms" }}
+                className="civic-hero-enter mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center"
+              >
                 <Link
                   href={reportCtaHref}
-                  className="inline-flex min-h-[56px] items-center justify-between gap-4 rounded-full bg-[#1B614B] py-2 pl-8 pr-2 font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-[#144B3A] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:justify-center"
+                  className="relative inline-flex min-h-[48px] items-center justify-center gap-3 rounded-full bg-[#1B614B] px-12 py-1.5 font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-[#144B3A] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:pl-6 sm:pr-2"
                 >
-                  <span className="text-base lg:text-[17px]">Buat Laporan</span>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#14362B] text-white">
-                    <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+                  <span className="text-sm lg:text-[15px]">Buat Laporan</span>
+                  <span className="absolute right-2 flex h-8 w-8 items-center justify-center rounded-full bg-[#14362B] text-white sm:static">
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </Link>
 
                 <Link
                   href="/#peta-pantauan"
-                  className="inline-flex min-h-[56px] w-full items-center justify-center rounded-full bg-white px-8 text-base font-semibold text-[#0E261E] transition-[background-color,transform] duration-150 ease-out hover:bg-[#E7EFEA] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto lg:text-[17px]"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-[#0E261E] transition-[background-color,transform] duration-150 ease-out hover:bg-[#E7EFEA] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto lg:text-[15px]"
                 >
                   <span>Lihat Peta Laporan</span>
                 </Link>
@@ -346,7 +358,10 @@ export default async function LandingPage() {
             </div>
 
             {/* Integrated Centered Ticket Lookup Search Bar Inside Hero (Opens Modal on Submit) */}
-            <div className="mx-auto mt-12 max-w-3xl border-t border-white/15 pt-8">
+            <div
+              style={{ animationDelay: "260ms" }}
+              className="civic-hero-enter mx-auto mt-9 max-w-2xl border-t border-white/15 pt-6"
+            >
               <TicketLookupStrip tickets={lookupTickets} centered />
             </div>
           </div>
@@ -355,41 +370,42 @@ export default async function LandingPage() {
         {/* SECTION 3: Clean 4-Column Big Numeral Stat Strip (Seamless Unified White Canvas) */}
         <section
           aria-label="Ringkasan Standar Layanan"
-          className="bg-white pt-14 sm:pt-16"
+          className="bg-white pt-12 sm:pt-14"
         >
-          <ScrollReveal className="mx-auto max-w-[1680px] px-4 sm:px-6 lg:px-10">
-            <dl className="grid grid-cols-2 gap-y-8 border-b border-[#DCE4DF] pb-14 sm:grid-cols-4 sm:divide-x sm:divide-[#DCE4DF] sm:pb-16">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+            <dl className="grid grid-cols-2 gap-y-7 border-b border-[#DCE4DF] pb-12 sm:grid-cols-4 sm:divide-x sm:divide-[#DCE4DF] sm:pb-14">
               {KEY_METRICS.map((metric, idx) => (
-                <div
+                <ScrollReveal
                   key={metric.label}
-                  className={idx === 0 ? "sm:pr-6" : "sm:px-8"}
+                  delayMs={idx * 70}
+                  className={idx === 0 ? "sm:pr-6" : "sm:px-7"}
                 >
-                  <dt className="font-display text-4xl font-bold tracking-[-0.02em] text-[#0E261E] sm:text-5xl">
+                  <dt className="font-display text-3xl font-bold tracking-[-0.02em] text-[#0E261E] sm:text-4xl">
                     {metric.value}
                   </dt>
-                  <dd className="mt-2 max-w-[20ch] text-sm font-medium leading-[1.5] text-[#4A5550] sm:text-base">
+                  <dd className="mt-1.5 max-w-[20ch] text-sm font-medium leading-[1.5] text-[#4A5550]">
                     {metric.label}
                   </dd>
-                </div>
+                </ScrollReveal>
               ))}
             </dl>
-          </ScrollReveal>
+          </div>
         </section>
 
         {/* SECTION 4: Balanced 2-Column Editorial Service List (Zero Redundant Subtitle, Zero Curved-Border Artifact) */}
         <section
           id="cakupan-layanan"
-          className="mx-auto max-w-[1680px] bg-white px-4 py-16 sm:px-6 sm:py-24 lg:px-10"
+          className="mx-auto max-w-6xl bg-white px-5 py-12 sm:px-8 sm:py-16 lg:px-10"
         >
           <ScrollReveal>
-            <h2 className="max-w-[26ch] font-display text-3xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-4xl">
+            <h2 className="max-w-[26ch] font-display text-2xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-3xl">
               Pilih Masalah yang Ingin Dilaporkan
             </h2>
           </ScrollReveal>
 
           <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
             {/* Column 1: Infrastruktur & Fasilitas Umum */}
-            <div>
+            <ScrollReveal delayMs={40}>
               <div className="flex items-baseline justify-between border-b-2 border-[#0E261E] pb-3.5">
                 <h3 className="font-display text-xl font-bold text-[#0E261E]">
                   Infrastruktur &amp; Fasilitas Umum
@@ -438,10 +454,10 @@ export default async function LandingPage() {
                   );
                 })}
               </ul>
-            </div>
+            </ScrollReveal>
 
             {/* Column 2: Kesehatan & Sanitasi Lingkungan */}
-            <div>
+            <ScrollReveal delayMs={140}>
               <div className="flex items-baseline justify-between border-b-2 border-[#0E261E] pb-3.5">
                 <h3 className="font-display text-xl font-bold text-[#0E261E]">
                   Kesehatan &amp; Sanitasi Lingkungan
@@ -490,14 +506,14 @@ export default async function LandingPage() {
                   );
                 })}
               </ul>
-            </div>
+            </ScrollReveal>
           </div>
         </section>
 
         {/* SECTION 5: Dark Rounded Process Container Aligned Pixel-Exact with Navbar + Subtle Cirebon Topographic SVG Motif */}
         <section
           id="alur-penanganan"
-          className="mx-auto max-w-[1680px] px-4 py-4 sm:px-6 lg:px-10"
+          className="mx-auto max-w-6xl px-5 py-4 sm:px-8 lg:px-10"
         >
           <ScrollReveal>
             <div className="squircle-xl relative overflow-hidden bg-[#0E261E] px-6 py-14 text-white sm:px-12 sm:py-16 lg:px-14 lg:py-20">
@@ -542,36 +558,38 @@ export default async function LandingPage() {
             </svg>
 
             <div className="relative">
-              <h2 className="max-w-[24ch] font-display text-3xl font-bold leading-[1.2] tracking-[-0.015em] text-white sm:text-4xl">
+              <h2 className="max-w-[24ch] font-display text-2xl font-bold leading-[1.2] tracking-[-0.015em] text-white sm:text-3xl">
                 Cara Kerja Pelaporan Warga
               </h2>
 
               <ol className="relative mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-                {PROCESS_STEPS.map((item) => {
+                {PROCESS_STEPS.map((item, idx) => {
                   const StepIcon = item.icon;
                   return (
-                    <li
-                      key={item.number}
-                      className="border-t border-[#2A5244] pt-6"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="squircle-sm inline-flex h-11 w-11 shrink-0 items-center justify-center bg-[#1B614B] text-white">
-                          <StepIcon className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                        <span className="font-display text-3xl font-bold tracking-tight text-[#45856B]">
-                          {item.number}
-                        </span>
-                      </div>
+                    <li key={item.number}>
+                      <ScrollReveal
+                        delayMs={idx * 80}
+                        className="border-t border-[#2A5244] pt-6"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="squircle-sm inline-flex h-11 w-11 shrink-0 items-center justify-center bg-[#1B614B] text-white">
+                            <StepIcon className="h-5 w-5" aria-hidden="true" />
+                          </span>
+                          <span className="font-display text-3xl font-bold tracking-tight text-[#45856B]">
+                            {item.number}
+                          </span>
+                        </div>
 
-                      <h3 className="mt-6 font-display text-xl font-bold leading-[1.3] text-white">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2 max-w-[26ch] text-base leading-[1.6] text-[#C2CEC8]">
-                        {item.description}
-                      </p>
-                      <p className="mt-4 font-mono text-sm font-medium text-[#8AB8A2]">
-                        {item.duration}
-                      </p>
+                        <h3 className="mt-6 font-display text-xl font-bold leading-[1.3] text-white">
+                          {item.title}
+                        </h3>
+                        <p className="mt-2 max-w-[26ch] text-base leading-[1.6] text-[#C2CEC8]">
+                          {item.description}
+                        </p>
+                        <p className="mt-4 font-mono text-sm font-medium text-[#8AB8A2]">
+                          {item.duration}
+                        </p>
+                      </ScrollReveal>
                     </li>
                   );
                 })}
@@ -584,17 +602,18 @@ export default async function LandingPage() {
         {/* SECTION 6: Clean Before & After Proof Cards (1-Line Heading, Zero Nested Boxes) */}
         <section
           id="tentang"
-          className="mx-auto max-w-[1680px] px-4 py-16 sm:px-6 sm:py-24 lg:px-10"
+          className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10"
         >
           <ScrollReveal>
-            <h2 className="font-display text-3xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-4xl">
+            <h2 className="font-display text-2xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-3xl">
               Setiap Laporan Ditutup dengan Bukti Foto
             </h2>
           </ScrollReveal>
 
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* Case 1: Infrastructure Resolution Proof */}
-            <article className="squircle-lg border border-[#DCE4DF] bg-white p-5 sm:p-6">
+            <ScrollReveal delayMs={40}>
+              <article className="squircle-lg h-full border border-[#DCE4DF] bg-white p-5 sm:p-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3.5">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm font-semibold text-[#4A5550]">
@@ -658,9 +677,11 @@ export default async function LandingPage() {
                 </p>
               </div>
             </article>
+            </ScrollReveal>
 
             {/* Case 2: Public Health & Sanitation Resolution Proof */}
-            <article className="squircle-lg border border-[#DCE4DF] bg-white p-5 sm:p-6">
+            <ScrollReveal delayMs={140}>
+              <article className="squircle-lg h-full border border-[#DCE4DF] bg-white p-5 sm:p-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3.5">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm font-semibold text-[#4A5550]">
@@ -724,6 +745,7 @@ export default async function LandingPage() {
                 </p>
               </div>
             </article>
+            </ScrollReveal>
           </div>
         </section>
 
@@ -732,10 +754,12 @@ export default async function LandingPage() {
           id="peta-pantauan"
           className="border-y border-[#DCE4DF] bg-[#F4F7F5] py-16 sm:py-24"
         >
-          <div className="mx-auto max-w-[1680px] px-4 sm:px-6 lg:px-10">
-            <h2 className="mb-8 font-display text-3xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-4xl">
-              Peta Sebaran Laporan Cirebon
-            </h2>
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+            <ScrollReveal>
+              <h2 className="mb-8 font-display text-2xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-3xl">
+                Peta Sebaran Laporan Cirebon
+              </h2>
+            </ScrollReveal>
 
             <SpatialMapWrapper
               reports={publicMapReports}
@@ -755,10 +779,10 @@ export default async function LandingPage() {
         {/* SECTION 8A: Clean 3-Column Editorial Bulletins (Consistent Editorial Action Link) */}
         <section
           id="buletin"
-          className="mx-auto max-w-[1680px] px-4 py-16 sm:px-6 sm:py-20 lg:px-10"
+          className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10"
         >
-          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <h2 className="font-display text-3xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-4xl">
+          <ScrollReveal className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <h2 className="font-display text-2xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-3xl">
               Kabar Lapangan &amp; Info Kesehatan
             </h2>
             <Link
@@ -768,7 +792,7 @@ export default async function LandingPage() {
               <span>Semua Buletin</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-          </div>
+          </ScrollReveal>
 
           {latestPosts.length === 0 ? (
             <div className="squircle-lg border border-dashed border-[#DCE4DF] bg-[#F4F7F5] px-7 py-14 text-center text-base text-[#4A5550]">
@@ -776,12 +800,12 @@ export default async function LandingPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              {latestPosts.map((post) => (
-                <Link
-                  key={post.id}
-                  href={`/blog/${post.slug}`}
-                  className="squircle-lg group flex flex-col overflow-hidden border border-[#DCE4DF] bg-white transition-colors duration-150 hover:border-[#1B614B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:flex-row lg:flex-col"
-                >
+              {latestPosts.map((post, idx) => (
+                <ScrollReveal key={post.id} delayMs={idx * 80} className="flex">
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="squircle-lg group flex w-full flex-col overflow-hidden border border-[#DCE4DF] bg-white transition-colors duration-150 hover:border-[#1B614B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:flex-row lg:flex-col"
+                  >
                   <div className="aspect-[16/10] w-full shrink-0 overflow-hidden bg-[#F4F7F5] sm:aspect-auto sm:w-60 md:w-72 lg:aspect-[16/10] lg:w-full">
                     {post.coverImageUrl ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
@@ -827,7 +851,8 @@ export default async function LandingPage() {
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </div>
-                </Link>
+                  </Link>
+                </ScrollReveal>
               ))}
             </div>
           )}
@@ -836,42 +861,41 @@ export default async function LandingPage() {
         {/* SECTION 8B: Seamless White 2x2 Open Editorial FAQ (Clean 1-Line Header + Consistent Action Link) */}
         <section
           id="faq"
-          className="mx-auto max-w-[1680px] bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-10"
+          className="mx-auto max-w-6xl bg-white px-5 py-10 sm:px-8 sm:py-14 lg:px-10"
         >
-          <ScrollReveal>
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <h2 className="font-display text-3xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-4xl">
-                Pertanyaan Umum Warga
-              </h2>
-              <Link
-                href={reportCtaHref}
-                className="civic-link-underline-tight inline-flex shrink-0 items-center gap-1.5 text-base font-semibold text-[#1B614B] hover:text-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
-              >
-                <span>Kirim Laporan Sekarang</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <dl className="mt-10 grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
-              {FAQ_ITEMS.map((faq) => (
-                <div
-                  key={faq.question}
-                  className="border-t border-[#DCE4DF] pt-6"
-                >
-                  <dt className="font-display text-xl font-bold leading-[1.35] text-[#18201D]">
-                    {faq.question}
-                  </dt>
-                  <dd className="mt-2.5 max-w-[54ch] text-base leading-[1.65] text-[#4A5550]">
-                    {faq.answer}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+          <ScrollReveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <h2 className="font-display text-2xl font-bold leading-[1.2] tracking-[-0.015em] text-[#18201D] sm:text-3xl">
+              Pertanyaan Umum Warga
+            </h2>
+            <Link
+              href={reportCtaHref}
+              className="civic-link-underline-tight inline-flex shrink-0 items-center gap-1.5 text-base font-semibold text-[#1B614B] hover:text-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
+            >
+              <span>Kirim Laporan Sekarang</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </ScrollReveal>
+
+          <dl className="mt-10 grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
+            {FAQ_ITEMS.map((faq, idx) => (
+              <ScrollReveal
+                key={faq.question}
+                delayMs={idx * 70}
+                className="border-t border-[#DCE4DF] pt-6"
+              >
+                <dt className="font-display text-xl font-bold leading-[1.35] text-[#18201D]">
+                  {faq.question}
+                </dt>
+                <dd className="mt-2.5 max-w-[54ch] text-base leading-[1.65] text-[#4A5550]">
+                  {faq.answer}
+                </dd>
+              </ScrollReveal>
+            ))}
+          </dl>
         </section>
 
         {/* SECTION 8C: Contained Deep Forest Closing CTA Banner */}
-        <section className="mx-auto max-w-[1680px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
+        <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14 lg:px-10">
           <ScrollReveal>
             <div className="squircle-xl relative overflow-hidden bg-[#0E261E] px-6 py-16 text-center text-white sm:px-14 sm:py-20">
             <svg
@@ -904,7 +928,7 @@ export default async function LandingPage() {
             </svg>
 
             <div className="relative">
-              <h2 className="mx-auto max-w-[22ch] font-display text-3xl font-bold leading-[1.2] tracking-[-0.015em] text-white sm:text-4xl">
+              <h2 className="mx-auto max-w-[22ch] font-display text-2xl font-bold leading-[1.2] tracking-[-0.015em] text-white sm:text-3xl">
                 Ada Masalah di Lingkungan Anda Hari Ini?
               </h2>
               <p className="mx-auto mt-4 max-w-[44ch] text-base leading-[1.65] text-[#C2CEC8]">
@@ -914,17 +938,17 @@ export default async function LandingPage() {
               <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
                 <Link
                   href={reportCtaHref}
-                  className="inline-flex min-h-[54px] w-full items-center justify-between gap-4 rounded-full bg-[#1B614B] py-2 pl-7 pr-2 font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-[#144B3A] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto sm:justify-center"
+                  className="relative inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-full bg-[#1B614B] px-12 py-1.5 font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-[#144B3A] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto sm:pl-6 sm:pr-2"
                 >
-                  <span className="text-base">Buat Laporan</span>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#14362B] text-white">
-                    <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+                  <span className="text-sm lg:text-[15px]">Buat Laporan</span>
+                  <span className="absolute right-2 flex h-8 w-8 items-center justify-center rounded-full bg-[#14362B] text-white sm:static">
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </Link>
 
                 <Link
                   href="/#peta-pantauan"
-                  className="inline-flex min-h-[54px] w-full items-center justify-center rounded-full bg-white px-8 text-base font-semibold text-[#0E261E] transition-[background-color,transform] duration-150 ease-out hover:bg-[#E7EFEA] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-[#0E261E] transition-[background-color,transform] duration-150 ease-out hover:bg-[#E7EFEA] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto lg:text-[15px]"
                 >
                   <span>Lihat Peta Laporan</span>
                 </Link>
@@ -937,7 +961,7 @@ export default async function LandingPage() {
 
       {/* Seamless Pure White Editorial Municipal Footer (Reserves Space for Mobile Sticky Bar) */}
       <footer className="border-t border-[#DCE4DF] bg-white text-[#18201D]">
-        <div className="mx-auto max-w-[1680px] px-4 py-10 sm:px-6 sm:py-12 lg:px-10">
+        <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
           <div className="flex flex-col items-start justify-between gap-8 border-b border-[#DCE4DF] pb-8 md:flex-row md:items-center">
             <Link href="/" className="shrink-0">
               <CivicCareLogo theme="light" size="md" />

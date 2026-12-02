@@ -116,7 +116,7 @@ export default async function PublicBlogPage({
 
       <main
         id="konten-utama"
-        className="mx-auto flex w-full max-w-[1680px] flex-1 flex-col gap-8 px-4 py-8 sm:gap-10 sm:px-6 sm:py-12 lg:px-10 lg:py-16"
+        className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-5 py-8 sm:gap-9 sm:px-8 sm:py-10 lg:px-10 lg:py-12"
       >
         {/* Split Editorial Header Aligned Pixel-Exact with Navbar */}
         <header className="flex flex-col justify-between gap-4 border-b border-[#DCE4DF] pb-8 lg:flex-row lg:items-end">
@@ -294,7 +294,7 @@ export default async function PublicBlogPage({
 
       {/* Consistent Pure White Civic Care Footer */}
       <footer className="mt-12 border-t border-[#DCE4DF] bg-white text-[#18201D]">
-        <div className="mx-auto max-w-[1680px] px-4 py-12 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:px-10">
           <div className="flex flex-col items-start justify-between gap-8 border-b border-[#DCE4DF] pb-8 md:flex-row md:items-center">
             <Link href="/" className="shrink-0">
               <CivicCareLogo theme="light" size="md" />

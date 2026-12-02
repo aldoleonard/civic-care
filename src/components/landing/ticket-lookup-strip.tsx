@@ -17,6 +17,7 @@ import { REPORT_STATUS_CONFIG, PRIORITY_LEVEL_CONFIG } from "@/lib/status-meta";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -218,22 +219,22 @@ export function TicketLookupStrip({
   return (
     <div
       id="lacak-tiket"
-      className={cn("w-full max-w-3xl", centered && "mx-auto text-center")}
+      className={cn("w-full max-w-2xl", centered && "mx-auto text-center")}
     >
       <label
         htmlFor="ticket-lookup-input"
-        className="mb-2.5 block text-sm font-medium text-[#C2CEC8]"
+        className="mb-2 block text-xs font-medium text-[#C2CEC8] sm:text-sm"
       >
         Sudah pernah melapor? Cek status tiket Anda di sini:
       </label>
 
       <form
         onSubmit={handleLookup}
-        className="squircle-lg flex flex-col gap-2 bg-white p-2 text-left shadow-lg sm:flex-row sm:items-center"
+        className="squircle-lg flex flex-col gap-1.5 bg-white p-1.5 text-left shadow-lg sm:flex-row sm:items-center"
       >
         <div className="relative flex flex-1 items-center">
           <Search
-            className="pointer-events-none absolute left-3.5 h-5 w-5 text-[#4A5550]"
+            className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#4A5550]"
             aria-hidden="true"
           />
           <input
@@ -245,7 +246,7 @@ export function TicketLookupStrip({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ketik nomor tiket atau kecamatan (misal: Kedawung)"
-            className="squircle-md h-12 min-h-[48px] w-full bg-transparent pl-11 pr-11 text-base text-[#18201D] placeholder:text-[#4A5550]/80 focus:outline-none"
+            className="squircle-md h-11 min-h-[44px] w-full bg-transparent pl-10 pr-10 text-sm text-[#18201D] placeholder:text-[#4A5550]/80 focus:outline-none sm:text-[15px]"
           />
           {query && (
             <button
@@ -257,7 +258,7 @@ export function TicketLookupStrip({
                 syncUrlQuery(null);
               }}
               aria-label="Hapus teks pencarian"
-              className="absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-full text-[#4A5550] transition-colors hover:bg-[#F4F7F5] hover:text-[#18201D]"
+              className="absolute right-1.5 flex h-8 w-8 items-center justify-center rounded-full text-[#4A5550] transition-colors hover:bg-[#F4F7F5] hover:text-[#18201D]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -267,8 +268,8 @@ export function TicketLookupStrip({
         <Button
           type="submit"
           variant="default"
-          size="lg"
-          className="min-h-[48px] shrink-0 px-7 text-base"
+          size="default"
+          className="min-h-[44px] shrink-0 px-5 text-sm sm:min-h-[40px]"
         >
           Cek Status
         </Button>
@@ -277,11 +278,11 @@ export function TicketLookupStrip({
       {sampleTickets.length > 0 && (
         <div
           className={cn(
-            "mt-4 flex flex-wrap items-center gap-2",
+            "mt-3.5 flex flex-wrap items-center gap-1.5",
             centered && "justify-center"
           )}
         >
-          <span className="text-sm text-[#C2CEC8]">Coba lihat contoh:</span>
+          <span className="text-xs text-[#C2CEC8] sm:text-sm">Coba lihat contoh:</span>
           {sampleTickets.map((item) => {
             const statusLabel = REPORT_STATUS_CONFIG[item.status]?.label ?? "";
             return (
@@ -289,7 +290,7 @@ export function TicketLookupStrip({
                 key={item.id}
                 type="button"
                 onClick={() => handlePickSample(item)}
-                className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#2A5244] bg-[#14362B] px-3.5 py-1 text-sm font-medium text-white transition-colors hover:border-[#1B614B] hover:bg-[#1B614B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[#2A5244] bg-[#14362B] px-3 py-1 text-xs font-medium text-white transition-colors hover:border-[#1B614B] hover:bg-[#1B614B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <span className="font-mono">{item.ticketNumber}</span>
                 <span aria-hidden="true" className="text-[#8AB8A2]">
@@ -312,10 +313,10 @@ export function TicketLookupStrip({
         <DialogContent
           onClose={() => handleCloseModal(false)}
           mobileFullscreen
-          className="flex flex-col p-0 sm:block sm:p-0"
+          className="p-0"
         >
           {notFoundQuery ? (
-            <div className="p-6 sm:p-8">
+            <DialogBody className="p-6 sm:p-8">
               <DialogHeader>
                 <DialogTitle className="text-2xl text-[#18201D]">
                   Tiket Tidak Ditemukan
@@ -341,34 +342,35 @@ export function TicketLookupStrip({
                   </Button>
                 ))}
               </div>
-            </div>
+            </DialogBody>
           ) : selectedTicket && selectedStatusCfg && selectedPriorityCfg ? (
-            <div className="flex min-h-full flex-col justify-between">
-              {/* Main Content Area */}
-              <div className="space-y-4 px-5 py-5 sm:space-y-5 sm:px-7 sm:py-6">
-                {/* Band 1: Ticket Code + Status + Priority + Title */}
-                <DialogHeader className="space-y-2 border-b border-[#DCE4DF] pb-4">
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm">
-                    <span className="font-mono font-bold text-[#0E261E]">
-                      {selectedTicket.ticketNumber}
-                    </span>
-                    <span className="inline-flex items-center gap-2 font-semibold text-[#18201D]">
-                      <span
-                        aria-hidden="true"
-                        className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full"
-                        style={{ backgroundColor: selectedStatusCfg.hex }}
-                      />
-                      {selectedStatusCfg.label}
-                    </span>
-                    <span className="font-medium text-[#4A5550]">
-                      Prioritas {selectedPriorityCfg.label}
-                    </span>
-                  </div>
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              {/* Fixed Header Band (Outside Body Scrollbar) */}
+              <DialogHeader className="space-y-2 border-b border-[#DCE4DF] bg-white px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm">
+                  <span className="font-mono font-bold text-[#0E261E]">
+                    {selectedTicket.ticketNumber}
+                  </span>
+                  <span className="inline-flex items-center gap-2 font-semibold text-[#18201D]">
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full"
+                      style={{ backgroundColor: selectedStatusCfg.hex }}
+                    />
+                    {selectedStatusCfg.label}
+                  </span>
+                  <span className="font-medium text-[#4A5550]">
+                    Prioritas {selectedPriorityCfg.label}
+                  </span>
+                </div>
 
-                  <DialogTitle className="max-w-[44ch] text-xl leading-[1.25] text-[#18201D] sm:text-2xl">
-                    {selectedTicket.title}
-                  </DialogTitle>
-                </DialogHeader>
+                <DialogTitle className="max-w-[44ch] text-xl leading-[1.28] text-[#18201D] sm:text-2xl">
+                  {selectedTicket.title}
+                </DialogTitle>
+              </DialogHeader>
+
+              {/* Scrollable Middle Body Only (Scrollbar lives strictly between Header & Footer) */}
+              <DialogBody className="space-y-4 px-5 py-5 sm:space-y-5 sm:px-7 sm:py-6">
 
                 {/* Band 2: Full-Width 4-Step Progress Rail */}
                 <div>
@@ -552,10 +554,10 @@ export function TicketLookupStrip({
                     )}
                   </div>
                 </div>
-              </div>
+              </DialogBody>
 
-              {/* Seamless Pure White Symmetrical Modal Footer */}
-              <div className="flex flex-col items-stretch justify-between gap-3 border-t border-[#DCE4DF] bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-4 sm:flex-row sm:items-center sm:px-7 sm:py-4">
+              {/* Fixed Footer Band (Outside Body Scrollbar) */}
+              <div className="shrink-0 flex flex-col items-stretch justify-between gap-3 border-t border-[#DCE4DF] bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-4 sm:flex-row sm:items-center sm:px-7 sm:py-4">
                 <span className="text-sm text-[#4A5550]">
                   Identitas pelapor disembunyikan demi privasi warga.
                 </span>

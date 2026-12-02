@@ -77,7 +77,7 @@ export function PublicNavbar({
         Lewati ke konten utama
       </a>
 
-      <div className="mx-auto flex h-20 max-w-[1680px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-5 px-5 sm:px-8 lg:px-10">
         <Link
           href="/"
           className="squircle-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"

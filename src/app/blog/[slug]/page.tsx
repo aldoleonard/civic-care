@@ -119,7 +119,7 @@ export default async function BlogPostDetailPage({
 
       <main
         id="konten-utama"
-        className="mx-auto max-w-[1680px] px-4 py-8 sm:px-6 sm:py-12 lg:px-10 lg:py-14"
+        className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12"
       >
         {/* Top Bar: Breadcrumb & Back Link Aligned Pixel-Exact with Navbar */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#DCE4DF] pb-5 sm:mb-10">
@@ -271,7 +271,7 @@ export default async function BlogPostDetailPage({
       </main>
 
       <footer className="mt-12 border-t border-[#DCE4DF] bg-white text-[#18201D]">
-        <div className="mx-auto max-w-[1680px] px-4 py-12 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:px-10">
           <div className="flex flex-col items-start justify-between gap-8 border-b border-[#DCE4DF] pb-8 md:flex-row md:items-center">
             <Link href="/" className="shrink-0">
               <CivicCareLogo theme="light" size="md" />
