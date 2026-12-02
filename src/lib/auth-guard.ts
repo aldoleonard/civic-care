@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import type { Role } from "@prisma/client";
@@ -17,34 +18,36 @@ export interface AuthenticatedUser {
  * (`isActive: false`) and demoted roles take effect immediately instead of waiting
  * for stateless JWT expiration.
  */
-async function resolveActiveUserFromSession(): Promise<AuthenticatedUser | null> {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return null;
+const resolveActiveUserFromSession = cache(
+  async (): Promise<AuthenticatedUser | null> => {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return null;
+    }
+
+    const dbUser = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        isActive: true,
+      },
+    });
+
+    if (!dbUser || !dbUser.isActive) {
+      return null;
+    }
+
+    return {
+      id: dbUser.id,
+      name: dbUser.name,
+      email: dbUser.email,
+      role: dbUser.role,
+    };
   }
-
-  const dbUser = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-      isActive: true,
-    },
-  });
-
-  if (!dbUser || !dbUser.isActive) {
-    return null;
-  }
-
-  return {
-    id: dbUser.id,
-    name: dbUser.name,
-    email: dbUser.email,
-    role: dbUser.role,
-  };
-}
+);
 
 export async function requireAuth(): Promise<AuthenticatedUser> {
   const user = await resolveActiveUserFromSession();

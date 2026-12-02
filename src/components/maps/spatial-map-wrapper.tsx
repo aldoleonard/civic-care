@@ -293,6 +293,28 @@ export function SpatialMapWrapper({
   const [statusFilter, setStatusFilter] = React.useState<"ALL" | ReportStatus>(
     "ALL"
   );
+  const mapHostRef = React.useRef<HTMLDivElement>(null);
+  const [shouldMountMap, setShouldMountMap] = React.useState(false);
+
+  React.useEffect(() => {
+    const node = mapHostRef.current;
+    if (!node || shouldMountMap) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldMountMap(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldMountMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "320px 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shouldMountMap]);
   const [priorityFilter, setPriorityFilter] = React.useState<
     "ALL" | PriorityLevel
   >("ALL");
@@ -514,14 +536,30 @@ export function SpatialMapWrapper({
         )}
       </div>
 
-      {/* Interactive Map Canvas */}
-      <div className="squircle-lg overflow-hidden bg-[#F2F6F3] ring-1 ring-[#DCE4DF]">
-        <SpatialSurveillanceMap
-          reports={filteredReports}
-          viewMode={viewMode}
-          detailBasePath={detailBasePath}
-          heightClass={heightClass}
-        />
+      {/* Interactive Map Canvas (Lazy-mounted when near viewport to keep initial load light) */}
+      <div
+        ref={mapHostRef}
+        className="squircle-lg overflow-hidden bg-[#F2F6F3] ring-1 ring-[#DCE4DF]"
+      >
+        {shouldMountMap ? (
+          <SpatialSurveillanceMap
+            reports={filteredReports}
+            viewMode={viewMode}
+            detailBasePath={detailBasePath}
+            heightClass={heightClass}
+          />
+        ) : (
+          <div
+            aria-busy="true"
+            aria-label="Menyiapkan peta Kabupaten Cirebon"
+            className={cn(
+              "flex w-full items-center justify-center bg-[#F2F6F3] text-sm font-medium text-[#4A5550]",
+              heightClass
+            )}
+          >
+            Memuat peta Kabupaten Cirebon...
+          </div>
+        )}
       </div>
 
       {/* Distinct Semantic Pin or Heatmap Legend */}
