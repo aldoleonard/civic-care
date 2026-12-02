@@ -188,16 +188,31 @@ export function DatePicker({
 
   return (
     <>
+      {/* Mobile & Tablet: Native OS Date Picker (iOS / Android / iPadOS) */}
+      <input
+        id={id}
+        type="date"
+        value={value}
+        min={min}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+        className={cn(
+          "squircle-md flex h-12 w-full border border-[#DCE4DF] bg-white px-4 text-base font-medium tabular-nums text-[#18201D] transition-colors focus:border-[#1B614B] focus:outline-none focus:ring-1 focus:ring-[#1B614B] disabled:cursor-not-allowed disabled:opacity-50 lg:hidden",
+          className
+        )}
+      />
+
+      {/* Desktop & Laptop: Custom Portal DatePicker with 1-Click SLA Presets */}
       <button
         ref={triggerRef}
-        id={id}
+        id={id ? `${id}-desktop` : undefined}
         type="button"
         disabled={disabled}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
-          "squircle-md flex h-12 w-full items-center justify-between gap-3 border bg-white px-4 text-left text-sm transition-colors focus:outline-none focus-visible:border-[#1B614B] focus-visible:ring-1 focus-visible:ring-[#1B614B] disabled:cursor-not-allowed disabled:opacity-50",
+          "squircle-md hidden h-11 w-full items-center justify-between gap-3 border bg-white px-4 text-left text-sm transition-colors focus:outline-none focus-visible:border-[#1B614B] focus-visible:ring-1 focus-visible:ring-[#1B614B] disabled:cursor-not-allowed disabled:opacity-50 lg:flex",
           open ? "border-[#1B614B] ring-1 ring-[#1B614B]" : "border-[#DCE4DF] hover:border-[#1B614B]",
           className
         )}
