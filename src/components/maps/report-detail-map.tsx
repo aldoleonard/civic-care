@@ -4,17 +4,20 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import type { ReportStatus } from "@prisma/client";
 import { MapPin, Copy, Check } from "lucide-react";
-import { formatCoordinates } from "@/lib/status-config";
+import { formatCoordinates } from "@/lib/status-meta";
 
 const ReportDetailMapClient = dynamic(
   () => import("./report-detail-map-client"),
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[240px] w-full flex-col items-center justify-center rounded-md border border-zinc-200 bg-zinc-100/80 text-center">
-        <MapPin className="mb-2 h-5 w-5 animate-pulse text-zinc-400" />
-        <p className="font-mono text-xs text-zinc-500">
-          Memuat layer geospasial OpenStreetMap...
+      <div className="squircle-lg flex h-[280px] w-full flex-col items-center justify-center bg-[#F2F6F3] text-center ring-1 ring-[#DCE4DF]">
+        <MapPin
+          className="mb-2 h-5 w-5 animate-pulse text-[#1B614B]"
+          aria-hidden="true"
+        />
+        <p className="text-sm font-medium text-[#4A5550]">
+          Memuat peta lokasi Kabupaten Cirebon...
         </p>
       </div>
     ),
@@ -50,7 +53,7 @@ export function ReportDetailMap({
   };
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       <ReportDetailMapClient
         latitude={latitude}
         longitude={longitude}
@@ -59,10 +62,13 @@ export function ReportDetailMap({
         title={title}
       />
 
-      <div className="flex items-center justify-between gap-2 rounded-md border border-zinc-200/80 bg-zinc-50/80 px-3 py-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-blue-600" />
-          <span className="truncate font-mono text-xs tabular-nums text-zinc-700">
+      <div className="flex items-center justify-between gap-2 pt-1">
+        <div className="flex min-w-0 items-center gap-2 text-sm text-[#4A5550]">
+          <MapPin
+            className="h-4 w-4 shrink-0 text-[#1B614B]"
+            aria-hidden="true"
+          />
+          <span className="truncate font-mono text-[13px] tabular-nums text-[#18201D]">
             {coordText}
           </span>
         </div>
@@ -70,17 +76,17 @@ export function ReportDetailMap({
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 transition-colors hover:bg-zinc-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#DCE4DF] bg-white px-3.5 text-sm font-semibold text-[#18201D] transition-colors hover:border-[#1B614B] hover:text-[#1B614B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B]"
         >
           {copied ? (
             <>
-              <Check className="h-3 w-3 text-emerald-600" />
-              <span className="text-emerald-700">Tersalin</span>
+              <Check className="h-4 w-4 shrink-0 text-[#1B614B]" aria-hidden="true" />
+              <span className="text-[#1B614B]">Tersalin</span>
             </>
           ) : (
             <>
-              <Copy className="h-3 w-3 text-zinc-500" />
-              <span>Salin GPS</span>
+              <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Salin Koordinat</span>
             </>
           )}
         </button>

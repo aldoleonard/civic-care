@@ -2,15 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AlertTriangle, RefreshCcw, Home } from "lucide-react";
+import { AlertTriangle, Home, RefreshCcw } from "lucide-react";
+import { CivicCareLogo } from "@/components/layout/civiccare-logo";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 export default function GlobalError({
   error,
@@ -24,41 +18,67 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 py-16">
-      <Card className="w-full max-w-md border-rose-200">
-        <CardHeader className="items-center text-center">
-          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-md border border-rose-200 bg-rose-50 text-rose-600">
-            <AlertTriangle className="h-5 w-5" />
+    <div className="flex min-h-[100dvh] flex-col justify-between bg-white px-4 py-8 text-[#18201D] sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-lg justify-center">
+        <Link href="/">
+          <CivicCareLogo size="sm" theme="light" />
+        </Link>
+      </div>
+
+      <main className="mx-auto my-auto w-full max-w-lg py-10">
+        <div className="squircle-xl border border-[#DCE4DF] bg-white p-8 text-center sm:p-10">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#FEF2F2] text-[#B91C1C] ring-1 ring-[#FECACA]">
+            <AlertTriangle className="h-6 w-6" aria-hidden="true" />
           </div>
-          <CardTitle className="text-base">
-            Terjadi Gangguan pada Halaman Ini
-          </CardTitle>
-          <CardDescription>
-            Sistem mengalami kendala saat memuat data. Pastikan layanan database
-            PostgreSQL berjalan normal lalu coba muat ulang.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+
+          <p className="font-mono text-xs font-semibold tracking-wider text-[#B91C1C]">
+            GANGGUAN SISTEM
+          </p>
+
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-3xl">
+            Halaman Gagal Dimuat
+          </h1>
+
+          <p className="mx-auto mt-3 max-w-[42ch] text-sm leading-[1.65] text-[#4A5550] sm:text-base">
+            Terjadi kendala sementara saat memproses permintaan Anda. Coba muat
+            ulang halaman ini atau kembali ke beranda.
+          </p>
+
           {error.digest && (
-            <div className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-center font-mono text-[11px] text-zinc-500">
-              Error Digest: {error.digest}
-            </div>
+            <p className="mt-4 inline-block rounded-full border border-[#EEF2EF] bg-[#FAFBF9] px-3.5 py-1.5 font-mono text-xs tabular-nums text-[#6B7671]">
+              Kode referensi: {error.digest}
+            </p>
           )}
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <Button variant="primary" size="sm" onClick={() => reset()}>
-              <RefreshCcw className="h-3.5 w-3.5" />
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Button
+              type="button"
+              variant="default"
+              onClick={() => reset()}
+              className="h-11 w-full px-5 text-sm sm:w-auto"
+            >
+              <RefreshCcw className="h-4 w-4" aria-hidden="true" />
               <span>Coba Muat Ulang</span>
             </Button>
-            <Link href="/">
-              <Button variant="outline" size="sm" className="w-full sm:w-auto">
-                <Home className="h-3.5 w-3.5" />
-                <span>Kembali ke Beranda</span>
+
+            <Link href="/" className="w-full sm:w-auto">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 w-full border-[#DCE4DF] bg-white px-5 text-sm text-[#0E261E] hover:border-[#C5D6CC] hover:bg-[#E7EFEA] sm:w-auto"
+              >
+                <Home className="h-4 w-4" aria-hidden="true" />
+                <span>Beranda Publik</span>
               </Button>
             </Link>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </main>
+
+      <p className="mx-auto text-center text-xs text-[#6B7671]">
+        &copy; {new Date().getFullYear()} Civic Care, Pemerintah Kabupaten
+        Cirebon.
+      </p>
     </div>
   );
 }

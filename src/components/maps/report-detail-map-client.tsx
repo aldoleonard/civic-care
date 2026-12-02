@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import L from "leaflet";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import type { ReportStatus } from "@prisma/client";
 import "leaflet/dist/leaflet.css";
-import { REPORT_STATUS_CONFIG, formatCoordinates } from "@/lib/status-config";
+import { createStatusPinIcon } from "@/components/maps/map-icons";
+import { formatCoordinates } from "@/lib/status-meta";
 
 export interface ReportDetailMapClientProps {
   latitude: number;
@@ -13,32 +13,6 @@ export interface ReportDetailMapClientProps {
   status: ReportStatus;
   ticketNumber: string;
   title: string;
-}
-
-function createStatusPinIcon(status: ReportStatus): L.DivIcon {
-  const { hex, isPulsing } = REPORT_STATUS_CONFIG[status];
-
-  const pulseMarkup = isPulsing
-    ? `<span style="position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:9999px;background:${hex};opacity:0.3;" class="animate-ping"></span>`
-    : "";
-
-  const svgMarkup = `
-    <div style="position:relative;width:28px;height:36px;display:flex;align-items:center;justify-content:center;">
-      ${pulseMarkup}
-      <svg width="28" height="36" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:relative;z-index:2;">
-        <path d="M14 1C6.8203 1 1 6.8203 1 14C1 22.75 14 35 14 35C14 35 27 22.75 27 14C27 6.8203 21.1797 1 14 1Z" fill="${hex}" stroke="#ffffff" stroke-width="2" />
-        <circle cx="14" cy="14" r="4.5" fill="#ffffff" />
-      </svg>
-    </div>
-  `;
-
-  return L.divIcon({
-    html: svgMarkup,
-    className: "civiccare-status-pin",
-    iconSize: [28, 36],
-    iconAnchor: [14, 36],
-    popupAnchor: [0, -34],
-  });
 }
 
 export default function ReportDetailMapClient({
@@ -51,10 +25,10 @@ export default function ReportDetailMapClient({
   const pinIcon = React.useMemo(() => createStatusPinIcon(status), [status]);
 
   return (
-    <div className="relative h-[240px] w-full overflow-hidden rounded-md border border-zinc-200/80">
+    <div className="squircle-lg relative h-[280px] w-full overflow-hidden bg-[#F2F6F3] ring-1 ring-[#DCE4DF]">
       <MapContainer
         center={[latitude, longitude]}
-        zoom={16}
+        zoom={15}
         scrollWheelZoom={false}
         className="z-0 h-full w-full"
       >
@@ -63,15 +37,15 @@ export default function ReportDetailMapClient({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <Marker position={[latitude, longitude]} icon={pinIcon}>
-          <Popup maxWidth={250} minWidth={210}>
-            <div className="space-y-1 font-sans">
-              <p className="font-mono text-[11px] font-semibold text-zinc-500">
+          <Popup maxWidth={260} minWidth={210}>
+            <div className="space-y-1.5 p-3.5 font-sans">
+              <p className="font-mono text-xs font-semibold text-[#1B614B]">
                 {ticketNumber}
               </p>
-              <p className="text-xs font-semibold leading-snug text-zinc-950">
+              <p className="text-sm font-semibold leading-snug text-[#18201D]">
                 {title}
               </p>
-              <p className="font-mono text-[11px] tabular-nums text-zinc-500">
+              <p className="font-mono text-xs tabular-nums text-[#4A5550]">
                 {formatCoordinates(latitude, longitude)}
               </p>
             </div>

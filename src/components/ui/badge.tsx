@@ -3,25 +3,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-slate-950 focus:ring-offset-2",
+  "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#1B614B] focus:ring-offset-2",
   {
     variants: {
       variant: {
         default:
-          "border-transparent bg-slate-900 text-slate-50 hover:bg-slate-900/80",
+          "border-transparent bg-[#14362B] text-white",
+        primary:
+          "border-transparent bg-[#1B614B] text-white",
+        lime:
+          "border-[#B7CEC3] bg-[#E7EFEA] text-[#14362B]",
         secondary:
-          "border-transparent bg-slate-100 text-slate-900 hover:bg-slate-100/80",
+          "border-[#D8D6CC] bg-[#F5F4EE] text-[#18201D]",
         destructive:
-          "border-rose-300 bg-rose-100 text-rose-800",
-        outline: "border-slate-300 text-slate-700",
-        warga: "border-emerald-300 bg-emerald-100 text-emerald-800",
-        petugas: "border-amber-300 bg-amber-100 text-amber-800",
-        admin: "border-indigo-300 bg-indigo-100 text-indigo-800",
-        submitted: "border-amber-300 bg-amber-100 text-amber-800",
-        verified: "border-blue-300 bg-blue-100 text-blue-800",
-        inProgress: "border-indigo-300 bg-indigo-100 text-indigo-800",
-        resolved: "border-emerald-300 bg-emerald-100 text-emerald-800",
-        rejected: "border-rose-300 bg-rose-100 text-rose-800",
+          "border-[#F5C2C0] bg-[#FDF2F2] text-[#8B2622]",
+        outline:
+          "border-[#D8D6CC] bg-white text-[#4A5550]",
+        warga: "border-[#B7CEC3] bg-[#E7EFEA] text-[#14362B]",
+        petugas: "border-[#E3C6A4] bg-[#FDF6EE] text-[#7C4313]",
+        admin: "border-[#D8D6CC] bg-[#ECEAE2] text-[#18201D]",
       },
     },
     defaultVariants: {

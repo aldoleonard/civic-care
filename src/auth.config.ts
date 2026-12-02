@@ -14,6 +14,7 @@ export function getRoleHomeDashboard(role?: Role | string): string {
 }
 
 export const authConfig = {
+  trustHost: true,
   pages: {
     signIn: "/login",
   },

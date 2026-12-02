@@ -1,7 +1,14 @@
 import type { ReportStatus } from "@prisma/client";
-import { Check, X, AlertCircle } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  FileText,
+  ShieldCheck,
+  Wrench,
+  XCircle,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatDateTimeWIB } from "@/lib/status-config";
+import { formatDateTimeWIB } from "@/lib/status-meta";
 
 export interface StateMachineStepperProps {
   status: ReportStatus;
@@ -11,13 +18,6 @@ export interface StateMachineStepperProps {
   resolvedAt?: Date | string | null;
   rejectedAt?: Date | string | null;
   rejectionReason?: string | null;
-}
-
-interface StepDefinition {
-  key: ReportStatus;
-  stepNumber: string;
-  label: string;
-  timestamp: Date | string | null;
 }
 
 const NORMAL_ORDER: ReportStatus[] = [
@@ -38,51 +38,46 @@ export function StateMachineStepper({
 }: StateMachineStepperProps) {
   if (status === "REJECTED") {
     return (
-      <div className="rounded-lg border border-zinc-200/80 bg-white p-4 sm:p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          {/* Step 1: Submitted (Completed) */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white">
-              <Check className="h-3.5 w-3.5" />
+      <div className="space-y-4 border-y border-[#DCE4DF] py-6">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="border-t-2 border-[#1B614B] pt-3">
+            <div className="flex items-center gap-2 text-[#1B614B]">
+              <FileText className="h-[18px] w-[18px]" aria-hidden="true" />
+              <span className="font-display text-base font-bold tabular-nums">
+                01
+              </span>
             </div>
-            <div>
-              <p className="text-xs font-semibold text-zinc-950">
-                1. Dilaporkan (SUBMITTED)
-              </p>
-              <p className="font-mono text-[11px] tabular-nums text-zinc-400">
-                {formatDateTimeWIB(createdAt)}
-              </p>
-            </div>
+            <p className="mt-1.5 text-sm font-bold text-[#18201D]">
+              Laporan Masuk
+            </p>
+            <p className="mt-0.5 text-sm tabular-nums text-[#4A5550]">
+              {formatDateTimeWIB(createdAt)}
+            </p>
           </div>
 
-          <div
-            className="hidden h-px flex-1 bg-rose-300 sm:block"
-            aria-hidden="true"
-          />
-
-          {/* Step 2: Rejected (Terminal Rose) */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white">
-              <X className="h-3.5 w-3.5" />
+          <div className="border-t-2 border-[#DC2626] pt-3">
+            <div className="flex items-center gap-2 text-[#B91C1C]">
+              <XCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+              <span className="font-display text-base font-bold tabular-nums">
+                02
+              </span>
             </div>
-            <div>
-              <p className="text-xs font-semibold text-rose-700">
-                2. Ditolak — Status Final (REJECTED)
-              </p>
-              <p className="font-mono text-[11px] tabular-nums text-zinc-400">
-                {formatDateTimeWIB(rejectedAt ?? null)}
-              </p>
-            </div>
+            <p className="mt-1.5 text-sm font-bold text-[#B91C1C]">
+              Laporan Ditolak (Final)
+            </p>
+            <p className="mt-0.5 text-sm tabular-nums text-[#4A5550]">
+              {formatDateTimeWIB(rejectedAt ?? null)}
+            </p>
           </div>
         </div>
 
         {rejectionReason && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-md border border-rose-200 bg-rose-50/70 px-3.5 py-2.5 text-xs text-rose-800">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-            <div>
-              <span className="font-semibold">Alasan Penolakan: </span>
-              <span>{rejectionReason}</span>
-            </div>
+          <div className="border-l-2 border-[#DC2626] pl-4 text-sm leading-[1.6] text-[#18201D]">
+            <p className="inline-flex items-center gap-1.5 font-semibold text-[#B91C1C]">
+              <AlertCircle className="h-4 w-4" aria-hidden="true" />
+              <span>Alasan Penolakan</span>
+            </p>
+            <p className="mt-1 text-[#4A5550]">{rejectionReason}</p>
           </div>
         )}
       </div>
@@ -91,141 +86,90 @@ export function StateMachineStepper({
 
   const currentIdx = NORMAL_ORDER.indexOf(status);
 
-  const steps: StepDefinition[] = [
+  const steps = [
     {
-      key: "SUBMITTED",
+      key: "SUBMITTED" as const,
       stepNumber: "01",
-      label: "Dilaporkan",
+      label: "Laporan Masuk",
       timestamp: createdAt,
+      icon: FileText,
     },
     {
-      key: "VERIFIED",
+      key: "VERIFIED" as const,
       stepNumber: "02",
-      label: "Terverifikasi",
+      label: "Diverifikasi",
       timestamp: verifiedAt ?? null,
+      icon: ShieldCheck,
     },
     {
-      key: "IN_PROGRESS",
+      key: "IN_PROGRESS" as const,
       stepNumber: "03",
       label: "Sedang Ditangani",
       timestamp: inProgressAt ?? null,
+      icon: Wrench,
     },
     {
-      key: "RESOLVED",
+      key: "RESOLVED" as const,
       stepNumber: "04",
       label: "Selesai Ditangani",
       timestamp: resolvedAt ?? null,
+      icon: CheckCircle2,
     },
   ];
 
   return (
-    <div className="rounded-lg border border-zinc-200/80 bg-white p-4 sm:p-5">
-      {/* Desktop Horizontal Stepper */}
-      <ol className="hidden items-start justify-between sm:flex">
+    <div className="border-y border-[#DCE4DF] py-6">
+      <ol className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
         {steps.map((step, idx) => {
-          const isCompleted =
-            idx < currentIdx || (status === "RESOLVED" && idx === currentIdx);
-          const isActive = idx === currentIdx && status !== "RESOLVED";
-          const isLast = idx === steps.length - 1;
+          const isReached = idx <= currentIdx;
+          const isCurrent = idx === currentIdx && status !== "RESOLVED";
+          const StepIcon = step.icon;
 
           return (
             <li
               key={step.key}
-              className={cn("flex items-start", !isLast && "flex-1")}
+              className={cn(
+                "w-full max-w-none border-t-2 pt-3",
+                isReached ? "border-[#1B614B]" : "border-[#DCE4DF]"
+              )}
             >
-              <div className="flex flex-col items-start">
-                <div className="flex items-center gap-2.5">
-                  <div
-                    className={cn(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold transition-colors",
-                      isCompleted && "bg-emerald-600 text-white",
-                      isActive &&
-                        step.key === "IN_PROGRESS" &&
-                        "border-2 border-amber-600 bg-amber-50 text-amber-800",
-                      isActive &&
-                        step.key !== "IN_PROGRESS" &&
-                        "border-2 border-blue-600 bg-blue-50 text-blue-700",
-                      !isCompleted &&
-                        !isActive &&
-                        "border border-zinc-300 bg-zinc-50 text-zinc-400"
-                    )}
-                  >
-                    {isCompleted ? (
-                      <Check className="h-3.5 w-3.5" />
-                    ) : (
-                      step.stepNumber
-                    )}
-                  </div>
-                  <div>
-                    <p
-                      className={cn(
-                        "whitespace-nowrap text-xs font-semibold",
-                        isCompleted || isActive
-                          ? "text-zinc-950"
-                          : "text-zinc-400"
-                      )}
-                    >
-                      {step.label}
-                    </p>
-                    <p className="font-mono text-[11px] tabular-nums text-zinc-400">
-                      {step.timestamp
-                        ? formatDateTimeWIB(step.timestamp)
-                        : "Menunggu"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {!isLast && (
-                <div
+              <div className="flex items-center gap-2">
+                <StepIcon
                   className={cn(
-                    "mx-3 mt-3.5 h-px flex-1",
-                    idx < currentIdx ? "bg-emerald-500" : "bg-zinc-200"
+                    "h-[18px] w-[18px] shrink-0",
+                    isReached ? "text-[#1B614B]" : "text-[#8C9993]"
                   )}
                   aria-hidden="true"
                 />
-              )}
-            </li>
-          );
-        })}
-      </ol>
-
-      {/* Mobile Compact Vertical Stepper */}
-      <ol className="space-y-3 border-l border-zinc-200 pl-4 sm:hidden">
-        {steps.map((step, idx) => {
-          const isCompleted =
-            idx < currentIdx || (status === "RESOLVED" && idx === currentIdx);
-          const isActive = idx === currentIdx && status !== "RESOLVED";
-
-          return (
-            <li key={step.key} className="relative flex items-start gap-3">
-              <span
-                className={cn(
-                  "absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-white",
-                  isCompleted && "bg-emerald-600",
-                  isActive &&
-                    (step.key === "IN_PROGRESS"
-                      ? "bg-amber-600 animate-pulse"
-                      : "bg-blue-600"),
-                  !isCompleted && !isActive && "bg-zinc-300"
-                )}
-                aria-hidden="true"
-              />
-              <div>
-                <p
+                <span
                   className={cn(
-                    "text-xs font-semibold",
-                    isCompleted || isActive ? "text-zinc-950" : "text-zinc-400"
+                    "font-display text-base font-bold tabular-nums",
+                    isReached ? "text-[#1B614B]" : "text-[#8C9993]"
                   )}
                 >
-                  {step.stepNumber}. {step.label}
-                </p>
-                <p className="font-mono text-[11px] tabular-nums text-zinc-400">
-                  {step.timestamp
-                    ? formatDateTimeWIB(step.timestamp)
-                    : "Menunggu"}
-                </p>
+                  {step.stepNumber}
+                </span>
+                {isCurrent && (
+                  <span className="text-xs font-semibold text-[#1B614B]">
+                    Tahap ini
+                  </span>
+                )}
               </div>
+
+              <p
+                className={cn(
+                  "mt-1.5 text-sm",
+                  isReached
+                    ? "font-bold text-[#18201D]"
+                    : "font-medium text-[#6B7671]"
+                )}
+              >
+                {step.label}
+              </p>
+
+              <p className="mt-0.5 text-sm tabular-nums text-[#4A5550]">
+                {step.timestamp ? formatDateTimeWIB(step.timestamp) : "Menunggu"}
+              </p>
             </li>
           );
         })}

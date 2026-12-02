@@ -21,6 +21,30 @@ enum ReportStatus {
   REJECTED
 }
 
+enum PriorityLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CategoryDomain {
+  INFRASTRUCTURE
+  HEALTH_SANITATION
+}
+
+enum AuditEntityType {
+  REPORT
+  BLOG_POST
+  MASTER_DATA
+}
+
 model User {
   id             String     @id @default(cuid())
   name           String
@@ -28,27 +52,40 @@ model User {
   passwordHash   String
   role           Role       @default(WARGA)
   phone          String?
+  isActive       Boolean    @default(true)
+  totpEnabled    Boolean    @default(false)
+  totpSecret     String?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
-  reportsCreated Report[]   @relation("ReporterReports")
-  reportsHandled Report[]   @relation("OfficerReports")
-  auditLogs      AuditLog[]
+  reportsCreated  Report[]        @relation("ReporterReports")
+  reportsHandled  Report[]        @relation("OfficerReports")
+  blogPosts       BlogPost[]      @relation("BlogAuthor")
+  auditLogs       AuditLog[]
+  notifications   Notification[]
+  reportSupports  ReportSupport[]
+  feedbacks       ReportFeedback[]
+  loginActivities LoginActivity[]
 
   @@index([role])
+  @@index([isActive])
 }
 
 model Category {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  slug        String   @unique
+  id          String         @id @default(cuid())
+  name        String         @unique
+  slug        String         @unique
+  domain      CategoryDomain @default(INFRASTRUCTURE)
   description String?
   icon        String
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
 
   reports     Report[]
+  blogPosts   BlogPost[]
+
+  @@index([domain])
 }
 
 model District {
@@ -65,59 +102,158 @@ model District {
 }
 
 model Report {
-  id                 String       @id @default(cuid())
-  ticketNumber       String       @unique
+  id                 String        @id @default(cuid())
+  ticketNumber       String        @unique
   title              String
-  description        String       @db.Text
-  status             ReportStatus @default(SUBMITTED)
+  description        String        @db.Text
+  status             ReportStatus  @default(SUBMITTED)
+  priority           PriorityLevel @default(MEDIUM)
+  targetDate         DateTime?
   latitude           Float
   longitude          Float
   addressDetail      String?
   evidenceImageUrl   String
   resolutionImageUrl String?
-  resolutionNote     String?      @db.Text
-  rejectionReason    String?      @db.Text
+  resolutionNote     String?       @db.Text
+  rejectionReason    String?       @db.Text
 
   reporterId         String
-  reporter           User         @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Restrict)
+  reporter           User          @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Restrict)
 
   assignedOfficerId  String?
-  assignedOfficer    User?        @relation("OfficerReports", fields: [assignedOfficerId], references: [id], onDelete: SetNull)
+  assignedOfficer    User?         @relation("OfficerReports", fields: [assignedOfficerId], references: [id], onDelete: SetNull)
 
   categoryId         String
-  category           Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  category           Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   districtId         String
-  district           District     @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  district           District      @relation(fields: [districtId], references: [id], onDelete: Restrict)
 
   verifiedAt         DateTime?
   inProgressAt       DateTime?
   resolvedAt         DateTime?
   rejectedAt         DateTime?
-  createdAt          DateTime     @default(now())
-  updatedAt          DateTime     @updatedAt
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
 
   auditLogs          AuditLog[]
+  notifications      Notification[]
+  supports           ReportSupport[]
+  feedback           ReportFeedback?
 
   @@index([status])
+  @@index([priority])
   @@index([categoryId])
   @@index([districtId])
   @@index([reporterId])
   @@index([createdAt])
 }
 
-model AuditLog {
-  id             String        @id @default(cuid())
-  reportId       String
-  report         Report        @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  actorId        String
-  actor          User          @relation(fields: [actorId], references: [id], onDelete: Restrict)
-  action         String
-  previousStatus ReportStatus?
-  newStatus      ReportStatus
-  note           String        @db.Text
-  createdAt      DateTime      @default(now())
+model BlogPost {
+  id            String     @id @default(cuid())
+  title         String
+  slug          String     @unique
+  excerpt       String     @db.Text
+  content       String     @db.Text
+  coverImageUrl String?
+  status        BlogStatus @default(DRAFT)
 
+  categoryId    String?
+  category      Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  authorId      String
+  author        User       @relation("BlogAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  publishedAt   DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  auditLogs     AuditLog[]
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([publishedAt])
+}
+
+model AuditLog {
+  id            String          @id @default(cuid())
+  entityType    AuditEntityType
+
+  reportId      String?
+  report        Report?         @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  blogPostId    String?
+  blogPost      BlogPost?       @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
+
+  actorId       String
+  actor         User            @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  action        String
+  previousState String?
+  newState      String
+  note          String          @db.Text
+  createdAt     DateTime        @default(now())
+
+  @@index([entityType, createdAt])
   @@index([reportId, createdAt])
+  @@index([blogPostId, createdAt])
   @@index([actorId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reportId  String?
+  report    Report?  @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  message   String   @db.Text
+  href      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead, createdAt])
+  @@index([reportId])
+}
+
+model ReportSupport {
+  id        String   @id @default(cuid())
+  reportId  String
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([reportId, userId])
+  @@index([reportId])
+  @@index([userId])
+}
+
+model ReportFeedback {
+  id        String   @id @default(cuid())
+  reportId  String   @unique
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([rating])
+  @@index([userId])
+}
+
+model LoginActivity {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  success   Boolean  @default(true)
+  reason    String?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }

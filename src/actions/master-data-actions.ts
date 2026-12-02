@@ -20,6 +20,10 @@ function revalidateMasterDataPaths(): void {
   revalidatePath("/admin/master/categories");
   revalidatePath("/admin/master/districts");
   revalidatePath("/admin/dashboard");
+  revalidatePath("/admin/audit-logs");
+  revalidatePath("/admin/blog");
+  revalidatePath("/admin/blog/new");
+  revalidatePath("/blog");
   revalidatePath("/warga/lapor");
   revalidatePath("/petugas/queue");
   revalidatePath("/");
@@ -28,7 +32,7 @@ function revalidateMasterDataPaths(): void {
 export async function createCategoryAction(
   values: CategoryFormInput
 ): Promise<MasterDataActionResult> {
-  await requireRole(["ADMIN"]);
+  const actor = await requireRole(["ADMIN"]);
 
   const parsed = categorySchema.safeParse(values);
   if (!parsed.success) {
@@ -38,7 +42,7 @@ export async function createCategoryAction(
     };
   }
 
-  const { name, slug, description, icon, isActive } = parsed.data;
+  const { name, slug, domain, description, icon, isActive } = parsed.data;
 
   const existing = await prisma.category.findFirst({
     where: {
@@ -60,14 +64,28 @@ export async function createCategoryAction(
     };
   }
 
-  await prisma.category.create({
-    data: {
-      name,
-      slug,
-      description: description ?? null,
-      icon,
-      isActive,
-    },
+  await prisma.$transaction(async (tx) => {
+    await tx.category.create({
+      data: {
+        name,
+        slug,
+        domain,
+        description: description ?? null,
+        icon,
+        isActive,
+      },
+    });
+
+    await tx.auditLog.create({
+      data: {
+        entityType: "MASTER_DATA",
+        actorId: actor.id,
+        action: "MASTER_UPDATED",
+        previousState: null,
+        newState: "MASTER_UPDATED",
+        note: `Menambahkan kategori layanan "${name}" (domain: ${domain}, slug: ${slug}, status: ${isActive ? "Aktif" : "Nonaktif"}).`,
+      },
+    });
   });
 
   revalidateMasterDataPaths();
@@ -81,7 +99,7 @@ export async function updateCategoryAction(
   id: string,
   values: CategoryFormInput
 ): Promise<MasterDataActionResult> {
-  await requireRole(["ADMIN"]);
+  const actor = await requireRole(["ADMIN"]);
 
   if (!id || id.trim().length === 0) {
     return { success: false, error: "ID kategori tidak valid." };
@@ -95,7 +113,16 @@ export async function updateCategoryAction(
     };
   }
 
-  const { name, slug, description, icon, isActive } = parsed.data;
+  const existing = await prisma.category.findUnique({
+    where: { id },
+    select: { name: true, slug: true, isActive: true },
+  });
+
+  if (!existing) {
+    return { success: false, error: "Kategori tidak ditemukan." };
+  }
+
+  const { name, slug, domain, description, icon, isActive } = parsed.data;
 
   const conflict = await prisma.category.findFirst({
     where: {
@@ -118,15 +145,29 @@ export async function updateCategoryAction(
     };
   }
 
-  await prisma.category.update({
-    where: { id },
-    data: {
-      name,
-      slug,
-      description: description ?? null,
-      icon,
-      isActive,
-    },
+  await prisma.$transaction(async (tx) => {
+    await tx.category.update({
+      where: { id },
+      data: {
+        name,
+        slug,
+        domain,
+        description: description ?? null,
+        icon,
+        isActive,
+      },
+    });
+
+    await tx.auditLog.create({
+      data: {
+        entityType: "MASTER_DATA",
+        actorId: actor.id,
+        action: "MASTER_UPDATED",
+        previousState: existing.isActive ? "ACTIVE" : "INACTIVE",
+        newState: "MASTER_UPDATED",
+        note: `Memperbarui kategori layanan "${existing.name}" → "${name}" (domain: ${domain}, slug: ${slug}).`,
+      },
+    });
   });
 
   revalidateMasterDataPaths();
@@ -140,20 +181,33 @@ export async function toggleCategoryStatusAction(
   id: string,
   isActive: boolean
 ): Promise<MasterDataActionResult> {
-  await requireRole(["ADMIN"]);
+  const actor = await requireRole(["ADMIN"]);
 
   const category = await prisma.category.findUnique({
     where: { id },
-    select: { id: true, name: true },
+    select: { id: true, name: true, isActive: true },
   });
 
   if (!category) {
     return { success: false, error: "Kategori tidak ditemukan." };
   }
 
-  await prisma.category.update({
-    where: { id },
-    data: { isActive },
+  await prisma.$transaction(async (tx) => {
+    await tx.category.update({
+      where: { id },
+      data: { isActive },
+    });
+
+    await tx.auditLog.create({
+      data: {
+        entityType: "MASTER_DATA",
+        actorId: actor.id,
+        action: "MASTER_UPDATED",
+        previousState: category.isActive ? "ACTIVE" : "INACTIVE",
+        newState: isActive ? "ACTIVE" : "INACTIVE",
+        note: `Status kategori penyakit "${category.name}" diubah menjadi ${isActive ? "Aktif" : "Nonaktif"}.`,
+      },
+    });
   });
 
   revalidateMasterDataPaths();
@@ -168,13 +222,13 @@ export async function toggleCategoryStatusAction(
 export async function createDistrictAction(
   values: DistrictFormInput
 ): Promise<MasterDataActionResult> {
-  await requireRole(["ADMIN"]);
+  const actor = await requireRole(["ADMIN"]);
 
   const parsed = districtSchema.safeParse(values);
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.issues[0]?.message ?? "Data wilayah tidak valid.",
+      error: parsed.error.issues[0]?.message ?? "Data kecamatan tidak valid.",
     };
   }
 
@@ -191,23 +245,36 @@ export async function createDistrictAction(
     if (existing.code.toUpperCase() === code.toUpperCase()) {
       return {
         success: false,
-        error: `Kode wilayah "${code}" sudah terdaftar.`,
+        error: `Kode kecamatan "${code}" sudah terdaftar.`,
       };
     }
     return {
       success: false,
-      error: `Nama wilayah "${name}" sudah terdaftar.`,
+      error: `Nama kecamatan "${name}" sudah terdaftar.`,
     };
   }
 
-  await prisma.district.create({
-    data: {
-      name,
-      code,
-      centerLat,
-      centerLng,
-      isActive,
-    },
+  await prisma.$transaction(async (tx) => {
+    await tx.district.create({
+      data: {
+        name,
+        code,
+        centerLat,
+        centerLng,
+        isActive,
+      },
+    });
+
+    await tx.auditLog.create({
+      data: {
+        entityType: "MASTER_DATA",
+        actorId: actor.id,
+        action: "MASTER_UPDATED",
+        previousState: null,
+        newState: "MASTER_UPDATED",
+        note: `Menambahkan wilayah "${name}" (${code}) di Kabupaten Cirebon pada koordinat (${centerLat.toFixed(4)}, ${centerLng.toFixed(4)}).`,
+      },
+    });
   });
 
   revalidateMasterDataPaths();
@@ -221,7 +288,7 @@ export async function updateDistrictAction(
   id: string,
   values: DistrictFormInput
 ): Promise<MasterDataActionResult> {
-  await requireRole(["ADMIN"]);
+  const actor = await requireRole(["ADMIN"]);
 
   if (!id || id.trim().length === 0) {
     return { success: false, error: "ID wilayah tidak valid." };
@@ -231,8 +298,17 @@ export async function updateDistrictAction(
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.issues[0]?.message ?? "Data wilayah tidak valid.",
+      error: parsed.error.issues[0]?.message ?? "Data kecamatan tidak valid.",
     };
+  }
+
+  const existing = await prisma.district.findUnique({
+    where: { id },
+    select: { name: true, code: true, isActive: true },
+  });
+
+  if (!existing) {
+    return { success: false, error: "Wilayah tidak ditemukan." };
   }
 
   const { name, code, centerLat, centerLng, isActive } = parsed.data;
@@ -258,15 +334,28 @@ export async function updateDistrictAction(
     };
   }
 
-  await prisma.district.update({
-    where: { id },
-    data: {
-      name,
-      code,
-      centerLat,
-      centerLng,
-      isActive,
-    },
+  await prisma.$transaction(async (tx) => {
+    await tx.district.update({
+      where: { id },
+      data: {
+        name,
+        code,
+        centerLat,
+        centerLng,
+        isActive,
+      },
+    });
+
+    await tx.auditLog.create({
+      data: {
+        entityType: "MASTER_DATA",
+        actorId: actor.id,
+        action: "MASTER_UPDATED",
+        previousState: existing.isActive ? "ACTIVE" : "INACTIVE",
+        newState: "MASTER_UPDATED",
+        note: `Memperbarui data master wilayah "${existing.name}" (${existing.code}) → "${name}" (${code}).`,
+      },
+    });
   });
 
   revalidateMasterDataPaths();
@@ -280,20 +369,33 @@ export async function toggleDistrictStatusAction(
   id: string,
   isActive: boolean
 ): Promise<MasterDataActionResult> {
-  await requireRole(["ADMIN"]);
+  const actor = await requireRole(["ADMIN"]);
 
   const district = await prisma.district.findUnique({
     where: { id },
-    select: { id: true, name: true },
+    select: { id: true, name: true, code: true, isActive: true },
   });
 
   if (!district) {
     return { success: false, error: "Wilayah tidak ditemukan." };
   }
 
-  await prisma.district.update({
-    where: { id },
-    data: { isActive },
+  await prisma.$transaction(async (tx) => {
+    await tx.district.update({
+      where: { id },
+      data: { isActive },
+    });
+
+    await tx.auditLog.create({
+      data: {
+        entityType: "MASTER_DATA",
+        actorId: actor.id,
+        action: "MASTER_UPDATED",
+        previousState: district.isActive ? "ACTIVE" : "INACTIVE",
+        newState: isActive ? "ACTIVE" : "INACTIVE",
+        note: `Status wilayah "${district.name}" (${district.code}) diubah menjadi ${isActive ? "Aktif" : "Nonaktif"}.`,
+      },
+    });
   });
 
   revalidateMasterDataPaths();

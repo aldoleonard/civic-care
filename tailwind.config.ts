@@ -2,6 +2,9 @@ import type { Config } from "tailwindcss";
 
 const config: Config = {
   darkMode: ["class"],
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -11,17 +14,30 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: [
-          "Inter",
+          '"DM Sans"',
           "ui-sans-serif",
           "system-ui",
           "-apple-system",
           "BlinkMacSystemFont",
-          "Segoe UI",
-          "Roboto",
+          '"Segoe UI"',
+          "sans-serif",
+        ],
+        display: [
+          '"Bricolage Grotesque"',
+          '"DM Sans"',
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        brand: [
+          '"Sora"',
+          '"DM Sans"',
+          "ui-sans-serif",
+          "system-ui",
           "sans-serif",
         ],
         mono: [
-          "JetBrains Mono",
+          '"IBM Plex Mono"',
           "ui-monospace",
           "SFMono-Regular",
           "Menlo",
@@ -29,6 +45,36 @@ const config: Config = {
           "Consolas",
           "monospace",
         ],
+      },
+      colors: {
+        civic: {
+          canvas: "#F5F4EE",
+          stone: "#ECEAE2",
+          surface: "#FFFFFF",
+          border: "#D8D6CC",
+          pine: "#14362B",
+          pineDeep: "#0D241C",
+          pineRule: "#2A5244",
+          emerald: "#1B614B",
+          emeraldHover: "#144B3A",
+          sageTint: "#E7EFEA",
+          ivoryText: "#E8ECE9",
+          sageMuted: "#C2CEC8",
+          ochre: "#9E581D",
+          ochreTint: "#FDF6EE",
+          ink: "#18201D",
+          muted: "#4A5550",
+        },
+        sidebar: {
+          DEFAULT: "hsl(var(--sidebar-background))",
+          foreground: "hsl(var(--sidebar-foreground))",
+          primary: "hsl(var(--sidebar-primary))",
+          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
+          accent: "hsl(var(--sidebar-accent))",
+          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
+          border: "hsl(var(--sidebar-border))",
+          ring: "hsl(var(--sidebar-ring))",
+        },
       },
     },
   },

@@ -1,40 +1,50 @@
 import * as React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import {
-  PlusCircle,
-  FileText,
-  Clock,
-  Wrench,
-  CheckCircle2,
-  ArrowRight,
-  Inbox,
-} from "lucide-react";
+import { FilePlus2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth-guard";
-import { formatDateTimeWIB } from "@/lib/status-config";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
-import { StatusBadge } from "@/components/reports/status-badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import {
+  CitizenReportList,
+  type CitizenReportListItem,
+} from "@/components/warga/citizen-report-list";
 
 export const metadata: Metadata = {
-  title: "Dashboard Warga | CivicCare",
+  title: "Ringkasan Warga",
   description:
-    "Pantau seluruh laporan infrastruktur yang telah Anda kirimkan dan lacak lini masa tindak lanjut petugas.",
+    "Pantau seluruh laporan infrastruktur dan kesehatan lingkungan yang telah Anda kirimkan beserta progres penanganannya.",
 };
+
+function formatShortName(rawName: string): string {
+  return rawName.replace(/\s*\([^)]*\)\s*/g, "").trim() || rawName;
+}
 
 export default async function WargaDashboardPage() {
   const user = await requireRole(["WARGA", "ADMIN"]);
 
-  const reports = await prisma.report.findMany({
+  const rawReports = await prisma.report.findMany({
     where: { reporterId: user.id },
     orderBy: { createdAt: "desc" },
     include: {
-      category: { select: { name: true } },
+      category: { select: { name: true, domain: true } },
       district: { select: { name: true, code: true } },
     },
   });
+
+  const reports: CitizenReportListItem[] = rawReports.map((r) => ({
+    id: r.id,
+    ticketNumber: r.ticketNumber,
+    title: r.title,
+    status: r.status,
+    priority: r.priority,
+    categoryName: r.category.name,
+    categoryDomain: r.category.domain,
+    districtName: r.district.name,
+    targetDate: r.targetDate ? r.targetDate.toISOString() : null,
+    resolvedAt: r.resolvedAt ? r.resolvedAt.toISOString() : null,
+    createdAt: r.createdAt.toISOString(),
+  }));
 
   const total = reports.length;
   const waiting = reports.filter(
@@ -45,174 +55,94 @@ export default async function WargaDashboardPage() {
 
   const kpis = [
     {
-      label: "Total Laporan Saya",
+      label: "Total Laporan",
+      sublabel: "Seluruh tiket Anda",
       value: total,
-      icon: FileText,
-      iconClass: "border-zinc-200 bg-zinc-50 text-zinc-700",
+      dotColor: "#14362B",
+      valueClass: "text-[#18201D]",
     },
     {
-      label: "Menunggu / Terverifikasi",
+      label: "Menunggu",
+      sublabel: "Verifikasi awal petugas",
       value: waiting,
-      icon: Clock,
-      iconClass: "border-sky-200 bg-sky-50 text-sky-700",
+      dotColor: "#0284C7",
+      valueClass: "text-[#18201D]",
     },
     {
-      label: "Sedang Ditangani",
+      label: "Ditangani",
+      sublabel: "Petugas di lapangan",
       value: inProgress,
-      icon: Wrench,
-      iconClass: "border-amber-200 bg-amber-50 text-amber-700",
+      dotColor: "#D97706",
+      valueClass: "text-[#18201D]",
     },
     {
-      label: "Selesai Ditangani",
+      label: "Selesai",
+      sublabel: "Tuntas dengan bukti foto",
       value: resolved,
-      icon: CheckCircle2,
-      iconClass: "border-emerald-200 bg-emerald-50 text-emerald-700",
+      dotColor: "#1B614B",
+      valueClass: "text-[#1B614B]",
     },
   ];
 
   return (
-    <React.Suspense fallback={null}>
-      <DashboardShell
-        user={user}
-        breadcrumbs={[{ label: "Ringkasan Warga" }]}
-        headerAction={
-          <Link href="/warga/lapor">
-            <Button variant="primary" size="sm">
-              <PlusCircle className="h-3.5 w-3.5" />
-              <span>Buat Laporan</span>
-            </Button>
-          </Link>
-        }
-      >
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+    <DashboardShell user={user} breadcrumbs={[{ label: "Ringkasan Warga" }]}>
+      <div className="space-y-10">
+        {/* Page Heading */}
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-xl font-semibold tracking-tight text-zinc-950 sm:text-2xl">
+            <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-3xl">
               Ringkasan Laporan Saya
             </h1>
-            <p className="mt-1 text-sm text-zinc-600">
-              Halo, {user.name}. Pantau perkembangan setiap tiket laporan
-              fasilitas publik yang telah Anda kirimkan.
+            <p className="mt-2 max-w-[58ch] text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
+              Halo, {formatShortName(user.name)}. Pantau progres laporan
+              infrastruktur dan kesehatan Anda.
             </p>
           </div>
-          <Link href="/warga/lapor">
-            <Button variant="primary" size="sm">
-              <PlusCircle className="h-4 w-4" />
-              <span>+ Buat Laporan Baru</span>
-            </Button>
+
+          <Link
+            href="/warga/lapor"
+            className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#1B614B] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#144B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B614B] sm:w-auto"
+          >
+            <FilePlus2 className="h-4 w-4" aria-hidden="true" />
+            <span>Buat Laporan Baru</span>
           </Link>
         </div>
 
-        {/* 4-Card KPI Strip */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {kpis.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Card key={item.label}>
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <p className="text-xs font-medium text-zinc-500">
-                        {item.label}
-                      </p>
-                      <p className="font-mono text-2xl font-semibold tabular-nums tracking-tight text-zinc-950">
-                        {item.value}
-                      </p>
-                    </div>
-                    <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border ${item.iconClass}`}
-                    >
-                      <Icon className="h-4 w-4" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+        {/* Open Editorial 4-Column Stat Strip (Matches Admin & Petugas Rhythm) */}
+        <section
+          aria-label="Ringkasan Laporan"
+          className="grid grid-cols-2 gap-x-5 gap-y-6 border-y border-[#DCE4DF] py-6 sm:gap-x-8 sm:gap-y-7 sm:py-7 xl:grid-cols-4"
+        >
+          {kpis.map((item, idx) => (
+            <div
+              key={item.label}
+              className={`flex flex-col justify-between gap-1.5 sm:gap-2 ${
+                idx > 0 ? "xl:border-l xl:border-[#DCE4DF] xl:pl-8" : ""
+              }`}
+            >
+              <p className="flex items-center gap-2 text-[13px] font-semibold leading-snug text-[#4A5550] sm:text-sm">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2.5 w-2.5 shrink-0 aspect-square rounded-full"
+                  style={{ backgroundColor: item.dotColor }}
+                />
+                <span>{item.label}</span>
+              </p>
+              <p
+                className={`font-display text-[26px] font-bold leading-tight tabular-nums tracking-tight sm:text-3xl xl:text-4xl ${item.valueClass}`}
+              >
+                {item.value}
+              </p>
+              <p className="text-xs text-[#4A5550] sm:text-sm">
+                {item.sublabel}
+              </p>
+            </div>
+          ))}
+        </section>
 
-        {/* Personal Reports Table */}
-        <Card>
-          <CardHeader className="border-b border-zinc-200/80 pb-3.5">
-            <CardTitle>Daftar Tiket Laporan Anda</CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 sm:p-5">
-            {reports.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-zinc-50/50 px-6 py-12 text-center">
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-400">
-                  <Inbox className="h-5 w-5" />
-                </div>
-                <h3 className="text-sm font-semibold text-zinc-950">
-                  Anda Belum Mengirimkan Laporan
-                </h3>
-                <p className="mt-1 max-w-sm text-xs text-zinc-500">
-                  Temukan kerusakan jalan, lampu jalan padam, atau drainase
-                  tersumbat? Laporkan langsung dengan pin lokasi peta.
-                </p>
-                <Link href="/warga/lapor" className="mt-4">
-                  <Button variant="primary" size="sm">
-                    <PlusCircle className="h-4 w-4" />
-                    <span>Buat Laporan Pertama</span>
-                  </Button>
-                </Link>
-              </div>
-            ) : (
-              <div className="overflow-x-auto rounded-lg border border-zinc-200/80">
-                <table className="w-full border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-zinc-200/80 bg-zinc-50/80 text-xs text-zinc-500">
-                      <th className="px-4 py-3 font-medium">Nomor Tiket</th>
-                      <th className="px-4 py-3 font-medium">
-                        Judul &amp; Kategori
-                      </th>
-                      <th className="px-4 py-3 font-medium">Wilayah</th>
-                      <th className="px-4 py-3 font-medium">Status</th>
-                      <th className="px-4 py-3 font-medium">Tanggal Lapor</th>
-                      <th className="px-4 py-3 text-right font-medium">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-200/70 bg-white">
-                    {reports.map((report) => (
-                      <tr
-                        key={report.id}
-                        className="transition-colors hover:bg-zinc-50/70"
-                      >
-                        <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-medium tabular-nums text-zinc-700">
-                          {report.ticketNumber}
-                        </td>
-                        <td className="max-w-md px-4 py-3.5">
-                          <p className="line-clamp-1 font-medium text-zinc-950">
-                            {report.title}
-                          </p>
-                          <p className="text-xs text-zinc-500">
-                            {report.category.name}
-                          </p>
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 text-xs text-zinc-700">
-                          {report.district.name}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3.5">
-                          <StatusBadge status={report.status} />
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs tabular-nums text-zinc-500">
-                          {formatDateTimeWIB(report.createdAt)}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 text-right">
-                          <Link href={`/warga/laporan/${report.id}`}>
-                            <Button variant="outline" size="sm">
-                              <span>Lacak Tiket</span>
-                              <ArrowRight className="h-3.5 w-3.5" />
-                            </Button>
-                          </Link>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </DashboardShell>
-    </React.Suspense>
+        {/* Filterable Citizen Report Table */}
+        <CitizenReportList reports={reports} />
+      </div>
+    </DashboardShell>
   );
 }
