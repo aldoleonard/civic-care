@@ -45,12 +45,12 @@ export function CivicCareLogo({
       <div className="leading-none">
         <span
           className={cn(
-            "block whitespace-nowrap font-brand font-bold leading-none tracking-[-0.02em] transition-colors duration-200",
+            "block whitespace-nowrap font-brand font-extrabold leading-none tracking-[-0.03em] transition-colors duration-200",
             size === "lg"
-              ? "text-[28px]"
+              ? "text-[26px]"
               : size === "sm"
-                ? "text-xl"
-                : "text-[24px] sm:text-[26px]",
+                ? "text-[19px]"
+                : "text-[21px] sm:text-[23px]",
             isDark ? "text-white" : "text-[#0E261E]"
           )}
         >

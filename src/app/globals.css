@@ -52,59 +52,92 @@
     line-height: 1.65;
   }
 
-  /* Keep root viewport scrollbar 100% native OS so dark full-bleed sections never get a white gutter strip.
-     Show subtle neutral scrollbar only on hover inside inner scrollable containers (dropdowns, dialogs, sidebar). */
-  [role="listbox"],
-  [role="dialog"],
-  [data-sidebar="content"],
-  .civic-hover-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
+  /* Modern minimal scrollbars:
+     Scope standard scrollbar-width/scrollbar-color ONLY to Firefox (@supports not selector(::-webkit-scrollbar)),
+     because Chrome 121+ ignores all ::-webkit-scrollbar rules (including hiding arrow buttons)
+     whenever scrollbar-width or scrollbar-color is declared on the same element. */
+  @supports not selector(::-webkit-scrollbar) {
+    html,
+    .civic-dialog-scroll,
+    [role="listbox"],
+    [data-sidebar="content"],
+    .civic-hover-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(14, 38, 30, 0.24) transparent;
+    }
   }
 
-  [role="listbox"]:hover,
-  [role="dialog"]:hover,
-  [data-sidebar="content"]:hover,
-  .civic-hover-scroll:hover {
-    scrollbar-color: rgba(24, 32, 29, 0.22) transparent;
+  html::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
   }
 
+  .civic-dialog-scroll::-webkit-scrollbar,
   [role="listbox"]::-webkit-scrollbar,
-  [role="dialog"]::-webkit-scrollbar,
   [data-sidebar="content"]::-webkit-scrollbar,
   .civic-hover-scroll::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
 
+  html::-webkit-scrollbar-button,
+  .civic-dialog-scroll::-webkit-scrollbar-button,
+  [role="listbox"]::-webkit-scrollbar-button,
+  [data-sidebar="content"]::-webkit-scrollbar-button,
+  .civic-hover-scroll::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  html::-webkit-scrollbar-track,
+  .civic-dialog-scroll::-webkit-scrollbar-track,
   [role="listbox"]::-webkit-scrollbar-track,
-  [role="dialog"]::-webkit-scrollbar-track,
   [data-sidebar="content"]::-webkit-scrollbar-track,
   .civic-hover-scroll::-webkit-scrollbar-track {
     background: transparent;
   }
 
-  [role="listbox"]::-webkit-scrollbar-thumb,
-  [role="dialog"]::-webkit-scrollbar-thumb,
-  [data-sidebar="content"]::-webkit-scrollbar-thumb,
-  .civic-hover-scroll::-webkit-scrollbar-thumb {
-    background-color: transparent;
+  html::-webkit-scrollbar-corner,
+  .civic-dialog-scroll::-webkit-scrollbar-corner,
+  .civic-hover-scroll::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  html::-webkit-scrollbar-thumb {
+    background-color: rgba(14, 38, 30, 0.22);
     border-radius: 9999px;
     transition: background-color 150ms ease;
   }
 
-  [role="listbox"]:hover::-webkit-scrollbar-thumb,
-  [role="dialog"]:hover::-webkit-scrollbar-thumb,
-  [data-sidebar="content"]:hover::-webkit-scrollbar-thumb,
-  .civic-hover-scroll:hover::-webkit-scrollbar-thumb {
-    background-color: rgba(24, 32, 29, 0.2);
+  html::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(14, 38, 30, 0.42);
   }
 
+  /* Clean minimal pill scrollbars everywhere (always visible when overflowing;
+     no hover-hide repaint bugs in Chrome, zero arrow buttons, transparent track) */
+  .civic-dialog-scroll::-webkit-scrollbar-thumb,
+  [role="listbox"]::-webkit-scrollbar-thumb,
+  [data-sidebar="content"]::-webkit-scrollbar-thumb,
+  .civic-hover-scroll::-webkit-scrollbar-thumb {
+    background-color: rgba(14, 38, 30, 0.2);
+    border-radius: 9999px;
+  }
+
+  .civic-dialog-scroll::-webkit-scrollbar-thumb:hover,
   [role="listbox"]::-webkit-scrollbar-thumb:hover,
-  [role="dialog"]::-webkit-scrollbar-thumb:hover,
   [data-sidebar="content"]::-webkit-scrollbar-thumb:hover,
   .civic-hover-scroll::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(24, 32, 29, 0.36);
+    background-color: rgba(14, 38, 30, 0.4);
+  }
+
+  /* Prevent iOS Safari & mobile browser auto-zoom when focusing inputs/textareas/selects */
+  @media (max-width: 1023px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
   }
 
   /* Higher specificity than Radix react-remove-scroll so scrollbar never disappears or shifts the page */
@@ -465,25 +498,45 @@ input[type="date"].civic-date-input::-webkit-calendar-picker-indicator:hover {
   border-top-color: #dce4df;
 }
 
-/* GPU-composited scroll reveal for landing page (transform + opacity only) */
+/* GPU-composited hero entrance & per-component scroll reveal (transform + opacity only) */
+@keyframes civicHeroEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.civic-hero-enter {
+  opacity: 0;
+  animation: civicHeroEnter 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 .civic-scroll-reveal {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
+  transform: translate3d(0, 22px, 0) scale(0.985);
   transition:
-    opacity 480ms var(--ease-out),
-    transform 520ms var(--ease-out);
+    opacity 460ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .civic-scroll-reveal-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .civic-scroll-reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .civic-hero-enter,
+  .civic-scroll-reveal,
+  .civic-dialog-backdrop,
+  .civic-dialog-panel {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
   }
 }
 

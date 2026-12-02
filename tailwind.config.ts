@@ -30,7 +30,7 @@ const config: Config = {
           "sans-serif",
         ],
         brand: [
-          '"Outfit"',
+          '"Sora"',
           '"DM Sans"',
           "ui-sans-serif",
           "system-ui",
