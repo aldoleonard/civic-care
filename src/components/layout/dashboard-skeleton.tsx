@@ -14,7 +14,7 @@ export function DashboardSkeletonShell({
     >
       {/* Desktop Sidebar Frame Skeleton (Matches AppSidebar 16rem Pure White Surface) */}
       <aside className="hidden w-[16rem] shrink-0 flex-col border-r border-[#DCE4DF] bg-white lg:flex">
-        <div className="flex h-16 items-center gap-3 border-b border-[#DCE4DF] px-5">
+        <div className="flex h-14 items-center gap-3 border-b border-[#DCE4DF] px-5">
           <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
           <div className="space-y-1.5">
             <Skeleton className="h-4 w-24 rounded-full" />
@@ -50,21 +50,26 @@ export function DashboardSkeletonShell({
 
       {/* Main Workspace Frame Skeleton (Matches DashboardShell Topbar + Padding) */}
       <div className="flex min-w-0 flex-1 flex-col bg-white">
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#DCE4DF] bg-white px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#DCE4DF] bg-white px-4 sm:px-6 lg:px-8">
           <div className="flex items-center">
             <Skeleton className="-ml-1 h-8 w-8 rounded-full bg-[#F4F7F5]" />
             <div className="ml-2.5 mr-4 h-5 w-px bg-[#DCE4DF]" />
             <Skeleton className="h-4 w-36 rounded-full sm:w-48" />
           </div>
 
-          <div className="flex items-center gap-2 rounded-full border border-[#DCE4DF] bg-white p-1 pr-3">
-            <Skeleton className="h-8 w-8 rounded-full" />
-            <Skeleton className="hidden h-3.5 w-20 rounded-full bg-[#F4F7F5] sm:block" />
+          <div className="flex items-center gap-2.5">
+            <Skeleton className="h-9 w-9 rounded-full bg-[#F4F7F5]" />
+            <div className="flex items-center gap-2 rounded-full border border-[#DCE4DF] bg-white p-1 pr-3">
+              <Skeleton className="h-8 w-8 rounded-full" />
+              <Skeleton className="hidden h-3.5 w-20 rounded-full bg-[#F4F7F5] sm:block" />
+            </div>
           </div>
         </header>
 
-        <main className="w-full flex-1 px-4 pb-10 pt-6 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
-          <div className="w-full space-y-8">{children}</div>
+        <main className="w-full flex-1 px-4 pb-8 pt-5 sm:px-6 sm:py-6 lg:px-8 lg:py-6">
+          <div className="mx-auto w-full max-w-[1360px] space-y-6">
+            {children}
+          </div>
         </main>
       </div>
     </div>
@@ -75,13 +80,16 @@ export function SurveillanceDashboardSkeleton() {
   return (
     <DashboardSkeletonShell>
       <div className="space-y-10">
-        {/* Page Heading + Pill CTA */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        {/* Page Heading + Date Range + Pill CTA */}
+        <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
           <div className="space-y-2.5">
-            <Skeleton className="h-9 w-72 max-w-full rounded-lg sm:w-96" />
+            <Skeleton className="h-8 w-64 max-w-full rounded-lg sm:w-80" />
             <Skeleton className="h-4 w-64 max-w-full rounded-full bg-[#F4F7F5] sm:w-80" />
           </div>
-          <Skeleton className="h-11 w-full rounded-full sm:w-44" />
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <Skeleton className="h-11 w-full rounded-full bg-[#F4F7F5] sm:w-72" />
+            <Skeleton className="h-11 w-full rounded-full sm:w-44" />
+          </div>
         </div>
 
         {/* 4-Column KPI Strip */}
@@ -149,13 +157,16 @@ export function QueueDashboardSkeleton() {
   return (
     <DashboardSkeletonShell>
       <div className="space-y-10">
-        {/* Heading + CTA */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        {/* Heading + Export & Verify CTAs */}
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="space-y-2.5">
-            <Skeleton className="h-9 w-72 max-w-full rounded-lg sm:w-96" />
+            <Skeleton className="h-8 w-64 max-w-full rounded-lg sm:w-80" />
             <Skeleton className="h-4 w-64 max-w-full rounded-full bg-[#F4F7F5] sm:w-80" />
           </div>
-          <Skeleton className="h-11 w-full rounded-full sm:w-44" />
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <Skeleton className="h-11 w-full rounded-full bg-[#F4F7F5] sm:w-36" />
+            <Skeleton className="h-11 w-full rounded-full sm:w-44" />
+          </div>
         </div>
 
         {/* 4-Column KPI Strip */}

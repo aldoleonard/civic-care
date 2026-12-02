@@ -220,7 +220,7 @@ export function DashboardShell({
 
       {/* Pure White Open Editorial Canvas (Full-Width Responsive Inside SidebarInset) */}
       <SidebarInset className="min-w-0 bg-white">
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#DCE4DF] bg-white px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#DCE4DF] bg-white px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 flex-1 items-center">
             <SidebarTrigger className="-ml-2 h-9 w-9 shrink-0 rounded-full text-[#4A5550] hover:bg-[#F4F7F5] hover:text-[#18201D] focus-visible:ring-2 focus-visible:ring-[#1B614B]" />
             <Separator
@@ -283,9 +283,9 @@ export function DashboardShell({
 
         <main
           id="konten-utama"
-          className="w-full flex-1 px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))] pt-6 sm:px-6 sm:py-7 lg:px-8 lg:py-8"
+          className="w-full flex-1 px-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pt-5 sm:px-6 sm:py-6 lg:px-8 lg:py-6"
         >
-          <div className="w-full space-y-8">{children}</div>
+          <div className="mx-auto w-full max-w-[1360px] space-y-6">{children}</div>
         </main>
       </SidebarInset>
     </SidebarProvider>

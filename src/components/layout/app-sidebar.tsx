@@ -182,7 +182,7 @@ export function AppSidebar({ user }: { user: AppSidebarUser }) {
       className="border-r border-[#DCE4DF] bg-white text-[#18201D] [&_[data-sidebar=sidebar]]:bg-white"
     >
       {/* Editorial Brand Header (Pixel-Centered in 76px Collapsed Rail) */}
-      <SidebarHeader className="h-16 justify-center border-b border-[#DCE4DF] px-4 py-0 group-data-[collapsible=icon]:px-0">
+      <SidebarHeader className="h-14 justify-center border-b border-[#DCE4DF] px-4 py-0 group-data-[collapsible=icon]:px-0">
         <div className="flex w-full items-center group-data-[collapsible=icon]:justify-center">
           <SidebarMenuButton
             asChild

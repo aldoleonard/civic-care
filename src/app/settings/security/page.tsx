@@ -52,7 +52,7 @@ export default async function SecuritySettingsPage() {
     >
       <div className="space-y-8">
         <div className="border-b border-[#DCE4DF] pb-6">
-          <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-3xl">
             Keamanan &amp; 2FA
           </h1>
           <p className="mt-2 max-w-[60ch] text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
