@@ -81,7 +81,7 @@ export default async function AdminDashboardPage({
           {/* Page Heading + Global Date Range Filter */}
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div>
-              <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
+              <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-3xl">
                 Ringkasan Operasi &amp; Surveilans
               </h1>
               <p className="mt-2 max-w-[58ch] text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
@@ -116,7 +116,7 @@ export default async function AdminDashboardPage({
                 />
                 <span>Total Laporan</span>
               </p>
-              <p className="font-display text-[26px] font-bold leading-tight tabular-nums tracking-tight text-[#18201D] sm:text-3xl xl:text-4xl">
+              <p className="font-display text-2xl font-bold leading-tight tabular-nums tracking-tight text-[#18201D] sm:text-[28px] xl:text-3xl">
                 {kpi.totalReports}
               </p>
               <InlineDotList className="text-xs tabular-nums text-[#4A5550] sm:text-sm">
@@ -134,7 +134,7 @@ export default async function AdminDashboardPage({
                 <span>Penyelesaian &amp; SLA</span>
               </p>
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <p className="font-display text-[26px] font-bold leading-tight tabular-nums tracking-tight text-[#1B614B] sm:text-3xl xl:text-4xl">
+                <p className="font-display text-2xl font-bold leading-tight tabular-nums tracking-tight text-[#1B614B] sm:text-[28px] xl:text-3xl">
                   {kpi.resolutionRatePercent}
                 </p>
                 <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-[#14362B] sm:text-sm">
@@ -154,7 +154,7 @@ export default async function AdminDashboardPage({
                 />
                 <span>Rata-rata Tuntas</span>
               </p>
-              <p className="font-display text-[26px] font-bold leading-tight tabular-nums tracking-tight text-[#18201D] sm:text-3xl xl:text-4xl">
+              <p className="font-display text-2xl font-bold leading-tight tabular-nums tracking-tight text-[#18201D] sm:text-[28px] xl:text-3xl">
                 {kpi.avgResolutionHours}
               </p>
               <p className="text-xs tabular-nums text-[#4A5550] sm:text-sm">
@@ -172,7 +172,7 @@ export default async function AdminDashboardPage({
                 />
                 <span>Darurat &amp; Tinggi</span>
               </p>
-              <p className="font-display text-[26px] font-bold leading-tight tabular-nums tracking-tight text-[#B91C1C] sm:text-3xl xl:text-4xl">
+              <p className="font-display text-2xl font-bold leading-tight tabular-nums tracking-tight text-[#B91C1C] sm:text-[28px] xl:text-3xl">
                 {kpi.criticalActiveCount}
               </p>
               <InlineDotList className="text-xs tabular-nums text-[#4A5550] sm:text-sm">
@@ -485,7 +485,7 @@ export default async function AdminDashboardPage({
               </div>
             ) : (
               <>
-                <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white md:block">
+                <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white lg:block">
                   <Table>
                     <TableHeader>
                       <TableRow className="hover:bg-transparent">
@@ -493,7 +493,7 @@ export default async function AdminDashboardPage({
                         <TableHead>Referensi</TableHead>
                         <TableHead>Aktor</TableHead>
                         <TableHead>Perubahan Status</TableHead>
-                        <TableHead>Catatan</TableHead>
+                        <TableHead className="hidden xl:table-cell">Catatan</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -583,7 +583,7 @@ export default async function AdminDashboardPage({
                                 </span>
                               </div>
                             </TableCell>
-                            <TableCell className="max-w-sm text-sm text-[#4A5550]">
+                            <TableCell className="hidden max-w-sm text-sm text-[#4A5550] xl:table-cell">
                               <p className="line-clamp-1">{log.note}</p>
                             </TableCell>
                           </TableRow>
@@ -594,7 +594,7 @@ export default async function AdminDashboardPage({
                 </div>
 
                 {/* Mobile iOS Squircle Audit List */}
-                <div className="squircle-lg divide-y divide-[#EEF2EF] overflow-hidden border border-[#DCE4DF] bg-white px-5 md:hidden">
+                <div className="squircle-lg divide-y divide-[#EEF2EF] overflow-hidden border border-[#DCE4DF] bg-white px-5 lg:hidden">
                   {analytics.recentAuditLogs.map((log) => {
                     const prevCfg = log.previousState
                       ? getAuditStateDisplay(log.previousState)

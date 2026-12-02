@@ -47,6 +47,7 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -354,7 +355,7 @@ export function UserManager({
       {/* Direct-to-Work Page Heading (No Repetitive 4-Card Stat Strip) */}
       <div className="flex flex-col justify-between gap-4 border-b border-[#DCE4DF] pb-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-3xl">
             Kelola Pengguna &amp; Akses
           </h1>
           <InlineDotList className="mt-2 text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
@@ -484,15 +485,15 @@ export function UserManager({
         ) : (
           <>
             {/* Desktop Smooth iOS Squircle Table */}
-            <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white md:block">
+            <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white lg:block">
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead>Pengguna</TableHead>
                     <TableHead>Peran</TableHead>
-                    <TableHead>Kontak</TableHead>
+                    <TableHead className="hidden xl:table-cell">Kontak</TableHead>
                     <TableHead>Aktivitas</TableHead>
-                    <TableHead>Terdaftar</TableHead>
+                    <TableHead className="hidden 2xl:table-cell">Terdaftar</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
                   </TableRow>
@@ -511,7 +512,7 @@ export function UserManager({
 
                     return (
                       <TableRow key={u.id}>
-                        <TableCell>
+                        <TableCell className="max-w-[190px] xl:max-w-[230px]">
                           <div className="flex items-center gap-3">
                             <Avatar className="h-9 w-9 shrink-0">
                               <AvatarFallback className="bg-[#E7EFEA] text-xs font-bold text-[#14362B]">
@@ -519,17 +520,17 @@ export function UserManager({
                               </AvatarFallback>
                             </Avatar>
                             <div className="min-w-0">
-                              <p className="flex items-center gap-2 text-sm font-semibold text-[#18201D]">
+                              <p className="flex items-center gap-1.5 text-sm font-semibold text-[#18201D]">
                                 <span className="truncate">
                                   {formatShortName(u.name)}
                                 </span>
                                 {isSelf && (
-                                  <span className="text-xs font-medium text-[#1B614B]">
+                                  <span className="shrink-0 text-xs font-medium text-[#1B614B]">
                                     (Anda)
                                   </span>
                                 )}
                               </p>
-                              <p className="truncate text-sm text-[#4A5550]">
+                              <p className="truncate text-xs text-[#4A5550]">
                                 {u.email}
                               </p>
                             </div>
@@ -547,7 +548,7 @@ export function UserManager({
                           </span>
                         </TableCell>
 
-                        <TableCell className="whitespace-nowrap text-sm tabular-nums text-[#4A5550]">
+                        <TableCell className="hidden whitespace-nowrap text-sm tabular-nums text-[#4A5550] xl:table-cell">
                           {u.phone ?? "Belum diisi"}
                         </TableCell>
 
@@ -555,7 +556,7 @@ export function UserManager({
                           {activityLabel}
                         </TableCell>
 
-                        <TableCell className="whitespace-nowrap text-sm tabular-nums text-[#4A5550]">
+                        <TableCell className="hidden whitespace-nowrap text-sm tabular-nums text-[#4A5550] 2xl:table-cell">
                           {formatDateTimeWIB(u.createdAt)}
                         </TableCell>
 
@@ -608,7 +609,7 @@ export function UserManager({
             </div>
 
             {/* Mobile Smooth iOS Squircle Card List */}
-            <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white md:hidden">
+            <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white lg:hidden">
               <div className="divide-y divide-[#EEF2EF] px-5">
                 {visibleUsers.map((u) => {
                   const roleCfg = ROLE_BADGE_CONFIG[u.role];
@@ -701,23 +702,24 @@ export function UserManager({
         <DialogContent
           onClose={() => !isPending && setCreateOpen(false)}
           mobileFullscreen
-          className="flex flex-col p-0 sm:block sm:p-0"
+          className="p-0"
         >
           <form
             onSubmit={handleSubmit(onCreateSubmit)}
-            className="flex min-h-full flex-col justify-between"
+            className="flex min-h-0 flex-1 flex-col overflow-hidden"
             noValidate
           >
-            <div className="space-y-5 px-6 py-6 sm:px-7">
-              <DialogHeader className="border-b border-[#DCE4DF] pb-4">
-                <DialogTitle className="text-2xl text-[#18201D]">
-                  Tambah Pengguna Baru
-                </DialogTitle>
-                <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
-                  Buat akun Petugas Lapangan atau Admin baru secara resmi dan
-                  aman.
-                </DialogDescription>
-              </DialogHeader>
+            <DialogHeader className="border-b border-[#DCE4DF] px-6 pb-4 pt-6 sm:px-7">
+              <DialogTitle className="text-2xl text-[#18201D]">
+                Tambah Pengguna Baru
+              </DialogTitle>
+              <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
+                Buat akun Petugas Lapangan atau Admin baru secara resmi dan
+                aman.
+              </DialogDescription>
+            </DialogHeader>
+
+            <DialogBody className="space-y-5 px-6 py-5 sm:px-7">
 
               {dialogError && (
                 <Alert variant="destructive">
@@ -873,7 +875,7 @@ export function UserManager({
                   </div>
                 </div>
               </div>
-            </div>
+            </DialogBody>
 
             <DialogFooter className="pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:py-4">
               <Button
@@ -918,22 +920,23 @@ export function UserManager({
         <DialogContent
           onClose={() => !isPending && setRoleDialogUser(null)}
           mobileFullscreen
-          className="flex flex-col p-0 sm:block sm:p-0"
+          className="p-0"
         >
-          <div className="flex min-h-full flex-col justify-between">
-            <div className="space-y-5 px-6 py-6 sm:px-7">
-              <DialogHeader className="border-b border-[#DCE4DF] pb-4">
-                <DialogTitle className="text-2xl text-[#18201D]">
-                  Ubah Peran Pengguna
-                </DialogTitle>
-                <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
-                  Pilih hak akses baru untuk{" "}
-                  <strong className="font-semibold text-[#18201D]">
-                    {roleDialogUser ? formatShortName(roleDialogUser.name) : ""}
-                  </strong>
-                  . Perubahan tercatat di Log Audit.
-                </DialogDescription>
-              </DialogHeader>
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <DialogHeader className="border-b border-[#DCE4DF] px-6 pb-4 pt-6 sm:px-7">
+              <DialogTitle className="text-2xl text-[#18201D]">
+                Ubah Peran Pengguna
+              </DialogTitle>
+              <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
+                Pilih hak akses baru untuk{" "}
+                <strong className="font-semibold text-[#18201D]">
+                  {roleDialogUser ? formatShortName(roleDialogUser.name) : ""}
+                </strong>
+                . Perubahan tercatat di Log Audit.
+              </DialogDescription>
+            </DialogHeader>
+
+            <DialogBody className="space-y-5 px-6 py-5 sm:px-7">
 
               {dialogError && (
                 <Alert variant="destructive">
@@ -973,7 +976,7 @@ export function UserManager({
                   );
                 })}
               </div>
-            </div>
+            </DialogBody>
 
             <DialogFooter className="pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:py-4">
               <Button

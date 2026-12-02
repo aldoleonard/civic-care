@@ -337,14 +337,14 @@ export function BlogListManager({ posts }: { posts: AdminBlogListItem[] }) {
         ) : (
           <>
             {/* Desktop Smooth iOS Squircle Table Card */}
-            <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white md:block">
+            <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white lg:block">
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead>Judul &amp; Tautan</TableHead>
                     <TableHead>Kategori</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Publikasi &amp; Penulis</TableHead>
+                    <TableHead className="hidden xl:table-cell">Publikasi &amp; Penulis</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -359,27 +359,27 @@ export function BlogListManager({ posts }: { posts: AdminBlogListItem[] }) {
 
                     return (
                       <TableRow key={post.id}>
-                        <TableCell className="max-w-lg">
+                        <TableCell className="max-w-[200px] xl:max-w-[260px]">
                           <Link
                             href={`/admin/blog/${post.id}/edit`}
                             className="line-clamp-1 text-sm font-semibold text-[#18201D] transition-colors hover:text-[#1B614B]"
                           >
                             {post.title}
                           </Link>
-                          <p className="mt-0.5 truncate font-mono text-[13px] text-[#6B7671]">
+                          <p className="mt-0.5 truncate font-mono text-xs text-[#6B7671]">
                             /blog/{post.slug}
                           </p>
                         </TableCell>
 
-                        <TableCell className="whitespace-nowrap">
+                        <TableCell className="max-w-[150px] xl:max-w-[190px]">
                           {post.categoryName ? (
-                            <span className="inline-flex items-center gap-2 text-sm font-medium text-[#18201D]">
+                            <span className="flex items-center gap-2 text-sm font-medium text-[#18201D]">
                               <span
                                 aria-hidden="true"
                                 className="inline-block h-2 w-2 shrink-0 aspect-square rounded-full"
                                 style={{ backgroundColor: domainDot }}
                               />
-                              <span>{post.categoryName}</span>
+                              <span className="truncate">{post.categoryName}</span>
                             </span>
                           ) : (
                             <span className="text-sm text-[#6B7671]">Umum</span>
@@ -397,19 +397,19 @@ export function BlogListManager({ posts }: { posts: AdminBlogListItem[] }) {
                           </span>
                         </TableCell>
 
-                        <TableCell className="whitespace-nowrap text-sm tabular-nums">
+                        <TableCell className="hidden whitespace-nowrap text-sm tabular-nums xl:table-cell">
                           <p className="font-medium text-[#18201D]">
                             {post.publishedAt
                               ? formatDateTimeWIB(post.publishedAt)
                               : "Belum terbit"}
                           </p>
-                          <p className="mt-0.5 text-sm text-[#4A5550]">
+                          <p className="mt-0.5 text-xs text-[#4A5550]">
                             {formatShortName(post.authorName)}
                           </p>
                         </TableCell>
 
                         <TableCell className="whitespace-nowrap text-right">
-                          <div className="inline-flex items-center justify-end gap-4 text-sm font-semibold">
+                          <div className="inline-flex items-center justify-end gap-3 text-sm font-semibold">
                             {post.status === "PUBLISHED" && (
                               <Link
                                 href={`/blog/${post.slug}`}
@@ -490,7 +490,7 @@ export function BlogListManager({ posts }: { posts: AdminBlogListItem[] }) {
             </div>
 
             {/* Mobile Smooth iOS Squircle Card List */}
-            <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white md:hidden">
+            <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white lg:hidden">
               <div className="divide-y divide-[#EEF2EF] px-5">
                 {visiblePosts.map((post) => {
                   const statusCfg = BLOG_STATUS_CONFIG[post.status];

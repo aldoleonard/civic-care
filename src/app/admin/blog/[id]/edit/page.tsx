@@ -98,7 +98,7 @@ export default async function AdminEditBlogPage({
                     /blog/{post.slug}
                   </span>
                 </div>
-                <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
+                <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-3xl">
                   Edit Buletin Resmi
                 </h1>
                 <p className="max-w-[58ch] text-base leading-[1.6] text-[#4A5550]">

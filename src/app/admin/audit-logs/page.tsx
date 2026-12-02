@@ -281,7 +281,7 @@ export default async function AdminAuditLogsPage({
           {/* Direct-to-Work Page Heading (No Repetitive 4-Column Stat Strip) */}
           <div className="flex flex-col justify-between gap-4 border-b border-[#DCE4DF] pb-6 sm:flex-row sm:items-end">
             <div>
-              <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
+              <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-3xl">
                 Log Audit Keamanan
               </h1>
               <InlineDotList className="mt-2 text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
@@ -336,7 +336,7 @@ export default async function AdminAuditLogsPage({
             ) : (
               <>
                 {/* Desktop Smooth iOS Squircle Audit Table (Zero Badge Soup) */}
-                <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white md:block">
+                <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white lg:block">
                   <Table>
                     <TableHeader>
                       <TableRow className="hover:bg-transparent">
@@ -344,7 +344,7 @@ export default async function AdminAuditLogsPage({
                         <TableHead>Referensi</TableHead>
                         <TableHead>Aktor</TableHead>
                         <TableHead>Perubahan Status</TableHead>
-                        <TableHead>Catatan</TableHead>
+                        <TableHead className="hidden xl:table-cell">Catatan</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -459,7 +459,7 @@ export default async function AdminAuditLogsPage({
                               </div>
                             </TableCell>
 
-                            <TableCell className="max-w-md text-sm leading-[1.55] text-[#4A5550]">
+                            <TableCell className="hidden max-w-md text-sm leading-[1.55] text-[#4A5550] xl:table-cell">
                               <p className="line-clamp-2">{log.note}</p>
                             </TableCell>
                           </TableRow>
@@ -472,7 +472,7 @@ export default async function AdminAuditLogsPage({
                 </div>
 
                 {/* Mobile Smooth iOS Squircle List */}
-                <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white md:hidden">
+                <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white lg:hidden">
                   <div className="divide-y divide-[#EEF2EF] px-5">
                     {logs.map((log) => {
                       const prevCfg = log.previousState

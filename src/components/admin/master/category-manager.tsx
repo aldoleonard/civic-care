@@ -55,6 +55,7 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -376,7 +377,7 @@ export function CategoryManager({
       {/* Direct-to-Work Page Heading (No Repetitive 4-Column Stat Strip) */}
       <div className="flex flex-col justify-between gap-4 border-b border-[#DCE4DF] pb-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-3xl">
             Master Kategori Layanan
           </h1>
           <InlineDotList className="mt-2 text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
@@ -500,13 +501,13 @@ export function CategoryManager({
         ) : (
           <>
             {/* Desktop Smooth iOS Squircle Table */}
-            <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white md:block">
+            <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white lg:block">
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead>Kategori Layanan</TableHead>
                     <TableHead>Domain</TableHead>
-                    <TableHead>Slug</TableHead>
+                    <TableHead className="hidden xl:table-cell">Slug</TableHead>
                     <TableHead>Volume</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
@@ -520,7 +521,7 @@ export function CategoryManager({
 
                     return (
                       <TableRow key={cat.id}>
-                        <TableCell className="max-w-md">
+                        <TableCell className="max-w-[220px] xl:max-w-sm">
                           <div className="flex items-start gap-3.5">
                             <span
                               className={cn(
@@ -556,7 +557,7 @@ export function CategoryManager({
                           </span>
                         </TableCell>
 
-                        <TableCell className="whitespace-nowrap font-mono text-[13px] text-[#4A5550]">
+                        <TableCell className="hidden whitespace-nowrap font-mono text-[13px] text-[#4A5550] xl:table-cell">
                           {cat.slug}
                         </TableCell>
 
@@ -609,7 +610,7 @@ export function CategoryManager({
             </div>
 
             {/* Mobile Smooth iOS Squircle List */}
-            <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white md:hidden">
+            <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white lg:hidden">
               <div className="divide-y divide-[#EEF2EF] px-5">
                 {visibleCategories.map((cat) => {
                   const isInfra = cat.domain === "INFRASTRUCTURE";
@@ -706,25 +707,26 @@ export function CategoryManager({
         <DialogContent
           onClose={() => !isPending && setDialogOpen(false)}
           mobileFullscreen
-          className="flex flex-col p-0 sm:block sm:p-0"
+          className="p-0"
         >
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="flex min-h-full flex-col justify-between"
+            className="flex min-h-0 flex-1 flex-col overflow-hidden"
             noValidate
           >
-            <div className="space-y-5 px-6 py-6 sm:px-7">
-              <DialogHeader className="border-b border-[#DCE4DF] pb-4">
-                <DialogTitle className="text-2xl text-[#18201D]">
-                  {editingItem
-                    ? "Edit Kategori Layanan"
-                    : "Tambah Kategori Layanan"}
-                </DialogTitle>
-                <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
-                  Kategori aktif langsung tampil pada formulir pelaporan warga,
-                  filter peta, dan pengelompokan buletin.
-                </DialogDescription>
-              </DialogHeader>
+            <DialogHeader className="border-b border-[#DCE4DF] px-6 pb-4 pt-6 sm:px-7">
+              <DialogTitle className="text-2xl text-[#18201D]">
+                {editingItem
+                  ? "Edit Kategori Layanan"
+                  : "Tambah Kategori Layanan"}
+              </DialogTitle>
+              <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
+                Kategori aktif langsung tampil pada formulir pelaporan warga,
+                filter peta, dan pengelompokan buletin.
+              </DialogDescription>
+            </DialogHeader>
+
+            <DialogBody className="space-y-5 px-6 py-5 sm:px-7">
 
               {dialogError && (
                 <Alert variant="destructive">
@@ -899,7 +901,7 @@ export function CategoryManager({
                   )}
                 </div>
               </div>
-            </div>
+            </DialogBody>
 
             <DialogFooter className="pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:py-4">
               <Button

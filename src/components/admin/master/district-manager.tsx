@@ -47,6 +47,7 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -341,7 +342,7 @@ export function DistrictManager({
       {/* Direct-to-Work Page Heading (No Repetitive 4-Column Stat Strip) */}
       <div className="flex flex-col justify-between gap-4 border-b border-[#DCE4DF] pb-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-3xl">
             Master Wilayah Kecamatan
           </h1>
           <InlineDotList className="mt-2 text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
@@ -473,13 +474,13 @@ export function DistrictManager({
         ) : (
           <>
             {/* Desktop Smooth iOS Squircle Table */}
-            <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white md:block">
+            <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white lg:block">
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead>Kode</TableHead>
                     <TableHead>Nama Kecamatan</TableHead>
-                    <TableHead>Titik Pusat Peta</TableHead>
+                    <TableHead className="hidden xl:table-cell">Titik Pusat Peta</TableHead>
                     <TableHead>Volume</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
@@ -498,7 +499,7 @@ export function DistrictManager({
                           {dist.name}
                         </TableCell>
 
-                        <TableCell className="whitespace-nowrap">
+                        <TableCell className="hidden whitespace-nowrap xl:table-cell">
                           <div className="inline-flex items-center gap-2">
                             <MapPin
                               className="h-4 w-4 shrink-0 text-[#1B614B]"
@@ -578,7 +579,7 @@ export function DistrictManager({
             </div>
 
             {/* Mobile Smooth iOS Squircle List */}
-            <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white md:hidden">
+            <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white lg:hidden">
               <div className="divide-y divide-[#EEF2EF] px-5">
                 {visibleDistricts.map((dist) => (
                   <div key={dist.id} className="space-y-3 py-5 text-sm">
@@ -654,25 +655,26 @@ export function DistrictManager({
         <DialogContent
           onClose={() => !isPending && setDialogOpen(false)}
           mobileFullscreen
-          className="flex flex-col p-0 sm:block sm:p-0"
+          className="p-0"
         >
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="flex min-h-full flex-col justify-between"
+            className="flex min-h-0 flex-1 flex-col overflow-hidden"
             noValidate
           >
-            <div className="space-y-5 px-6 py-6 sm:px-7">
-              <DialogHeader className="border-b border-[#DCE4DF] pb-4">
-                <DialogTitle className="text-2xl text-[#18201D]">
-                  {editingItem
-                    ? "Edit Wilayah Kecamatan"
-                    : "Tambah Kecamatan Baru"}
-                </DialogTitle>
-                <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
-                  Tulis nama kecamatan lalu klik langsung titik pusat wilayahnya
-                  pada peta di bawah ini.
-                </DialogDescription>
-              </DialogHeader>
+            <DialogHeader className="border-b border-[#DCE4DF] px-6 pb-4 pt-6 sm:px-7">
+              <DialogTitle className="text-2xl text-[#18201D]">
+                {editingItem
+                  ? "Edit Wilayah Kecamatan"
+                  : "Tambah Kecamatan Baru"}
+              </DialogTitle>
+              <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
+                Tulis nama kecamatan lalu klik langsung titik pusat wilayahnya
+                pada peta di bawah ini.
+              </DialogDescription>
+            </DialogHeader>
+
+            <DialogBody className="space-y-5 px-6 py-5 sm:px-7">
 
               {dialogError && (
                 <Alert variant="destructive">
@@ -816,7 +818,7 @@ export function DistrictManager({
                   )}
                 </div>
               </div>
-            </div>
+            </DialogBody>
 
             <DialogFooter className="pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:py-4">
               <Button
