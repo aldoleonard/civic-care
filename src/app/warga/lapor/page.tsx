@@ -69,7 +69,7 @@ export default async function CreateCitizenReportPage() {
           </Link>
 
           <div>
-            <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
+            <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-3xl">
               Buat Laporan Baru
             </h1>
             <p className="mt-2 max-w-[60ch] text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">

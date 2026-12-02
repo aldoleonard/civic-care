@@ -13,6 +13,7 @@ import { verifyReportAction } from "@/actions/officer-actions";
 import { PRIORITY_LEVEL_CONFIG } from "@/lib/status-meta";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -138,39 +139,39 @@ export function VerifyTriageDialog({
       <DialogContent
         onClose={() => !isPending && onOpenChange(false)}
         mobileFullscreen
-        className="flex flex-col p-0 sm:block sm:p-0"
+        className="p-0"
       >
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="flex min-h-full flex-col justify-between"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden"
           noValidate
         >
           <input type="hidden" {...register("reportId")} />
 
-          <div className="space-y-5 px-6 py-6 sm:px-7">
-            {/* Editorial Inset Header Band (Matches Landing Page Ticket Modal) */}
-            <DialogHeader className="border-b border-[#DCE4DF] pb-4">
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="font-mono font-bold tabular-nums text-[#14362B]">
-                  {ticketNumber}
-                </span>
-                <span aria-hidden="true" className="text-[#9AA8A1]">
-                  ·
-                </span>
-                <span className="font-semibold text-[#1B614B]">
-                  Verifikasi Lapangan
-                </span>
-              </div>
-              <DialogTitle className="text-2xl text-[#18201D]">
-                Verifikasi &amp; Tetapkan Prioritas
-              </DialogTitle>
-              <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
-                Pilih tingkat urgensi dan tenggat SLA. Anda akan tercatat
-                sebagai petugas penanggung jawab laporan ini.
-              </DialogDescription>
-            </DialogHeader>
+          {/* Fixed Header Band (Outside Body Scrollbar) */}
+          <DialogHeader className="border-b border-[#DCE4DF] px-6 pb-4 pt-6 sm:px-7">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-mono font-bold tabular-nums text-[#14362B]">
+                {ticketNumber}
+              </span>
+              <span aria-hidden="true" className="text-[#9AA8A1]">
+                ·
+              </span>
+              <span className="font-semibold text-[#1B614B]">
+                Verifikasi Lapangan
+              </span>
+            </div>
+            <DialogTitle className="text-2xl text-[#18201D]">
+              Verifikasi &amp; Tetapkan Prioritas
+            </DialogTitle>
+            <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
+              Pilih tingkat urgensi dan tenggat SLA. Anda akan tercatat
+              sebagai petugas penanggung jawab laporan ini.
+            </DialogDescription>
+          </DialogHeader>
 
-            {/* Spacious Form Body */}
+          {/* Scrollable Form Body Only */}
+          <DialogBody className="space-y-5 px-6 py-5 sm:px-7">
             <div className="space-y-5">
               {serverError && (
                 <Alert variant="destructive">
@@ -282,7 +283,7 @@ export function VerifyTriageDialog({
                 )}
               </div>
             </div>
-          </div>
+          </DialogBody>
 
           {/* Symmetrical Full-Bleed Modal Footer (Matches Landing Page Ticket Modal) */}
           <DialogFooter className="pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:py-4">

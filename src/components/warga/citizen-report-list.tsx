@@ -74,33 +74,39 @@ function getSlaText(
   targetIso: string | null,
   status: ReportStatus,
   resolvedIso: string | null
-): { label: string; className: string } {
+): { label: string; detail: string | null; className: string } {
   if (!targetIso) {
-    return { label: "Menunggu verifikasi", className: "text-[#6B7671]" };
+    return {
+      label: "Menunggu verifikasi",
+      detail: null,
+      className: "text-[#6B7671]",
+    };
   }
   const dateLabel = formatShortDateID(targetIso);
   if (status === "RESOLVED" && resolvedIso) {
     const onTime =
       new Date(resolvedIso).getTime() <= new Date(targetIso).getTime();
     return {
-      label: onTime ? `Tepat SLA (${dateLabel})` : `Lewat SLA (${dateLabel})`,
+      label: onTime ? "Tepat SLA" : "Lewat SLA",
+      detail: dateLabel,
       className: onTime
-        ? "font-medium text-[#1B614B]"
-        : "font-medium text-[#B45309]",
+        ? "font-semibold text-[#1B614B]"
+        : "font-semibold text-[#B45309]",
     };
   }
   if (status === "REJECTED") {
-    return { label: dateLabel, className: "text-[#6B7671]" };
+    return { label: dateLabel, detail: null as string | null, className: "text-[#6B7671]" };
   }
   const diffHours =
     (new Date(targetIso).getTime() - Date.now()) / (1000 * 60 * 60);
   if (diffHours < 0) {
     return {
-      label: `Terlambat (${dateLabel})`,
+      label: "Terlambat",
+      detail: dateLabel,
       className: "font-semibold text-[#B91C1C]",
     };
   }
-  return { label: dateLabel, className: "font-medium text-[#18201D]" };
+  return { label: dateLabel, detail: null as string | null, className: "font-medium text-[#18201D]" };
 }
 
 export function CitizenReportList({
@@ -370,13 +376,13 @@ export function CitizenReportList({
       ) : (
         <>
           {/* Desktop Smooth iOS Squircle Table Card */}
-          <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white md:block">
+          <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white lg:block">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Tiket &amp; Tanggal</TableHead>
                   <TableHead>Laporan &amp; Layanan</TableHead>
-                  <TableHead>Kecamatan</TableHead>
+                  <TableHead className="hidden 2xl:table-cell">Kecamatan</TableHead>
                   <TableHead>Prioritas</TableHead>
                   <TableHead>Target SLA</TableHead>
                   <TableHead>Status</TableHead>
@@ -408,15 +414,15 @@ export function CitizenReportList({
                         </p>
                       </TableCell>
 
-                      <TableCell className="max-w-sm">
+                      <TableCell className="max-w-[230px] xl:max-w-[270px]">
                         <Link
                           href={`/warga/laporan/${report.id}`}
                           className="line-clamp-1 font-semibold text-[#18201D] hover:text-[#1B614B]"
                         >
                           {report.title}
                         </Link>
-                        <div className="mt-1 flex items-center gap-2 text-xs text-[#4A5550]">
-                          <span className="inline-flex items-center gap-1.5 font-medium text-[#18201D]">
+                        <InlineDotList className="mt-1 text-xs text-[#4A5550]">
+                          <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-[#18201D]">
                             <span
                               aria-hidden="true"
                               className="inline-block h-2 w-2 shrink-0 aspect-square rounded-full"
@@ -427,15 +433,15 @@ export function CitizenReportList({
                             />
                             <span>{domainCfg.label}</span>
                           </span>
-                          <span aria-hidden="true" className="text-[#9AA8A1]">
-                            ·
-                          </span>
                           <span className="truncate">{report.categoryName}</span>
-                        </div>
+                          <span className="2xl:hidden">
+                            {report.districtName.replace(/^Kecamatan\s+/i, "")}
+                          </span>
+                        </InlineDotList>
                       </TableCell>
 
-                      <TableCell className="whitespace-nowrap text-sm text-[#18201D]">
-                        {report.districtName}
+                      <TableCell className="hidden whitespace-nowrap text-sm text-[#18201D] 2xl:table-cell">
+                        {report.districtName.replace(/^Kecamatan\s+/i, "")}
                       </TableCell>
 
                       <TableCell className="whitespace-nowrap">
@@ -452,13 +458,13 @@ export function CitizenReportList({
                         </span>
                       </TableCell>
 
-                      <TableCell
-                        className={cn(
-                          "whitespace-nowrap text-sm tabular-nums",
-                          sla.className
+                      <TableCell className="whitespace-nowrap text-sm tabular-nums">
+                        <span className={sla.className}>{sla.label}</span>
+                        {sla.detail && (
+                          <p className="mt-0.5 text-xs text-[#6B7671]">
+                            {sla.detail}
+                          </p>
                         )}
-                      >
-                        {sla.label}
                       </TableCell>
 
                       <TableCell className="whitespace-nowrap">
@@ -490,7 +496,7 @@ export function CitizenReportList({
           </div>
 
           {/* Mobile Smooth Squircle Card List */}
-          <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white md:hidden">
+          <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white lg:hidden">
             <div className="divide-y divide-[#EEF2EF]">
               {visibleReports.map((report) => {
                 const statusCfg = REPORT_STATUS_CONFIG[report.status];
@@ -544,6 +550,7 @@ export function CitizenReportList({
                     <div className="flex items-center justify-between gap-3 pt-1">
                       <span className={cn("text-xs tabular-nums", sla.className)}>
                         SLA: {sla.label}
+                        {sla.detail ? ` (${sla.detail})` : ""}
                       </span>
                       <Link
                         href={`/warga/laporan/${report.id}`}

@@ -11,6 +11,7 @@ import {
 import { rejectReportAction } from "@/actions/officer-actions";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -89,39 +90,37 @@ export function RejectReportDialog({
       <DialogContent
         onClose={() => !isPending && onOpenChange(false)}
         mobileFullscreen
-        className="flex flex-col p-0 sm:block sm:p-0"
+        className="p-0"
       >
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="flex min-h-full flex-col justify-between"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden"
           noValidate
         >
           <input type="hidden" {...register("reportId")} />
 
-          <div className="space-y-5 px-6 py-6 sm:px-7">
-            {/* Editorial Inset Header Band (Matches Landing Page Ticket Modal) */}
-            <DialogHeader className="border-b border-[#DCE4DF] pb-4">
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="font-mono font-bold tabular-nums text-[#B91C1C]">
-                  {ticketNumber}
-                </span>
-                <span aria-hidden="true" className="text-[#9AA8A1]">
-                  ·
-                </span>
-                <span className="font-semibold text-[#B91C1C]">
-                  Penolakan Laporan
-                </span>
-              </div>
-              <DialogTitle className="text-2xl text-[#18201D]">
-                Tolak Laporan
-              </DialogTitle>
-              <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
-                Berikan alasan penolakan yang jelas dan objektif. Catatan ini
-                akan terlihat oleh pelapor pada halaman status tiket.
-              </DialogDescription>
-            </DialogHeader>
+          <DialogHeader className="border-b border-[#DCE4DF] px-6 pb-4 pt-6 sm:px-7">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-mono font-bold tabular-nums text-[#B91C1C]">
+                {ticketNumber}
+              </span>
+              <span aria-hidden="true" className="text-[#9AA8A1]">
+                ·
+              </span>
+              <span className="font-semibold text-[#B91C1C]">
+                Penolakan Laporan
+              </span>
+            </div>
+            <DialogTitle className="text-2xl text-[#18201D]">
+              Tolak Laporan
+            </DialogTitle>
+            <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
+              Berikan alasan penolakan yang jelas dan objektif. Catatan ini
+              akan terlihat oleh pelapor pada halaman status tiket.
+            </DialogDescription>
+          </DialogHeader>
 
-            {/* Spacious Form Body */}
+          <DialogBody className="space-y-5 px-6 py-5 sm:px-7">
             <div className="space-y-5">
               {/* 2-Row Callout Matching "Catatan Petugas" in Ticket Modal */}
               <div className="border-l-2 border-[#DC2626] pl-4">
@@ -176,7 +175,7 @@ export function RejectReportDialog({
                 )}
               </div>
             </div>
-          </div>
+          </DialogBody>
 
           {/* Symmetrical Full-Bleed Modal Footer */}
           <DialogFooter className="pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:py-4">

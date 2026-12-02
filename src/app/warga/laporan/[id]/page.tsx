@@ -182,7 +182,7 @@ export default async function CitizenReportDetailPage({
               </span>
             </InlineDotList>
 
-            <h1 className="max-w-[38ch] font-display text-3xl font-bold leading-[1.2] tracking-[-0.02em] text-[#18201D] sm:text-4xl">
+            <h1 className="max-w-[38ch] font-display text-2xl font-bold leading-[1.2] tracking-[-0.02em] text-[#18201D] sm:text-3xl">
               {report.title}
             </h1>
 

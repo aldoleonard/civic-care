@@ -447,7 +447,7 @@ export default async function PetugasQueuePage({
         {/* Page Heading (Mirrors Ringkasan Surveilans Rhythm & Signature Primary Pill CTA) */}
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="min-w-0">
-            <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-4xl">
+            <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#18201D] sm:text-3xl">
               Antrean Penanganan Lapangan
             </h1>
             <p className="mt-2 max-w-[58ch] text-sm leading-[1.6] text-[#4A5550] sm:text-base sm:leading-[1.6]">
@@ -506,7 +506,7 @@ export default async function PetugasQueuePage({
               </p>
               <p
                 className={cn(
-                  "font-display text-[26px] font-bold leading-tight tabular-nums tracking-tight transition-colors group-hover:text-[#1B614B] sm:text-3xl xl:text-4xl",
+                  "font-display text-2xl font-bold leading-tight tabular-nums tracking-tight transition-colors group-hover:text-[#1B614B] sm:text-[28px] xl:text-3xl",
                   kpi.valueClass
                 )}
               >
@@ -555,13 +555,13 @@ export default async function PetugasQueuePage({
           ) : (
             <>
               {/* Desktop Smooth iOS Squircle Table Card (Zero Badge Soup) */}
-              <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white md:block">
+              <div className="squircle-lg hidden overflow-hidden border border-[#DCE4DF] bg-white lg:block">
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
                       <TableHead>Tiket &amp; Waktu</TableHead>
                       <TableHead>Laporan &amp; Kategori</TableHead>
-                      <TableHead>Kecamatan</TableHead>
+                      <TableHead className="hidden 2xl:table-cell">Kecamatan</TableHead>
                       <TableHead>Prioritas</TableHead>
                       <TableHead>Target SLA</TableHead>
                       <TableHead>Status</TableHead>
@@ -597,19 +597,19 @@ export default async function PetugasQueuePage({
                             >
                               {report.ticketNumber}
                             </Link>
-                            <p className="mt-0.5 text-sm tabular-nums text-[#4A5550]">
+                            <p className="mt-0.5 text-xs tabular-nums text-[#6B7671]">
                               {formatDateTimeWIB(report.createdAt)}
                             </p>
                           </TableCell>
 
-                          <TableCell className="max-w-md">
+                          <TableCell className="max-w-[230px] xl:max-w-[270px]">
                             <Link
                               href={`/petugas/laporan/${report.id}`}
                               className="line-clamp-1 text-sm font-semibold text-[#18201D] transition-colors hover:text-[#1B614B]"
                             >
                               {report.title}
                             </Link>
-                            <InlineDotList className="mt-1 text-sm text-[#4A5550]">
+                            <InlineDotList className="mt-1 text-xs text-[#4A5550]">
                               <span className="inline-flex items-center gap-1.5 font-medium text-[#18201D]">
                                 <span
                                   aria-hidden="true"
@@ -621,6 +621,9 @@ export default async function PetugasQueuePage({
                               <span className="truncate">
                                 {report.category.name}
                               </span>
+                              <span className="2xl:hidden">
+                                {shortDistrict}
+                              </span>
                               {report._count.supports > 0 && (
                                 <span className="font-semibold tabular-nums text-[#1B614B]">
                                   +{report._count.supports} terdampak
@@ -629,7 +632,7 @@ export default async function PetugasQueuePage({
                             </InlineDotList>
                           </TableCell>
 
-                          <TableCell className="whitespace-nowrap text-sm text-[#18201D]">
+                          <TableCell className="hidden whitespace-nowrap text-sm text-[#18201D] 2xl:table-cell">
                             {shortDistrict}
                           </TableCell>
 
@@ -686,7 +689,7 @@ export default async function PetugasQueuePage({
               </div>
 
               {/* Mobile Smooth iOS Squircle Card List + Pagination */}
-              <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white md:hidden">
+              <div className="squircle-lg overflow-hidden border border-[#DCE4DF] bg-white lg:hidden">
                 <div className="divide-y divide-[#EEF2EF] px-5">
                   {reports.map((report) => {
                     const domainCfg =

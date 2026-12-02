@@ -12,6 +12,7 @@ import { resolveReportSchema } from "@/lib/validations/officer";
 import { resolveReportAction } from "@/actions/officer-actions";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -162,37 +163,35 @@ export function ResolveReportDialog({
       <DialogContent
         onClose={() => !isPending && onOpenChange(false)}
         mobileFullscreen
-        className="flex flex-col p-0 sm:block sm:p-0"
+        className="p-0"
       >
         <form
           onSubmit={handleSubmit}
-          className="flex min-h-full flex-col justify-between"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden"
           noValidate
         >
-          <div className="space-y-5 px-6 py-6 sm:px-7">
-            {/* Editorial Inset Header Band (Matches Landing Page Ticket Modal) */}
-            <DialogHeader className="border-b border-[#DCE4DF] pb-4">
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="font-mono font-bold tabular-nums text-[#14362B]">
-                  {ticketNumber}
-                </span>
-                <span aria-hidden="true" className="text-[#9AA8A1]">
-                  ·
-                </span>
-                <span className="font-semibold text-[#1B614B]">
-                  Penyelesaian Lapangan
-                </span>
-              </div>
-              <DialogTitle className="text-2xl text-[#18201D]">
-                Selesaikan &amp; Unggah Bukti
-              </DialogTitle>
-              <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
-                Unggah foto hasil penanganan lapangan beserta catatan evaluasi
-                untuk menutup laporan ini.
-              </DialogDescription>
-            </DialogHeader>
+          <DialogHeader className="border-b border-[#DCE4DF] px-6 pb-4 pt-6 sm:px-7">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-mono font-bold tabular-nums text-[#14362B]">
+                {ticketNumber}
+              </span>
+              <span aria-hidden="true" className="text-[#9AA8A1]">
+                ·
+              </span>
+              <span className="font-semibold text-[#1B614B]">
+                Penyelesaian Lapangan
+              </span>
+            </div>
+            <DialogTitle className="text-2xl text-[#18201D]">
+              Selesaikan &amp; Unggah Bukti
+            </DialogTitle>
+            <DialogDescription className="text-[15px] leading-[1.6] text-[#4A5550]">
+              Unggah foto hasil penanganan lapangan beserta catatan evaluasi
+              untuk menutup laporan ini.
+            </DialogDescription>
+          </DialogHeader>
 
-            {/* Spacious Form Body */}
+          <DialogBody className="space-y-5 px-6 py-5 sm:px-7">
             <div className="space-y-5">
               {serverError && (
                 <Alert variant="destructive">
@@ -321,7 +320,7 @@ export function ResolveReportDialog({
                 )}
               </div>
             </div>
-          </div>
+          </DialogBody>
 
           {/* Symmetrical Full-Bleed Modal Footer */}
           <DialogFooter className="pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:py-4">
